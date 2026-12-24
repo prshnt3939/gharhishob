@@ -977,7 +977,7 @@
                 populateHistoryMemberFilter();
                 renderReports();
                 setSyncStatus('synced');
-            }, () => {}));
+            }, () => { setSyncStatus('synced'); }));
 
             // 2. Settings (Custom Outflow & Inflow Categories)
             unsubscribers.push(onSnapshot(userDoc('settings', 'categories'), (snap) => {
@@ -1006,6 +1006,7 @@
                 renderDashboard();
                 renderReports();
                 renderHistory();
+                setSyncStatus('synced');
             }, () => {}));
 
             // 4. Jamin Hishob Land Deals & Entries
@@ -1040,6 +1041,179 @@
                 if (isCustomModule(activeModule)) renderCustomLedger();
             }, () => {}));
         }
+
+        // ================= GHAR KHARCH: SAVE, REPORTS & HISTORY =================
+        window.saveTransaction = async () => {
+            if (!currentUser) { showToast('Please sign in first', true); return; }
+            const amount = parseFloat(document.getElementById('entry-amount').value);
+            if (isNaN(amount) || amount <= 0) { showToast('Enter valid amount', true); return; }
+            const date = document.getElementById('entry-date').value || getTodayISO();
+            const note = document.getElementById('entry-note').value.trim();
+
+            setSyncStatus('syncing');
+            try {
+                await addDoc(userCol('transactions'), {
+                    type: entryState.type,
+                    mode: entryState.mode,
+                    memberId: entryState.memberId || (members[0] ? members[0].id : 'm1'),
+                    category: entryState.category || 'Other',
+                    amount,
+                    date,
+                    note,
+                    createdAt: Date.now()
+                });
+                document.getElementById('entry-amount').value = '';
+                document.getElementById('entry-note').value = '';
+                setSyncStatus('synced');
+                showToast('Entry saved!');
+                window.switchTab('home');
+            } catch (e) {
+                console.error(e);
+                setSyncStatus('offline');
+                showToast('Failed to save entry', true);
+            }
+        };
+
+        window.requestDeleteTransaction = (id) => {
+            openConfirm('Delete Entry?', 'Remove this transaction from cloud backup?', async () => {
+                setSyncStatus('syncing');
+                try {
+                    await deleteDoc(userDoc('transactions', id));
+                    setSyncStatus('synced');
+                    showToast('Entry deleted');
+                } catch (e) {
+                    setSyncStatus('offline');
+                    showToast('Failed to delete', true);
+                }
+            });
+        };
+
+        function populateHistoryMemberFilter() {
+            const sel = document.getElementById('history-filter-member');
+            if (!sel) return;
+            const prev = sel.value || 'all';
+            sel.innerHTML = `<option value="all">All Members</option>` + members.map(m =>
+                `<option value="${m.id}">${escapeHtml(m.name)}</option>`
+            ).join('');
+            sel.value = prev;
+        }
+
+        window.renderReports = () => {
+            const filterEl = document.getElementById('report-month-filter');
+            const filter = filterEl ? filterEl.value : 'month';
+            const cm = getCurrentMonthKey();
+            const list = filter === 'month'
+                ? transactions.filter(t => t.date && t.date.startsWith(cm))
+                : transactions;
+
+            let totalIn = 0, totalOut = 0;
+            const memberSpend = {};
+            const memberCatSpend = {};
+            const catSpend = {};
+            members.forEach(m => { memberSpend[m.id] = 0; memberCatSpend[m.id] = {}; });
+
+            list.forEach(t => {
+                const amt = Number(t.amount) || 0;
+                if (t.type === 'inflow') totalIn += amt;
+                else {
+                    totalOut += amt;
+                    if (memberSpend[t.memberId] !== undefined) {
+                        memberSpend[t.memberId] += amt;
+                        memberCatSpend[t.memberId][t.category] = (memberCatSpend[t.memberId][t.category] || 0) + amt;
+                    }
+                    catSpend[t.category] = (catSpend[t.category] || 0) + amt;
+                }
+            });
+
+            const inEl = document.getElementById('report-total-inflow');
+            const outEl = document.getElementById('report-total-outflow');
+            if (inEl) inEl.textContent = formatINR(totalIn);
+            if (outEl) outEl.textContent = formatINR(totalOut);
+
+            const acc = document.getElementById('report-member-accordion');
+            if (acc) {
+                acc.innerHTML = members.map((m, idx) => {
+                    const spent = memberSpend[m.id] || 0;
+                    const cats = memberCatSpend[m.id] || {};
+                    const catRows = Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([c, v]) =>
+                        `<div class="flex justify-between text-xs text-slate-600 py-1 border-b border-slate-100 last:border-0">
+                            <span>${escapeHtml(c)}</span>
+                            <span class="font-bold text-slate-800">${formatINR(v)}</span>
+                        </div>`
+                    ).join('') || `<p class="text-[11px] text-slate-400">No expenses</p>`;
+
+                    return `<details class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+                        <summary class="px-3 py-2.5 flex items-center justify-between cursor-pointer list-none">
+                            <span class="flex items-center gap-2 text-xs font-bold text-slate-800">
+                                <span class="w-2.5 h-2.5 rounded-full ${MEMBER_COLORS[idx % MEMBER_COLORS.length]}"></span>
+                                ${escapeHtml(m.name)}
+                            </span>
+                            <span class="text-xs font-extrabold text-rose-600">${formatINR(spent)}</span>
+                        </summary>
+                        <div class="px-3 pb-2.5 pt-1 border-t border-slate-200 bg-white">${catRows}</div>
+                    </details>`;
+                }).join('');
+            }
+
+            const catChart = document.getElementById('report-category-chart');
+            if (catChart) {
+                const entries = Object.entries(catSpend).sort((a, b) => b[1] - a[1]);
+                catChart.innerHTML = entries.length === 0
+                    ? `<p class="text-xs text-slate-400 text-center py-2">No expense data yet.</p>`
+                    : entries.map(([cat, amt]) => {
+                        const pct = totalOut > 0 ? Math.round((amt / totalOut) * 100) : 0;
+                        return `<div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-semibold text-slate-700">${escapeHtml(cat)}</span>
+                                <span class="font-bold text-slate-900">${formatINR(amt)} <span class="text-slate-400">(${pct}%)</span></span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="bg-rose-500 h-full rounded-full" style="width:${pct}%"></div>
+                            </div>
+                        </div>`;
+                    }).join('');
+            }
+        };
+
+        window.renderHistory = () => {
+            const listEl = document.getElementById('history-list');
+            if (!listEl) return;
+            const q = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
+            const fMember = document.getElementById('history-filter-member')?.value || 'all';
+            const fMode = document.getElementById('history-filter-mode')?.value || 'all';
+            const fType = document.getElementById('history-filter-type')?.value || 'all';
+
+            const filtered = transactions
+                .filter(t => fMember === 'all' || t.memberId === fMember)
+                .filter(t => fMode === 'all' || t.mode === fMode)
+                .filter(t => fType === 'all' || t.type === fType)
+                .filter(t => !q || (t.category || '').toLowerCase().includes(q) || (t.note || '').toLowerCase().includes(q))
+                .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+
+            listEl.innerHTML = filtered.length === 0
+                ? `<div class="bg-white rounded-2xl p-6 text-center border border-slate-200 text-xs text-slate-400">No matching entries found.</div>`
+                : filtered.map(tx => `<div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(tx.category)}</p>
+                        <p class="text-[11px] text-slate-500 truncate">${escapeHtml(getMemberName(tx.memberId))} • ${tx.mode} • ${formatDateShort(tx.date)}${tx.note ? ' • ' + escapeHtml(tx.note) : ''}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-sm font-extrabold ${tx.type === 'inflow' ? 'text-emerald-600' : 'text-rose-600'}">${tx.type === 'inflow' ? '+' : '-'}${formatINR(tx.amount)}</span>
+                        <button type="button" onclick="window.requestDeleteTransaction('${tx.id}')" class="text-slate-300 hover:text-rose-600 p-1">✕</button>
+                    </div>
+                </div>`).join('');
+        };
+
+        window.exportGharCSV = () => {
+            const filter = document.getElementById('report-month-filter')?.value || 'month';
+            const cm = getCurrentMonthKey();
+            const list = filter === 'month'
+                ? transactions.filter(t => t.date && t.date.startsWith(cm))
+                : transactions;
+            if (list.length === 0) { showToast('No data to export', true); return; }
+            const rows = list.map(t => [t.date, t.type, t.mode, `"${getMemberName(t.memberId).replace(/"/g, '""')}"`, `"${(t.category || '').replace(/"/g, '""')}"`, `"${(t.note || '').replace(/"/g, '""')}"`, t.amount].join(','));
+            downloadCSV(`${defaultLedgerNames.ghar.replace(/\s+/g, '_')}.csv`, 'Date,Type,Mode,Member,Category,Note,Amount\n' + rows.join('\n'));
+        };
 
         // ================= DYNAMIC DROPDOWN MODULE SWITCHER =================
         const isCustomModule = (id) => id !== 'ghar' && id !== 'jamin' && id !== 'rent';
