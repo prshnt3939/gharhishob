@@ -939,11 +939,14 @@
         }
 
         // Strict Firestore User Path Helpers
-        // Shared workspace configuration: Wife (bodkeanita501@gmail.com) can view, add & edit owner's data, but CANNOT delete.
+        // Shared family workspace: Both Husband (Owner) & Wife (Co-owner/Editor) share the EXACT same real-time ledger.
+        // Owner can Add, Edit & Delete. Wife (bodkeanita501@gmail.com) can View, Add & Edit, but CANNOT Delete.
+        const OWNER_EMAIL = 'prshnt.c@gmail.com';
         const SHARED_EDITOR_EMAILS = ['bodkeanita501@gmail.com'];
         const OWNER_WORKSPACE_UID = 'shared_gharhishob_owner';
+        const isOwner = () => currentUser && (currentUser.email || '').toLowerCase() === OWNER_EMAIL;
         const isSharedEditor = () => currentUser && SHARED_EDITOR_EMAILS.includes((currentUser.email || '').toLowerCase());
-        const getWorkspaceUid = () => (isSharedEditor() ? OWNER_WORKSPACE_UID : currentUser.uid);
+        const getWorkspaceUid = () => ((isOwner() || isSharedEditor()) ? OWNER_WORKSPACE_UID : currentUser.uid);
 
         const userCol = (colName) => collection(db, 'artifacts', appId, 'users', getWorkspaceUid(), colName);
         const userDoc = (colName, docId) => doc(db, 'artifacts', appId, 'users', getWorkspaceUid(), colName, docId);
