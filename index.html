@@ -222,71 +222,79 @@
                 </section>
 
                 <!-- VIEW: ADD ENTRY -->
-                <section id="view-add" class="view-section hidden space-y-4">
-                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-5">
+                <section id="view-add" class="view-section hidden space-y-3">
+                    <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-3">
                         <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
-                            <button type="button" id="btn-type-outflow" onclick="window.setEntryType('outflow')" class="py-2.5 rounded-lg text-sm font-bold transition shadow-sm bg-rose-600 text-white">Outflow (Kharcha)</button>
-                            <button type="button" id="btn-type-inflow" onclick="window.setEntryType('inflow')" class="py-2.5 rounded-lg text-sm font-bold transition text-slate-600">Inflow (Jama)</button>
+                            <button type="button" id="btn-type-outflow" onclick="window.setEntryType('outflow')" class="py-2 rounded-lg text-xs font-bold transition shadow-sm bg-rose-600 text-white">Outflow (Kharcha)</button>
+                            <button type="button" id="btn-type-inflow" onclick="window.setEntryType('inflow')" class="py-2 rounded-lg text-xs font-bold transition text-slate-600">Inflow (Jama)</button>
                         </div>
 
-                        <div>
-                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Amount (₹)</label>
-                            <div class="relative">
-                                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-2xl font-bold text-slate-400">₹</span>
-                                <input id="entry-amount" type="number" inputmode="decimal" placeholder="0" min="1" step="any"
-                                    class="w-full pl-10 pr-4 py-3.5 text-2xl font-extrabold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Mode (Bank / Cash)</label>
-                            <div class="grid grid-cols-2 gap-2.5">
-                                <button type="button" id="btn-mode-bank" onclick="window.setEntryMode('Bank')" class="py-2.5 px-3 rounded-xl text-sm font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-700 transition">Bank Account</button>
-                                <button type="button" id="btn-mode-cash" onclick="window.setEntryMode('Cash')" class="py-2.5 px-3 rounded-xl text-sm font-bold border-2 border-slate-200 bg-white text-slate-600 transition">Cash</button>
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Family Member</label>
-                                <button type="button" onclick="window.openSettingsModal()" class="text-[11px] font-bold text-emerald-600 hover:underline">Rename</button>
-                            </div>
-                            <div id="entry-member-pills" class="flex flex-wrap gap-2"></div>
-                        </div>
-
-                        <div>
-                            <div class="flex items-center justify-between mb-1.5">
-                                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider">Category</label>
-                                <button type="button" onclick="window.openAddCategoryPrompt()" class="text-[11px] font-bold text-emerald-600 hover:underline">+ Add Category</button>
-                            </div>
-                            <div id="entry-category-pills" class="grid grid-cols-2 gap-2"></div>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-3">
+                        <div class="grid grid-cols-2 gap-2.5">
                             <div>
-                                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Date</label>
-                                <input id="entry-date" type="date" class="w-full px-3 py-2.5 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Amount (₹)</label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-lg font-bold text-slate-400">₹</span>
+                                    <input id="entry-amount" type="number" inputmode="decimal" placeholder="0" min="1" step="any"
+                                        class="w-full pl-8 pr-2.5 py-2 text-lg font-extrabold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Short Note</label>
-                                <input id="entry-note" type="text" placeholder="Optional note" class="w-full px-3 py-2.5 text-sm font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Mode</label>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <button type="button" id="btn-mode-bank" onclick="window.setEntryMode('Bank')" class="py-2 px-1 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-700 transition">Bank</button>
+                                    <button type="button" id="btn-mode-cash" onclick="window.setEntryMode('Cash')" class="py-2 px-1 rounded-xl text-xs font-bold border-2 border-slate-200 bg-white text-slate-600 transition">Cash</button>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <label class="block text-[11px] font-bold text-amber-800 uppercase tracking-wider">🔔 Next Month Reminder (Optional)</label>
-                                <span class="text-[10px] font-semibold text-amber-700">e.g. Bhishi / Bill</span>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Member</label>
+                                    <button type="button" onclick="window.openSettingsModal()" class="text-[10px] font-bold text-emerald-600 hover:underline">Rename</button>
+                                </div>
+                                <select id="entry-member-select" onchange="window.selectEntryMember(this.value)"
+                                    class="w-full px-2.5 py-2.5 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </select>
                             </div>
-                            <input id="entry-reminder-date" type="date" class="w-full px-3 py-2 text-xs font-semibold bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500">
-                            <p class="text-[10px] text-amber-700">रिकामे सोडल्यास अलार्म लागणार नाही. तारीख निवडल्यास ती वरच्या Bell 🔔 आयकॉनमध्ये रिमाइंडर म्हणून दिसेल.</p>
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">Category</label>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" id="btn-del-selected-cat" onclick="window.deleteSelectedCustomCategory()" class="hidden text-[10px] font-bold text-rose-600 hover:underline" title="Delete selected custom category">Del</button>
+                                        <button type="button" onclick="window.openAddCategoryPrompt()" class="text-[10px] font-bold text-emerald-600 hover:underline">+ Add</button>
+                                    </div>
+                                </div>
+                                <select id="entry-category-select" onchange="window.selectEntryCategory(this.value)"
+                                    class="w-full px-2.5 py-2.5 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </select>
+                            </div>
                         </div>
 
-                        <div class="flex gap-2">
-                            <button type="button" id="btn-cancel-edit" onclick="window.cancelEditTransaction()" class="hidden py-3.5 px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-bold rounded-xl transition">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Date</label>
+                                <input id="entry-date" type="date" class="w-full px-2.5 py-2 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Short Note</label>
+                                <input id="entry-note" type="text" placeholder="Optional note" class="w-full px-2.5 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                        </div>
+
+                        <div class="bg-amber-50/70 border border-amber-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <label class="block text-[10px] font-bold text-amber-800 uppercase tracking-wider">🔔 Reminder (Optional)</label>
+                                <p class="text-[9px] text-amber-700 truncate">e.g. Bhishi / Next Month</p>
+                            </div>
+                            <input id="entry-reminder-date" type="date" class="px-2 py-1.5 text-[11px] font-semibold bg-white border border-amber-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 shrink-0">
+                        </div>
+
+                        <div class="flex gap-2 pt-0.5">
+                            <button type="button" id="btn-cancel-edit" onclick="window.cancelEditTransaction()" class="hidden py-3 px-4 bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-bold rounded-xl transition">
                                 Cancel
                             </button>
-                            <button type="button" id="btn-save-entry" onclick="window.saveTransaction()" class="flex-1 py-3.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-base font-bold rounded-xl shadow-md transition">
+                            <button type="button" id="btn-save-entry" onclick="window.saveTransaction()" class="flex-1 py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-bold rounded-xl shadow-md transition">
                                 Save Entry
                             </button>
                         </div>
@@ -931,15 +939,17 @@
         }
 
         // Strict Firestore User Path Helpers
-        const userCol = (colName) => collection(db, 'artifacts', appId, 'users', currentUser.uid, colName);
-        const userDoc = (colName, docId) => doc(db, 'artifacts', appId, 'users', currentUser.uid, colName, docId);
+        // Shared workspace configuration: Wife (bodkeanita501@gmail.com) can view, add & edit owner's data, but CANNOT delete.
+        const SHARED_EDITOR_EMAILS = ['bodkeanita501@gmail.com'];
+        const OWNER_WORKSPACE_UID = 'shared_gharhishob_owner';
+        const isSharedEditor = () => currentUser && SHARED_EDITOR_EMAILS.includes((currentUser.email || '').toLowerCase());
+        const getWorkspaceUid = () => (isSharedEditor() ? OWNER_WORKSPACE_UID : currentUser.uid);
 
-        // Auth Initialization
+        const userCol = (colName) => collection(db, 'artifacts', appId, 'users', getWorkspaceUid(), colName);
+        const userDoc = (colName, docId) => doc(db, 'artifacts', appId, 'users', getWorkspaceUid(), colName, docId);
+
         async function initAuth() {
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                try { await signInWithCustomToken(auth, __initial_auth_token); }
-                catch (e) { console.warn('Custom token sign-in skipped:', e); }
-            }
+            // Using own Firebase project with Google Sign-In; skip mismatched preview custom tokens.
         }
         initAuth();
 
@@ -1141,6 +1151,7 @@
         };
 
         window.requestDeleteTransaction = (id) => {
+            if (isSharedEditor()) { showToast('You do not have delete permission', true); return; }
             openConfirm('Delete Entry?', 'Remove this transaction from cloud backup?', async () => {
                 setSyncStatus('syncing');
                 try {
@@ -1269,7 +1280,7 @@
                     <div class="flex items-center gap-1.5 shrink-0">
                         <span class="text-sm font-extrabold ${tx.type === 'inflow' ? 'text-emerald-600' : 'text-rose-600'}">${tx.type === 'inflow' ? '+' : '-'}${formatINR(tx.amount)}</span>
                         <button type="button" onclick="window.startEditTransaction('${tx.id}')" class="text-slate-400 hover:text-emerald-600 p-1 text-sm" title="Edit Entry">✎</button>
-                        <button type="button" onclick="window.requestDeleteTransaction('${tx.id}')" class="text-slate-300 hover:text-rose-600 p-1" title="Delete Entry">✕</button>
+                        ${!isSharedEditor() ? `<button type="button" onclick="window.requestDeleteTransaction('${tx.id}')" class="text-slate-300 hover:text-rose-600 p-1" title="Delete Entry">✕</button>` : ''}
                     </div>
                 </div>`).join('');
         };
@@ -1935,35 +1946,48 @@
 
         window.setEntryMode = (mode) => {
             entryState.mode = mode;
-            document.getElementById('btn-mode-bank').className = mode === 'Bank' ? 'py-2.5 px-3 rounded-xl text-sm font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-700 transition' : 'py-2.5 px-3 rounded-xl text-sm font-bold border-2 border-slate-200 bg-white text-slate-600 transition';
-            document.getElementById('btn-mode-cash').className = mode === 'Cash' ? 'py-2.5 px-3 rounded-xl text-sm font-bold border-2 border-amber-500 bg-amber-50 text-amber-700 transition' : 'py-2.5 px-3 rounded-xl text-sm font-bold border-2 border-slate-200 bg-white text-slate-600 transition';
+            document.getElementById('btn-mode-bank').className = mode === 'Bank' ? 'py-2 px-1 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-700 transition' : 'py-2 px-1 rounded-xl text-xs font-bold border-2 border-slate-200 bg-white text-slate-600 transition';
+            document.getElementById('btn-mode-cash').className = mode === 'Cash' ? 'py-2 px-1 rounded-xl text-xs font-bold border-2 border-amber-500 bg-amber-50 text-amber-700 transition' : 'py-2 px-1 rounded-xl text-xs font-bold border-2 border-slate-200 bg-white text-slate-600 transition';
         };
 
         function renderAddForm() {
             const dateInput = document.getElementById('entry-date');
             if (!dateInput.value) dateInput.value = getTodayISO();
-            document.getElementById('entry-member-pills').innerHTML = members.map(m =>
-                `<button type="button" onclick="window.selectEntryMember('${m.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition ${entryState.memberId === m.id ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200'}">${escapeHtml(m.name)}</button>`
-            ).join('');
+            const memberSel = document.getElementById('entry-member-select');
+            if (memberSel) {
+                memberSel.innerHTML = members.map(m =>
+                    `<option value="${m.id}" ${entryState.memberId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`
+                ).join('');
+            }
             renderCategoryPills();
         }
-        window.selectEntryMember = (id) => { entryState.memberId = id; renderAddForm(); };
+        window.selectEntryMember = (id) => { entryState.memberId = id; };
 
         function renderCategoryPills() {
             const isOut = entryState.type === 'outflow';
             const list = isOut ? getAllOutflowCategories() : getAllInflowCategories();
             const customList = isOut ? customOutflowCategories : customInflowCategories;
-            const activeCls = isOut ? 'bg-rose-50 text-rose-700 border-rose-500' : 'bg-emerald-50 text-emerald-700 border-emerald-500';
-            document.getElementById('entry-category-pills').innerHTML = list.map(cat => {
-                const isCustom = customList.includes(cat);
-                const safeCat = escapeHtml(cat);
-                return `<div class="relative flex items-center">
-                    <button type="button" onclick="window.selectEntryCategory('${safeCat}')" class="w-full px-3 py-2.5 ${isCustom ? 'pr-8' : ''} rounded-xl text-xs font-semibold border text-left truncate transition ${entryState.category === cat ? activeCls : 'bg-white text-slate-600 border-slate-200'}">${safeCat}</button>
-                    ${isCustom ? `<button type="button" onclick="event.stopPropagation(); window.deleteCustomCategory('${safeCat}', '${entryState.type}')" class="absolute right-1.5 w-5 h-5 rounded-full text-slate-400 hover:bg-rose-100 hover:text-rose-600 flex items-center justify-center text-[11px] font-bold" title="Delete Category">✕</button>` : ''}
-                </div>`;
-            }).join('');
+            const catSel = document.getElementById('entry-category-select');
+            if (catSel) {
+                if (!list.includes(entryState.category)) entryState.category = list[0];
+                catSel.innerHTML = list.map(cat => {
+                    const isCustom = customList.includes(cat);
+                    return `<option value="${escapeHtml(cat)}" ${entryState.category === cat ? 'selected' : ''}>${escapeHtml(cat)}${isCustom ? ' ★' : ''}</option>`;
+                }).join('');
+            }
+            const delBtn = document.getElementById('btn-del-selected-cat');
+            if (delBtn) {
+                const canDel = !isSharedEditor() && customList.includes(entryState.category);
+                delBtn.classList.toggle('hidden', !canDel);
+            }
         }
-        window.selectEntryCategory = (cat) => { entryState.category = cat; renderCategoryPills(); };
+        window.selectEntryCategory = (cat) => {
+            entryState.category = cat;
+            renderCategoryPills();
+        };
+        window.deleteSelectedCustomCategory = () => {
+            if (entryState.category) window.deleteCustomCategory(entryState.category, entryState.type);
+        };
 
         // Dynamic Custom Category Modal (Inflow & Outflow)
         window.setNewCatType = (type) => {
