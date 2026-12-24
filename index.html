@@ -266,8 +266,11 @@
                             <option value="month">This Month</option>
                             <option value="all">All Time</option>
                         </select>
-                        <button type="button" onclick="window.exportGharCSV()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold px-4 py-2.5 rounded-xl shadow-sm transition shrink-0">
-                            CSV Export
+                        <button type="button" onclick="window.exportGharPDF()" class="bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-sm font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition shrink-0">
+                            PDF
+                        </button>
+                        <button type="button" onclick="window.exportGharCSV()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-sm font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition shrink-0">
+                            CSV
                         </button>
                     </div>
 
@@ -381,7 +384,8 @@
                         <button type="button" onclick="window.closePlotDetail()" class="flex items-center gap-1.5 text-sm font-bold text-slate-700 bg-white border border-slate-200 px-3 py-2 rounded-xl shadow-sm active:scale-95 transition">
                             ← All Plots
                         </button>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="window.exportPlotPDF()" class="text-xs font-bold bg-slate-900 text-white px-3 py-2 rounded-xl shadow-sm">PDF</button>
                             <button type="button" onclick="window.exportPlotCSV()" class="text-xs font-bold bg-emerald-600 text-white px-3 py-2 rounded-xl shadow-sm">CSV</button>
                             <button type="button" onclick="window.openEditCurrentPlot()" class="text-xs font-bold bg-white border border-slate-200 text-slate-700 px-3 py-2 rounded-xl">Edit</button>
                             <button type="button" onclick="window.requestDeleteCurrentPlot()" class="text-xs font-bold bg-rose-50 border border-rose-200 text-rose-600 px-3 py-2 rounded-xl">Delete</button>
@@ -483,6 +487,7 @@
                             <h2 id="custom-net-balance" class="text-3xl font-extrabold mt-0.5">₹0</h2>
                         </div>
                         <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="window.exportCustomLedgerPDF()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl transition">PDF</button>
                             <button type="button" onclick="window.exportCustomLedgerCSV()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl transition">CSV</button>
                             <button type="button" onclick="window.openSettingsModal()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-2.5 py-2 rounded-xl transition" title="Manage Ledger in Settings">⚙</button>
                         </div>
@@ -783,9 +788,15 @@
 
         // Environment or fallback Firebase config
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'gharhishob-default';
-        const firebaseConfig = typeof __firebase_config !== 'undefined'
-            ? JSON.parse(__firebase_config)
-            : { apiKey: "YOUR_API_KEY", authDomain: "YOUR_PROJECT.firebaseapp.com", projectId: "YOUR_PROJECT_ID" };
+        const firebaseConfig = {
+            apiKey: "AIzaSyDpAw5ZJMGzObAUlrFJY14IX1dR9gPfHoM",
+            authDomain: "gharhishob.firebaseapp.com",
+            projectId: "gharhishob",
+            storageBucket: "gharhishob.firebasestorage.app",
+            messagingSenderId: "942850108852",
+            appId: "1:942850108852:web:3ecbdf63b64554dc06d6e1",
+            measurementId: "G-WR8YZ3YP6C"
+        };
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -1079,6 +1090,27 @@
                 document.getElementById('cust-entry-date').value = getTodayISO();
                 renderCustomLedger();
             }
+        };
+
+        window.switchTab = (tabName) => {
+            const views = ['home', 'add', 'reports', 'history'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                if (el) el.classList.toggle('hidden', v !== tabName);
+                const nav = document.getElementById(`nav-${v}`);
+                if (nav) {
+                    if (v === tabName) {
+                        nav.classList.remove('text-slate-400');
+                        nav.classList.add('text-emerald-600');
+                    } else {
+                        nav.classList.remove('text-emerald-600');
+                        nav.classList.add('text-slate-400');
+                    }
+                }
+            });
+            if (tabName === 'add') renderAddForm();
+            if (tabName === 'reports') renderReports();
+            if (tabName === 'history') renderHistory();
         };
 
         // ================= RENT AGREEMENTS & PERSISTENT 1-MONTH ALERTS =================
@@ -1383,18 +1415,151 @@
             downloadCSV(`${l.name.replace(/\s+/g, '_')}.csv`, 'Date,Type,Mode,Title,Amount\n' + rows.join('\n'));
         };
 
-        // ================= GHAR KHARCH MODULE =================
-        window.switchTab = (tabName) => {
-            ['home', 'add', 'reports', 'history'].forEach(s => {
-                document.getElementById(`view-${s}`).classList.toggle('hidden', s !== tabName);
-                const nav = document.getElementById(`nav-${s}`);
-                nav.classList.toggle('text-emerald-600', s === tabName);
-                nav.classList.toggle('text-slate-400', s !== tabName);
+        // ================= PDF EXPORT (100% FREE PRINT / SAVE AS PDF) =================
+        function openPrintablePDF(title, subtitle, summaryCards, tableHeaders, tableRows) {
+            const win = window.open('', '_blank');
+            if (!win) {
+                showToast('Please allow pop-ups to save PDF', true);
+                return;
+            }
+            const summaryHtml = summaryCards.map(c => `
+                <div style="flex:1;min-width:120px;border:1px solid #cbd5e1;border-radius:10px;padding:10px;background:#f8fafc;">
+                    <div style="font-size:10px;color:#64748b;text-transform:uppercase;font-weight:700;">${escapeHtml(c.label)}</div>
+                    <div style="font-size:16px;font-weight:800;color:${c.color || '#0f172a'};margin-top:4px;">${escapeHtml(c.value)}</div>
+                </div>
+            `).join('');
+
+            const theadHtml = `<tr>${tableHeaders.map(h => `<th style="text-align:${h.align || 'left'};padding:8px 10px;border-bottom:2px solid #cbd5e1;background:#f1f5f9;font-size:11px;color:#334155;text-transform:uppercase;">${escapeHtml(h.label)}</th>`).join('')}</tr>`;
+            const tbodyHtml = tableRows.map(r => `<tr>${r.map((cell, i) => `<td style="text-align:${tableHeaders[i].align || 'left'};padding:8px 10px;border-bottom:1px solid #e2e8f0;font-size:12px;color:#1e293b;">${cell}</td>`).join('')}</tr>`).join('');
+
+            win.document.write(`<!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <title>${escapeHtml(title)}</title>
+                    <style>
+                        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 24px; color: #0f172a; margin: 0; }
+                        .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #059669; padding-bottom: 12px; margin-bottom: 16px; }
+                        .title { font-size: 20px; font-weight: 800; margin: 0; color: #0f172a; }
+                        .sub { font-size: 12px; color: #64748b; margin-top: 4px; }
+                        .summary { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+                        .footer { margin-top: 24px; font-size: 10px; color: #94a3b8; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+                        @media print {
+                            body { padding: 10px; }
+                            .no-print { display: none; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <div>
+                            <h1 class="title">${escapeHtml(title)}</h1>
+                            <div class="sub">${escapeHtml(subtitle)}</div>
+                        </div>
+                        <div class="sub" style="text-align:right;">Generated: ${formatDateShort(getTodayISO())}</div>
+                    </div>
+                    <div class="summary">${summaryHtml}</div>
+                    <table>
+                        <thead>${theadHtml}</thead>
+                        <tbody>${tbodyHtml}</tbody>
+                    </table>
+                    <div class="footer">Generated by GharHishob • Use your browser's "Save as PDF" option to download this report.</div>
+                    <script>
+                        window.onload = function() {
+                            setTimeout(function() { window.print(); }, 250);
+                        };
+                    <\/script>
+                </body>
+                </html>`);
+            win.document.close();
+        }
+
+        window.exportGharPDF = () => {
+            const filter = document.getElementById('report-month-filter').value;
+            const cm = getCurrentMonthKey();
+            const list = (filter === 'month' ? transactions.filter(t => t.date && t.date.startsWith(cm)) : transactions)
+                .slice()
+                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+            if (list.length === 0) { showToast('No data to export', true); return; }
+
+            let totalIn = 0, totalOut = 0;
+            list.forEach(t => {
+                const amt = Number(t.amount) || 0;
+                if (t.type === 'inflow') totalIn += amt; else totalOut += amt;
             });
-            if (tabName === 'home') renderDashboard();
-            if (tabName === 'add') renderAddForm();
-            if (tabName === 'reports') renderReports();
-            if (tabName === 'history') { populateHistoryMemberFilter(); renderHistory(); }
+
+            const rows = list.map(t => [
+                escapeHtml(formatDateShort(t.date)),
+                escapeHtml(t.type === 'inflow' ? 'Inflow' : 'Outflow'),
+                escapeHtml(t.mode),
+                escapeHtml(getMemberName(t.memberId)),
+                escapeHtml(t.category),
+                escapeHtml(t.note || '-'),
+                `<strong style="color:${t.type === 'inflow' ? '#059669' : '#e11d48'};">${t.type === 'inflow' ? '+' : '-'}${escapeHtml(formatINR(t.amount))}</strong>`
+            ]);
+
+            openPrintablePDF(
+                `${defaultLedgerNames.ghar} - Report`,
+                filter === 'month' ? `Month: ${cm}` : 'All Time Transactions',
+                [
+                    { label: 'Total Inflow', value: formatINR(totalIn), color: '#059669' },
+                    { label: 'Total Outflow', value: formatINR(totalOut), color: '#e11d48' },
+                    { label: 'Net Balance', value: formatINR(totalIn - totalOut), color: '#0f172a' }
+                ],
+                [
+                    { label: 'Date' },
+                    { label: 'Type' },
+                    { label: 'Mode' },
+                    { label: 'Member' },
+                    { label: 'Category' },
+                    { label: 'Note' },
+                    { label: 'Amount', align: 'right' }
+                ],
+                rows
+            );
+        };
+
+        window.exportCustomLedgerPDF = () => {
+            const l = customLedgers.find(x => x.id === activeModule);
+            const list = customEntries.filter(e => e.ledgerId === activeModule)
+                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            if (!l || list.length === 0) { showToast('No data to export', true); return; }
+
+            let totalIn = 0, totalOut = 0, bank = 0, cash = 0;
+            list.forEach(e => {
+                const amt = Number(e.amount) || 0;
+                const s = e.type === 'inflow' ? 1 : -1;
+                if (e.type === 'inflow') totalIn += amt; else totalOut += amt;
+                if (e.mode === 'Bank') bank += amt * s; else cash += amt * s;
+            });
+
+            const rows = list.map(e => [
+                escapeHtml(formatDateShort(e.date)),
+                escapeHtml(e.type === 'inflow' ? 'Inflow' : 'Outflow'),
+                escapeHtml(e.mode),
+                escapeHtml(e.title || '-'),
+                `<strong style="color:${e.type === 'inflow' ? '#059669' : '#e11d48'};">${e.type === 'inflow' ? '+' : '-'}${escapeHtml(formatINR(e.amount))}</strong>`
+            ]);
+
+            openPrintablePDF(
+                `${l.name} - Ledger Report`,
+                'Custom Ledger Statement',
+                [
+                    { label: 'Net Balance', value: formatINR(totalIn - totalOut), color: '#0f172a' },
+                    { label: 'Bank Balance', value: formatINR(bank), color: '#059669' },
+                    { label: 'Cash Balance', value: formatINR(cash), color: '#d97706' }
+                ],
+                [
+                    { label: 'Date' },
+                    { label: 'Type' },
+                    { label: 'Mode' },
+                    { label: 'Title' },
+                    { label: 'Amount', align: 'right' }
+                ],
+                rows
+            );
         };
 
         window.quickAdd = (type) => {
@@ -1869,15 +2034,47 @@
             downloadCSV(`${deal.village}_${deal.gatNo}.csv`, 'Date,Stage,Mode,Amount,Note\n' + rows.join('\n'));
         };
 
-        // ================= SETTINGS & SAFE LEDGER MANAGEMENT =================
-        function getAllLedgersMeta() {
-            return [
-                { id: 'ghar', name: defaultLedgerNames.ghar, isDefault: true, color: 'bg-emerald-600' },
-                { id: 'jamin', name: defaultLedgerNames.jamin, isDefault: true, color: 'bg-slate-800' },
-                { id: 'rent', name: defaultLedgerNames.rent, isDefault: true, color: 'bg-indigo-600' },
-                ...customLedgers.map(l => ({ id: l.id, name: l.name, isDefault: false, color: 'bg-teal-600' }))
-            ];
-        }
+        window.exportPlotPDF = () => {
+            const deal = landDeals.find(d => d.id === activePlotId);
+            const entries = landEntries.filter(e => e.dealId === activePlotId)
+                .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            if (!deal || entries.length === 0) { showToast('No entries to export', true); return; }
+
+            const paid = entries.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+            const total = Number(deal.totalAmount) || 0;
+            const bal = Math.max(0, total - paid);
+
+            const rows = entries.map(e => [
+                escapeHtml(formatDateShort(e.date)),
+                escapeHtml(e.stage || 'Payment'),
+                escapeHtml(e.mode),
+                escapeHtml(e.note || '-'),
+                `<strong style="color:#059669;">${escapeHtml(formatINR(e.amount))}</strong>`
+            ]);
+
+            openPrintablePDF(
+                `${deal.village} - ${deal.gatNo} (${deal.dealType})`,
+                `Party: ${deal.partyName || '-'}${deal.area ? ' • Area: ' + deal.area : ''}`,
+                [
+                    { label: 'Total Deal Value', value: formatINR(total), color: '#0f172a' },
+                    { label: 'Total Paid', value: formatINR(paid), color: '#059669' },
+                    { label: 'Balance Pending', value: formatINR(bal), color: '#d97706' }
+                ],
+                [
+                    { label: 'Date' },
+                    { label: 'Stage' },
+                    { label: 'Mode' },
+                    { label: 'Note' },
+                    { label: 'Amount', align: 'right' }
+                ],
+                rows
+            );
+        };
+
+        window.cancelLedgerRename = () => {
+            editingLedgerId = null;
+            renderSettingsLedgers();
+        };
 
         function renderSettingsLedgers() {
             const listEl = document.getElementById('settings-ledgers-list');
@@ -1885,61 +2082,46 @@
             const dangerList = document.getElementById('settings-danger-ledgers-list');
             if (!listEl) return;
 
-            const allLedgers = getAllLedgersMeta();
-            listEl.innerHTML = allLedgers.map(l => {
-                if (editingLedgerId === l.id) {
-                    return `<div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-300 rounded-xl p-2">
-                        <input id="rename-ledger-input-${l.id}" type="text" value="${escapeHtml(l.name)}" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs font-bold bg-white border border-emerald-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                        <button type="button" onclick="window.saveLedgerRename('${l.id}', ${l.isDefault})" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold shrink-0">Save</button>
-                        <button type="button" onclick="window.cancelLedgerRename()" class="px-2 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 text-[11px] font-bold shrink-0">✕</button>
+            const defaults = [
+                { id: 'ghar', name: defaultLedgerNames.ghar, isDefault: true, label: 'Default' },
+                { id: 'jamin', name: defaultLedgerNames.jamin, isDefault: true, label: 'Default' },
+                { id: 'rent', name: defaultLedgerNames.rent, isDefault: true, label: 'Default' }
+            ];
+            const customs = customLedgers.map(l => ({ id: l.id, name: l.name, isDefault: false, label: 'Custom' }));
+
+            listEl.innerHTML = [...defaults, ...customs].map(item => {
+                if (editingLedgerId === item.id) {
+                    return `<div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-emerald-300">
+                        <input id="rename-ledger-input-${item.id}" type="text" value="${escapeHtml(item.name)}" class="flex-1 px-2.5 py-1.5 text-sm font-semibold bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button type="button" onclick="window.saveLedgerRename('${item.id}', ${item.isDefault})" class="px-2.5 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-lg">Save</button>
+                        <button type="button" onclick="window.cancelLedgerRename()" class="px-2 py-1.5 bg-slate-200 text-slate-700 text-xs font-bold rounded-lg">✕</button>
                     </div>`;
                 }
-                return `<div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-                    <div class="flex items-center gap-2 min-w-0 flex-1">
-                        <span class="w-2.5 h-2.5 rounded-full ${l.color} shrink-0"></span>
-                        <span class="text-xs font-bold text-slate-800 truncate">${escapeHtml(l.name)}</span>
-                        ${l.isDefault ? `<span class="text-[9px] font-semibold text-slate-400 bg-white border border-slate-200 px-1.5 py-0.5 rounded shrink-0">Default</span>` : ''}
+                return `<div class="flex items-center justify-between bg-slate-50 px-3 py-2.5 rounded-xl border border-slate-200">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(item.name)}</p>
+                        <p class="text-[10px] font-semibold text-slate-400 uppercase">${item.label}</p>
                     </div>
-                    <button type="button" onclick="window.startLedgerRename('${l.id}')" class="p-1.5 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition shrink-0" title="Rename Ledger">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/>
-                        </svg>
+                    <button type="button" onclick="editingLedgerId='${item.id}'; window.openSettingsModal();" class="p-1.5 text-slate-500 hover:text-emerald-600 hover:bg-white rounded-lg transition" title="Rename">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/></svg>
                     </button>
                 </div>`;
             }).join('');
 
-            // Danger Zone (strictly custom ledgers only)
-            if (customLedgers.length === 0) {
-                dangerZone.classList.add('hidden');
-            } else {
-                dangerZone.classList.remove('hidden');
-                dangerList.innerHTML = customLedgers.map(l => `
-                    <div class="flex items-center justify-between gap-2 bg-rose-50/70 border border-rose-200 rounded-xl px-3 py-2">
-                        <span class="text-xs font-bold text-rose-900 truncate">${escapeHtml(l.name)}</span>
-                        <button type="button" onclick="window.openSafeDeleteLedgerModal('${l.id}')" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-rose-300 text-rose-600 hover:bg-rose-600 hover:text-white text-[11px] font-bold transition shrink-0">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                            </svg>
-                            Delete
-                        </button>
-                    </div>
-                `).join('');
+            if (dangerZone && dangerList) {
+                if (customs.length === 0) {
+                    dangerZone.classList.add('hidden');
+                } else {
+                    dangerZone.classList.remove('hidden');
+                    dangerList.innerHTML = customs.map(item => `
+                        <div class="flex items-center justify-between bg-rose-50 px-3 py-2 rounded-xl border border-rose-200">
+                            <span class="text-xs font-bold text-rose-800 truncate">${escapeHtml(item.name)}</span>
+                            <button type="button" onclick="window.openSafeDeleteLedgerModal('${item.id}')" class="px-2.5 py-1 bg-rose-600 text-white text-[11px] font-bold rounded-lg shrink-0">Delete</button>
+                        </div>
+                    `).join('');
+                }
             }
         }
-
-        window.startLedgerRename = (id) => {
-            editingLedgerId = id;
-            renderSettingsLedgers();
-            setTimeout(() => {
-                const inp = document.getElementById(`rename-ledger-input-${id}`);
-                if (inp) { inp.focus(); inp.select(); }
-            }, 40);
-        };
-
-        window.cancelLedgerRename = () => {
-            editingLedgerId = null;
-            renderSettingsLedgers();
-        };
 
         window.saveLedgerRename = async (id, isDefault) => {
             if (!currentUser) return;
