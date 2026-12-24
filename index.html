@@ -299,50 +299,105 @@
 
                 <!-- VIEW: REPORTS -->
                 <section id="view-reports" class="view-section hidden space-y-4">
-                    <div class="flex items-center justify-between gap-2">
-                        <select id="report-month-filter" onchange="window.renderReports()" class="bg-white border border-slate-200 text-xs font-bold text-slate-700 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                            <option value="month">This Month</option>
-                            <option value="all">All Time</option>
-                        </select>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="window.exportGharPDF()" class="bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm active:scale-95 transition">
-                                PDF
-                            </button>
-                            <button type="button" onclick="window.exportGharCSV()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm active:scale-95 transition">
-                                CSV
-                            </button>
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <select id="report-month-filter" onchange="window.onReportFilterChange()" class="bg-white border border-slate-200 text-xs font-bold text-slate-700 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="month">This Month</option>
+                                <option value="all">All Time</option>
+                                <option value="custom">Custom Range (From → To)</option>
+                            </select>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="window.exportGharPDF()" class="bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm active:scale-95 transition">
+                                    PDF
+                                </button>
+                                <button type="button" onclick="window.exportGharCSV()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm active:scale-95 transition">
+                                    CSV
+                                </button>
+                            </div>
+                        </div>
+                        <div id="report-custom-range" class="hidden grid grid-cols-2 gap-2 bg-white border border-slate-200 rounded-xl p-2.5">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">From Month</label>
+                                <input id="report-from-month" type="month" onchange="window.renderReports()" class="w-full px-2 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">To Month</label>
+                                <input id="report-to-month" type="month" onchange="window.renderReports()" class="w-full px-2 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
-                            <p class="text-[11px] font-bold text-emerald-700 uppercase">Total Inflow</p>
-                            <p id="report-total-inflow" class="text-lg font-extrabold text-emerald-800 mt-0.5">₹0</p>
+                    <div class="space-y-2.5">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+                                <p class="text-[11px] font-bold text-emerald-700 uppercase">Total Inflow</p>
+                                <p id="report-total-inflow" class="text-lg font-extrabold text-emerald-800 mt-0.5">₹0</p>
+                            </div>
+                            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5">
+                                <p class="text-[11px] font-bold text-rose-700 uppercase">Total Outflow</p>
+                                <p id="report-total-outflow" class="text-lg font-extrabold text-rose-800 mt-0.5">₹0</p>
+                            </div>
                         </div>
-                        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5">
-                            <p class="text-[11px] font-bold text-rose-700 uppercase">Total Outflow</p>
-                            <p id="report-total-outflow" class="text-lg font-extrabold text-rose-800 mt-0.5">₹0</p>
+                        <div id="report-net-card" class="bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center justify-between shadow-sm">
+                            <div>
+                                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Net Balance (Inflow − Outflow)</p>
+                                <p id="report-period-label" class="text-[11px] font-medium text-slate-400">This Month</p>
+                            </div>
+                            <p id="report-net-balance" class="text-lg font-extrabold text-slate-900">₹0</p>
                         </div>
                     </div>
 
-                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                        <h3 class="text-sm font-bold text-slate-800 mb-3">Member-wise Breakdown (Tap to expand)</h3>
-                        <div id="report-member-accordion" class="space-y-2.5"></div>
+                    <!-- Toggle A: Mode <-> Member -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-bold text-slate-800">Balance Breakdown</h3>
+                            <div class="flex bg-slate-100 p-0.5 rounded-lg text-[10px] font-bold">
+                                <button type="button" id="toggle-mode-to-member" onclick="window.setBalanceToggle('mode')" class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition">Mode → Member</button>
+                                <button type="button" id="toggle-member-to-mode" onclick="window.setBalanceToggle('member')" class="px-2.5 py-1 rounded-md text-slate-500 transition">Member → Mode</button>
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-slate-400 -mt-1">All-time Cash &amp; Bank balances. Tap any row to expand.</p>
+                        <div id="report-balance-accordion" class="space-y-2"></div>
                     </div>
 
-                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                        <h3 class="text-sm font-bold text-slate-800 mb-3">Category-wise Expenses</h3>
-                        <div id="report-category-chart" class="space-y-3"></div>
+                    <!-- Toggle B: Category <-> Member -->
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-sm font-bold text-slate-800">Expense Breakdown</h3>
+                            <div class="flex bg-slate-100 p-0.5 rounded-lg text-[10px] font-bold">
+                                <button type="button" id="toggle-cat-to-member" onclick="window.setExpenseToggle('cat')" class="px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition">Category → Member</button>
+                                <button type="button" id="toggle-member-to-cat" onclick="window.setExpenseToggle('member')" class="px-2.5 py-1 rounded-md text-slate-500 transition">Member → Category</button>
+                            </div>
+                        </div>
+                        <p class="text-[10px] text-slate-400 -mt-1">Based on selected period above. Tap any row to expand.</p>
+                        <div id="report-expense-accordion" class="space-y-2"></div>
                     </div>
                 </section>
 
                 <!-- VIEW: HISTORY -->
                 <section id="view-history" class="view-section hidden space-y-3">
                     <input id="history-search" type="text" oninput="window.renderHistory()" placeholder="Search note or category..." class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <div class="grid grid-cols-3 gap-2">
+                    <div class="grid grid-cols-2 gap-2">
+                        <select id="history-month-filter" onchange="window.onHistoryMonthFilterChange()" class="bg-white border border-slate-200 text-xs font-bold text-slate-700 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="all">All Time</option>
+                            <option value="month">This Month</option>
+                            <option value="custom">Custom Range (From → To)</option>
+                        </select>
                         <select id="history-filter-member" onchange="window.renderHistory()" class="bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2 py-2">
                             <option value="all">All Members</option>
                         </select>
+                    </div>
+                    <div id="history-custom-range" class="hidden grid grid-cols-2 gap-2 bg-white border border-slate-200 rounded-xl p-2.5">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">From Month</label>
+                            <input id="history-from-month" type="month" onchange="window.renderHistory()" class="w-full px-2 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">To Month</label>
+                            <input id="history-to-month" type="month" onchange="window.renderHistory()" class="w-full px-2 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
                         <select id="history-filter-mode" onchange="window.renderHistory()" class="bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2 py-2">
                             <option value="all">All Modes</option>
                             <option value="Bank">Bank</option>
@@ -353,6 +408,21 @@
                             <option value="inflow">Inflow</option>
                             <option value="outflow">Outflow</option>
                         </select>
+                    </div>
+                    <!-- Filtered Total Bar -->
+                    <div id="history-filtered-total-bar" class="bg-slate-900 text-white rounded-2xl px-3.5 py-2.5 grid grid-cols-3 gap-2 text-center shadow-sm">
+                        <div>
+                            <p class="text-[9px] font-bold text-emerald-300 uppercase">Inflow</p>
+                            <p id="history-total-inflow" class="text-xs font-extrabold text-emerald-400">₹0</p>
+                        </div>
+                        <div>
+                            <p class="text-[9px] font-bold text-rose-300 uppercase">Outflow</p>
+                            <p id="history-total-outflow" class="text-xs font-extrabold text-rose-400">₹0</p>
+                        </div>
+                        <div>
+                            <p class="text-[9px] font-bold text-slate-300 uppercase">Net</p>
+                            <p id="history-total-net" class="text-xs font-extrabold text-white">₹0</p>
+                        </div>
                     </div>
                     <div id="history-list" class="space-y-2.5"></div>
                 </section>
@@ -884,8 +954,8 @@
         let customEntryType = 'outflow';
         let editingTxId = null;
         let entryState = { type: 'outflow', mode: 'Bank', memberId: 'm1', category: 'Kirana' };
-
-        // Utilities
+        let reportBalanceToggle = 'mode'; // 'mode' | 'member'
+        let reportExpenseToggle = 'cat';  // 'cat' | 'member'
         const getTodayISO = () => {
             const d = new Date();
             return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
@@ -1182,18 +1252,91 @@
             sel.value = prev;
         }
 
+        function filterByMonthRange(list, mode, fromMonth, toMonth) {
+            if (mode === 'all') return list;
+            if (mode === 'month') {
+                const cm = getCurrentMonthKey();
+                return list.filter(t => t.date && t.date.startsWith(cm));
+            }
+            if (mode === 'custom') {
+                return list.filter(t => {
+                    if (!t.date) return false;
+                    const mk = t.date.slice(0, 7);
+                    if (fromMonth && mk < fromMonth) return false;
+                    if (toMonth && mk > toMonth) return false;
+                    return true;
+                });
+            }
+            return list;
+        }
+
+        function getPeriodLabel(mode, fromMonth, toMonth) {
+            if (mode === 'all') return 'All Time';
+            if (mode === 'month') return `This Month (${getCurrentMonthKey()})`;
+            if (fromMonth && toMonth) return `${fromMonth} → ${toMonth}`;
+            if (fromMonth) return `From ${fromMonth}`;
+            if (toMonth) return `Up to ${toMonth}`;
+            return 'Custom Range';
+        }
+
+        window.onReportFilterChange = () => {
+            const mode = document.getElementById('report-month-filter').value;
+            const customBox = document.getElementById('report-custom-range');
+            customBox.classList.toggle('hidden', mode !== 'custom');
+            if (mode === 'custom') {
+                const cm = getCurrentMonthKey();
+                if (!document.getElementById('report-from-month').value) document.getElementById('report-from-month').value = cm;
+                if (!document.getElementById('report-to-month').value) document.getElementById('report-to-month').value = cm;
+            }
+            window.renderReports();
+        };
+
+        window.onHistoryMonthFilterChange = () => {
+            const mode = document.getElementById('history-month-filter').value;
+            const customBox = document.getElementById('history-custom-range');
+            customBox.classList.toggle('hidden', mode !== 'custom');
+            if (mode === 'custom') {
+                const cm = getCurrentMonthKey();
+                if (!document.getElementById('history-from-month').value) document.getElementById('history-from-month').value = cm;
+                if (!document.getElementById('history-to-month').value) document.getElementById('history-to-month').value = cm;
+            }
+            window.renderHistory();
+        };
+
+        window.setBalanceToggle = (mode) => {
+            reportBalanceToggle = mode;
+            document.getElementById('toggle-mode-to-member').className = mode === 'mode'
+                ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition'
+                : 'px-2.5 py-1 rounded-md text-slate-500 transition';
+            document.getElementById('toggle-member-to-mode').className = mode === 'member'
+                ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition'
+                : 'px-2.5 py-1 rounded-md text-slate-500 transition';
+            window.renderReports();
+        };
+
+        window.setExpenseToggle = (mode) => {
+            reportExpenseToggle = mode;
+            document.getElementById('toggle-cat-to-member').className = mode === 'cat'
+                ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition'
+                : 'px-2.5 py-1 rounded-md text-slate-500 transition';
+            document.getElementById('toggle-member-to-cat').className = mode === 'member'
+                ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition'
+                : 'px-2.5 py-1 rounded-md text-slate-500 transition';
+            window.renderReports();
+        };
+
         window.renderReports = () => {
             const filterEl = document.getElementById('report-month-filter');
             const filter = filterEl ? filterEl.value : 'month';
-            const cm = getCurrentMonthKey();
-            const list = filter === 'month'
-                ? transactions.filter(t => t.date && t.date.startsWith(cm))
-                : transactions;
+            const fromM = document.getElementById('report-from-month')?.value || '';
+            const toM = document.getElementById('report-to-month')?.value || '';
+            const list = filterByMonthRange(transactions, filter, fromM, toM);
 
             let totalIn = 0, totalOut = 0;
             const memberSpend = {};
             const memberCatSpend = {};
             const catSpend = {};
+            const catMemberSpend = {};
             members.forEach(m => { memberSpend[m.id] = 0; memberCatSpend[m.id] = {}; });
 
             list.forEach(t => {
@@ -1206,53 +1349,162 @@
                         memberCatSpend[t.memberId][t.category] = (memberCatSpend[t.memberId][t.category] || 0) + amt;
                     }
                     catSpend[t.category] = (catSpend[t.category] || 0) + amt;
+                    if (!catMemberSpend[t.category]) catMemberSpend[t.category] = {};
+                    catMemberSpend[t.category][t.memberId] = (catMemberSpend[t.category][t.memberId] || 0) + amt;
                 }
             });
 
-            const inEl = document.getElementById('report-total-inflow');
-            const outEl = document.getElementById('report-total-outflow');
-            if (inEl) inEl.textContent = formatINR(totalIn);
-            if (outEl) outEl.textContent = formatINR(totalOut);
-
-            const acc = document.getElementById('report-member-accordion');
-            if (acc) {
-                acc.innerHTML = members.map((m, idx) => {
-                    const spent = memberSpend[m.id] || 0;
-                    const cats = memberCatSpend[m.id] || {};
-                    const catRows = Object.entries(cats)
-                        .sort((a, b) => b[1] - a[1])
-                        .map(([c, a]) => `<div class="flex justify-between text-xs text-slate-600 py-1 border-b border-slate-100 last:border-0"><span>${escapeHtml(c)}</span><span class="font-bold text-slate-800">${formatINR(a)}</span></div>`).join('')
-                        || `<p class="text-[11px] text-slate-400">No expenses</p>`;
-                    return `<details class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
-                        <summary class="px-3 py-2.5 flex items-center justify-between cursor-pointer list-none">
-                            <span class="flex items-center gap-2 text-xs font-bold text-slate-800">
-                                <span class="w-2.5 h-2.5 rounded-full ${MEMBER_COLORS[idx % MEMBER_COLORS.length]}"></span>
-                                ${escapeHtml(m.name)}
-                            </span>
-                            <span class="text-xs font-extrabold text-rose-600">${formatINR(spent)}</span>
-                        </summary>
-                        <div class="px-3 pb-2.5 pt-1 border-t border-slate-200 bg-white">${catRows}</div>
-                    </details>`;
-                }).join('');
+            const inflowEl = document.getElementById('report-total-inflow');
+            const outflowEl = document.getElementById('report-total-outflow');
+            const netEl = document.getElementById('report-net-balance');
+            const periodLabelEl = document.getElementById('report-period-label');
+            const net = totalIn - totalOut;
+            if (inflowEl) inflowEl.textContent = formatINR(totalIn);
+            if (outflowEl) outflowEl.textContent = formatINR(totalOut);
+            if (periodLabelEl) periodLabelEl.textContent = getPeriodLabel(filter, fromM, toM);
+            if (netEl) {
+                netEl.textContent = (net >= 0 ? '+' : '') + formatINR(net);
+                netEl.className = `text-lg font-extrabold ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
             }
 
-            const catChart = document.getElementById('report-category-chart');
-            if (catChart) {
-                const entries = Object.entries(catSpend).sort((a, b) => b[1] - a[1]);
-                catChart.innerHTML = entries.length === 0
-                    ? `<p class="text-xs text-slate-400 text-center py-2">No expense data yet.</p>`
-                    : entries.map(([cat, amt]) => {
-                        const pct = totalOut > 0 ? Math.round((amt / totalOut) * 100) : 0;
-                        return `<div>
-                            <div class="flex justify-between text-xs mb-1">
-                                <span class="font-semibold text-slate-700">${escapeHtml(cat)}</span>
-                                <span class="font-bold text-slate-900">${formatINR(amt)} <span class="text-slate-400">(${pct}%)</span></span>
+            // All-Time Cash & Bank balances per member
+            const memberCash = {};
+            const memberBank = {};
+            members.forEach(m => { memberCash[m.id] = 0; memberBank[m.id] = 0; });
+            let totalCashAll = 0, totalBankAll = 0;
+            transactions.forEach(t => {
+                const amt = Number(t.amount) || 0;
+                const signed = t.type === 'inflow' ? amt : -amt;
+                if (t.mode === 'Cash') {
+                    totalCashAll += signed;
+                    if (memberCash[t.memberId] !== undefined) memberCash[t.memberId] += signed;
+                } else if (t.mode === 'Bank') {
+                    totalBankAll += signed;
+                    if (memberBank[t.memberId] !== undefined) memberBank[t.memberId] += signed;
+                }
+            });
+
+            // Toggle A: Mode <-> Member Accordion
+            const balAcc = document.getElementById('report-balance-accordion');
+            if (balAcc) {
+                if (reportBalanceToggle === 'mode') {
+                    const modeRows = [
+                        { key: 'Cash', label: 'Cash in Hand', total: totalCashAll, map: memberCash, bg: 'bg-amber-50/60 border-amber-200', titleCls: 'text-amber-900' },
+                        { key: 'Bank', label: 'Bank Account', total: totalBankAll, map: memberBank, bg: 'bg-emerald-50/60 border-emerald-200', titleCls: 'text-emerald-900' }
+                    ];
+                    balAcc.innerHTML = modeRows.map(r => `
+                        <details class="group ${r.bg} border rounded-xl overflow-hidden">
+                            <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer list-none">
+                                <span class="text-xs font-extrabold ${r.titleCls}">${r.label}</span>
+                                <span class="flex items-center gap-1.5 text-xs font-extrabold ${r.total >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+                                    ${formatINR(r.total)}
+                                    <span class="text-[10px] text-slate-400 group-open:rotate-180 transition">▼</span>
+                                </span>
+                            </summary>
+                            <div class="px-3 pb-2.5 pt-1 space-y-1.5 border-t border-white/60">
+                                ${members.map((m, idx) => {
+                                    const b = r.map[m.id] || 0;
+                                    return `<div class="flex items-center justify-between text-xs py-1">
+                                        <span class="flex items-center gap-2 font-semibold text-slate-700">
+                                            <span class="w-2 h-2 rounded-full ${MEMBER_COLORS[idx % MEMBER_COLORS.length]}"></span>
+                                            ${escapeHtml(m.name)}
+                                        </span>
+                                        <span class="font-bold ${b >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatINR(b)}</span>
+                                    </div>`;
+                                }).join('')}
                             </div>
-                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                                <div class="bg-rose-500 h-full rounded-full" style="width:${pct}%"></div>
+                        </details>
+                    `).join('');
+                } else {
+                    balAcc.innerHTML = members.map((m, idx) => {
+                        const c = memberCash[m.id] || 0;
+                        const b = memberBank[m.id] || 0;
+                        const tot = c + b;
+                        return `
+                        <details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
+                            <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer list-none">
+                                <span class="flex items-center gap-2 text-xs font-extrabold text-slate-800">
+                                    <span class="w-2.5 h-2.5 rounded-full ${MEMBER_COLORS[idx % MEMBER_COLORS.length]}"></span>
+                                    ${escapeHtml(m.name)}
+                                </span>
+                                <span class="flex items-center gap-1.5 text-xs font-extrabold ${tot >= 0 ? 'text-emerald-700' : 'text-rose-600'}">
+                                    ${formatINR(tot)}
+                                    <span class="text-[10px] text-slate-400 group-open:rotate-180 transition">▼</span>
+                                </span>
+                            </summary>
+                            <div class="px-3 pb-2.5 pt-1 space-y-1.5 border-t border-slate-200/70 bg-white">
+                                <div class="flex justify-between text-xs py-1">
+                                    <span class="font-semibold text-amber-800">Cash in Hand</span>
+                                    <span class="font-bold ${c >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatINR(c)}</span>
+                                </div>
+                                <div class="flex justify-between text-xs py-1">
+                                    <span class="font-semibold text-emerald-800">Bank Account</span>
+                                    <span class="font-bold ${b >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatINR(b)}</span>
+                                </div>
                             </div>
-                        </div>`;
+                        </details>`;
                     }).join('');
+                }
+            }
+
+            // Toggle B: Category <-> Member Accordion
+            const expAcc = document.getElementById('report-expense-accordion');
+            if (expAcc) {
+                if (reportExpenseToggle === 'cat') {
+                    const entries = Object.entries(catSpend).sort((a, b) => b[1] - a[1]);
+                    expAcc.innerHTML = entries.length === 0
+                        ? `<p class="text-xs text-slate-400 text-center py-2">No expense data for this period.</p>`
+                        : entries.map(([cat, amt]) => {
+                            const pct = totalOut > 0 ? Math.round((amt / totalOut) * 100) : 0;
+                            const mRows = Object.entries(catMemberSpend[cat] || {}).sort((a, b) => b[1] - a[1]);
+                            return `<details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
+                                <summary class="px-3 py-2.5 cursor-pointer list-none">
+                                    <div class="flex justify-between text-xs mb-1">
+                                        <span class="font-bold text-slate-800">${escapeHtml(cat)}</span>
+                                        <span class="font-extrabold text-slate-900">${formatINR(amt)} <span class="text-slate-400 font-semibold">(${pct}%)</span> <span class="text-[10px] text-slate-400">▼</span></span>
+                                    </div>
+                                    <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                                        <div class="bg-rose-500 h-full rounded-full" style="width:${pct}%"></div>
+                                    </div>
+                                </summary>
+                                <div class="px-3 pb-2.5 pt-1.5 space-y-1 border-t border-slate-200/70 bg-white">
+                                    ${mRows.map(([mid, mAmt]) => `<div class="flex justify-between text-xs py-0.5">
+                                        <span class="text-slate-600 font-medium">${escapeHtml(getMemberName(mid))}</span>
+                                        <span class="font-bold text-slate-800">${formatINR(mAmt)}</span>
+                                    </div>`).join('')}
+                                </div>
+                            </details>`;
+                        }).join('');
+                } else {
+                    const mSorted = [...members].sort((a, b) => (memberSpend[b.id] || 0) - (memberSpend[a.id] || 0));
+                    expAcc.innerHTML = mSorted.map((m, idx) => {
+                        const spent = memberSpend[m.id] || 0;
+                        const pct = totalOut > 0 ? Math.round((spent / totalOut) * 100) : 0;
+                        const cRows = Object.entries(memberCatSpend[m.id] || {}).sort((a, b) => b[1] - a[1]);
+                        return `<details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
+                            <summary class="px-3 py-2.5 cursor-pointer list-none">
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="flex items-center gap-2 font-bold text-slate-800">
+                                        <span class="w-2.5 h-2.5 rounded-full ${MEMBER_COLORS[idx % MEMBER_COLORS.length]}"></span>
+                                        ${escapeHtml(m.name)}
+                                    </span>
+                                    <span class="font-extrabold text-slate-900">${formatINR(spent)} <span class="text-slate-400 font-semibold">(${pct}%)</span> <span class="text-[10px] text-slate-400">▼</span></span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="${MEMBER_COLORS[idx % MEMBER_COLORS.length]} h-full rounded-full" style="width:${pct}%"></div>
+                                </div>
+                            </summary>
+                            <div class="px-3 pb-2.5 pt-1.5 space-y-1 border-t border-slate-200/70 bg-white">
+                                ${cRows.length === 0
+                                    ? `<p class="text-[11px] text-slate-400 py-1">No expenses in this period.</p>`
+                                    : cRows.map(([cat, cAmt]) => `<div class="flex justify-between text-xs py-0.5">
+                                        <span class="text-slate-600 font-medium">${escapeHtml(cat)}</span>
+                                        <span class="font-bold text-slate-800">${formatINR(cAmt)}</span>
+                                    </div>`).join('')}
+                            </div>
+                        </details>`;
+                    }).join('');
+                }
             }
         };
 
@@ -1260,16 +1512,35 @@
             const listEl = document.getElementById('history-list');
             if (!listEl) return;
             const q = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
+            const fPeriod = document.getElementById('history-month-filter')?.value || 'all';
+            const fFrom = document.getElementById('history-from-month')?.value || '';
+            const fTo = document.getElementById('history-to-month')?.value || '';
             const fMember = document.getElementById('history-filter-member')?.value || 'all';
             const fMode = document.getElementById('history-filter-mode')?.value || 'all';
             const fType = document.getElementById('history-filter-type')?.value || 'all';
 
-            const filtered = transactions
+            const filtered = filterByMonthRange(transactions, fPeriod, fFrom, fTo)
                 .filter(t => fMember === 'all' || t.memberId === fMember)
                 .filter(t => fMode === 'all' || t.mode === fMode)
                 .filter(t => fType === 'all' || t.type === fType)
                 .filter(t => !q || (t.category || '').toLowerCase().includes(q) || (t.note || '').toLowerCase().includes(q))
                 .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+
+            let fIn = 0, fOut = 0;
+            filtered.forEach(t => {
+                const amt = Number(t.amount) || 0;
+                if (t.type === 'inflow') fIn += amt; else fOut += amt;
+            });
+            const fNet = fIn - fOut;
+            const hIn = document.getElementById('history-total-inflow');
+            const hOut = document.getElementById('history-total-outflow');
+            const hNet = document.getElementById('history-total-net');
+            if (hIn) hIn.textContent = formatINR(fIn);
+            if (hOut) hOut.textContent = formatINR(fOut);
+            if (hNet) {
+                hNet.textContent = (fNet >= 0 ? '+' : '') + formatINR(fNet);
+                hNet.className = `text-xs font-extrabold ${fNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            }
 
             listEl.innerHTML = filtered.length === 0
                 ? `<div class="bg-white rounded-2xl p-6 text-center border border-slate-200 text-xs text-slate-400">No matching entries found.</div>`
@@ -1295,10 +1566,9 @@
 
         window.exportGharCSV = () => {
             const filter = document.getElementById('report-month-filter')?.value || 'month';
-            const cm = getCurrentMonthKey();
-            const list = filter === 'month'
-                ? transactions.filter(t => t.date && t.date.startsWith(cm))
-                : transactions;
+            const fromM = document.getElementById('report-from-month')?.value || '';
+            const toM = document.getElementById('report-to-month')?.value || '';
+            const list = filterByMonthRange(transactions, filter, fromM, toM);
             if (list.length === 0) { showToast('No data to export', true); return; }
             const rows = list.map(t => [t.date, t.type, t.mode, `"${getMemberName(t.memberId).replace(/"/g, '""')}"`, `"${(t.category || '').replace(/"/g, '""')}"`, `"${(t.note || '').replace(/"/g, '""')}"`, t.amount].join(','));
             downloadCSV(`${defaultLedgerNames.ghar.replace(/\s+/g, '_')}.csv`, 'Date,Type,Mode,Member,Category,Note,Amount\n' + rows.join('\n'));
@@ -1858,8 +2128,9 @@
 
         window.exportGharPDF = () => {
             const filter = document.getElementById('report-month-filter').value;
-            const cm = getCurrentMonthKey();
-            const list = (filter === 'month' ? transactions.filter(t => t.date && t.date.startsWith(cm)) : transactions)
+            const fromM = document.getElementById('report-from-month')?.value || '';
+            const toM = document.getElementById('report-to-month')?.value || '';
+            const list = filterByMonthRange(transactions, filter, fromM, toM)
                 .slice()
                 .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 
@@ -1883,7 +2154,7 @@
 
             openPrintablePDF(
                 `${defaultLedgerNames.ghar} - Report`,
-                filter === 'month' ? `Month: ${cm}` : 'All Time Transactions',
+                getPeriodLabel(filter, fromM, toM),
                 [
                     { label: 'Total Inflow', value: formatINR(totalIn), color: '#059669' },
                     { label: 'Total Outflow', value: formatINR(totalOut), color: '#e11d48' },
