@@ -940,7 +940,7 @@
 
         // Strict Firestore User Path Helpers
         // Shared family workspace: Both Husband (Owner) & Wife (Co-owner/Editor) share the EXACT same real-time ledger.
-        // Owner can Add, Edit & Delete. Wife (bodkeanita501@gmail.com) can View, Add & Edit, but CANNOT Delete.
+        // Owner can Add, Edit & Delete. Wife (bodkeanita501@gmail.com) can View & Add, but CANNOT Edit or Delete.
         const OWNER_EMAIL = 'prshnt.c@gmail.com';
         const SHARED_EDITOR_EMAILS = ['bodkeanita501@gmail.com'];
         const OWNER_WORKSPACE_UID = 'shared_gharhishob_owner';
@@ -1094,6 +1094,7 @@
                 };
 
                 if (editingTxId) {
+                    if (isSharedEditor()) { showToast('You do not have edit permission', true); setSyncStatus('synced'); return; }
                     await updateDoc(userDoc('transactions', editingTxId), payload);
                     showToast('Entry updated!');
                 } else {
@@ -1113,6 +1114,7 @@
         };
 
         window.startEditTransaction = (id) => {
+            if (isSharedEditor()) { showToast('You do not have edit permission', true); return; }
             const tx = transactions.find(t => t.id === id);
             if (!tx) return;
             editingTxId = tx.id;
@@ -1282,7 +1284,7 @@
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <span class="text-sm font-extrabold ${tx.type === 'inflow' ? 'text-emerald-600' : 'text-rose-600'}">${tx.type === 'inflow' ? '+' : '-'}${formatINR(tx.amount)}</span>
-                        <button type="button" onclick="window.startEditTransaction('${tx.id}')" class="text-slate-400 hover:text-emerald-600 p-1 text-sm" title="Edit Entry">✎</button>
+                        ${!isSharedEditor() ? `<button type="button" onclick="window.startEditTransaction('${tx.id}')" class="text-slate-400 hover:text-emerald-600 p-1 text-sm" title="Edit Entry">✎</button>` : ''}
                         ${!isSharedEditor() ? `<button type="button" onclick="window.requestDeleteTransaction('${tx.id}')" class="text-slate-300 hover:text-rose-600 p-1" title="Delete Entry">✕</button>` : ''}
                     </div>
                 </div>`).join('');
