@@ -14,38 +14,14 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23059669'/%3E%3Cpath d='M96 42L44 86v60a10 10 0 0010 10h84a10 10 0 0010-10V86L96 42z' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M78 156v-36a8 8 0 018-8h20a8 8 0 018 8v36' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
     <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23059669'/%3E%3Cpath d='M96 42L44 86v60a10 10 0 0010 10h84a10 10 0 0010-10V86L96 42z' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M78 156v-36a8 8 0 018-8h20a8 8 0 018 8v36' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
-    <!-- Dynamic Inline Web App Manifest for Android "Install App" -->
+    <!-- Real Web App Manifest & Service Worker for Android "Install app" -->
+    <link rel="manifest" href="./manifest.json">
     <script>
-        (function() {
-            const manifest = {
-                name: "GharHishob",
-                short_name: "GharHishob",
-                description: "Family, Land Kharedi-Vikri & Rent Agreement Manager",
-                start_url: "./",
-                display: "standalone",
-                background_color: "#0f172a",
-                theme_color: "#059669",
-                icons: [
-                    {
-                        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23059669'/%3E%3Cpath d='M96 42L44 86v60a10 10 0 0010 10h84a10 10 0 0010-10V86L96 42z' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M78 156v-36a8 8 0 018-8h20a8 8 0 018 8v36' fill='none' stroke='%23ffffff' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
-                        sizes: "192x192",
-                        type: "image/svg+xml",
-                        purpose: "any maskable"
-                    },
-                    {
-                        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='108' fill='%23059669'/%3E%3Cpath d='M256 112L116 230v160a26 26 0 0026 26h228a26 26 0 0026-26V230L256 112z' fill='none' stroke='%23ffffff' stroke-width='32' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M208 416v-96a20 20 0 0120-20h56a20 20 0 0120 20v96' fill='none' stroke='%23ffffff' stroke-width='32' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
-                        sizes: "512x512",
-                        type: "image/svg+xml",
-                        purpose: "any maskable"
-                    }
-                ]
-            };
-            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-            const link = document.createElement('link');
-            link.rel = 'manifest';
-            link.href = URL.createObjectURL(blob);
-            document.head.appendChild(link);
-        })();
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            });
+        }
     </script>
 
     <!-- Tailwind CSS -->
