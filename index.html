@@ -195,8 +195,134 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                        <h3 class="text-sm font-bold text-slate-800 mb-3">Member-wise Bank &amp; Cash Balance</h3>
-                        <div id="report-member-balances" class="space-y-2.5"></div>
+                            <p class="text-[11px] font-semibold text-slate-500 uppercase">This Month Inflow</p>
+                            <p id="dash-month-inflow" class="text-lg font-extrabold text-emerald-600 mt-1">₹0</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                            <p class="text-[11px] font-semibold text-slate-500 uppercase">This Month Expense</p>
+                            <p id="dash-month-outflow" class="text-lg font-extrabold text-rose-600 mt-1">₹0</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold text-slate-800">Member-wise Expenses (This Month)</h3>
+                            <button type="button" onclick="window.switchTab('reports')" class="text-xs font-semibold text-emerald-600">Details →</button>
+                        </div>
+                        <div id="dash-member-bars" class="space-y-3"></div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold text-slate-800">Recent Entries</h3>
+                            <button type="button" onclick="window.switchTab('history')" class="text-xs font-semibold text-emerald-600">View All →</button>
+                        </div>
+                        <div id="dash-recent-list" class="divide-y divide-slate-100"></div>
+                    </div>
+                </section>
+
+                <!-- VIEW: ADD ENTRY (SINGLE-SCREEN COMPACT WITH DROPDOWNS) -->
+                <section id="view-add" class="view-section hidden">
+                    <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
+                        <!-- Row 1: Type Toggle -->
+                        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
+                            <button type="button" id="btn-type-outflow" onclick="window.setEntryType('outflow')" class="py-1.5 rounded-lg text-xs font-bold transition shadow-sm bg-rose-600 text-white">
+                                Outflow (Kharcha)
+                            </button>
+                            <button type="button" id="btn-type-inflow" onclick="window.setEntryType('inflow')" class="py-1.5 rounded-lg text-xs font-bold transition text-slate-600">
+                                Inflow (Jama)
+                            </button>
+                        </div>
+
+                        <!-- Row 2: Amount & Payment Mode side by side -->
+                        <div class="grid grid-cols-2 gap-2.5 items-end">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Amount (₹)</label>
+                                <input id="entry-amount" type="number" inputmode="decimal" step="0.01" placeholder="0"
+                                    class="w-full px-3 py-2 text-xl font-extrabold text-slate-900 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Payment Mode</label>
+                                <div class="grid grid-cols-2 gap-1.5">
+                                    <button type="button" id="btn-mode-bank" onclick="window.setEntryMode('Bank')" class="py-2 px-1 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-700 transition">Bank</button>
+                                    <button type="button" id="btn-mode-cash" onclick="window.setEntryMode('Cash')" class="py-2 px-1 rounded-xl text-xs font-bold border-2 border-slate-200 bg-white text-slate-600 transition">Cash</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Row 3: Family Member & Category Dropdowns -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Family Member</label>
+                                <select id="entry-member-select" onchange="window.selectEntryMember(this.value)" class="w-full px-2.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Category</label>
+                                    <div class="flex items-center gap-1.5">
+                                        <button type="button" id="btn-del-selected-cat" onclick="window.deleteSelectedCustomCategory()" class="hidden text-[10px] font-bold text-rose-600 hover:underline">Del</button>
+                                        <button type="button" onclick="window.openAddCategoryPrompt()" class="text-[10px] font-bold text-emerald-600 hover:underline">+ Add</button>
+                                    </div>
+                                </div>
+                                <select id="entry-category-select" onchange="window.selectEntryCategory(this.value)" class="w-full px-2.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+                            </div>
+                        </div>
+
+                        <!-- Row 4: Date & Note side by side -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Date</label>
+                                <input id="entry-date" type="date" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Note (Optional)</label>
+                                <input id="entry-note" type="text" placeholder="e.g. Grocery" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                        </div>
+
+                        <!-- Row 5: Optional Reminder (Compact) -->
+                        <div class="bg-amber-50/70 border border-amber-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                            <label for="entry-reminder-date" class="text-[10px] font-bold text-amber-900 leading-tight">
+                                🔔 Reminder / Alarm<br><span class="font-normal text-amber-700">Optional (e.g. Bhishi)</span>
+                            </label>
+                            <input id="entry-reminder-date" type="date" class="px-2 py-1.5 bg-white border border-amber-300 rounded-lg text-[11px] font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        </div>
+
+                        <button type="button" id="btn-save-entry" onclick="window.saveTransaction()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-sm rounded-xl shadow-md transition">
+                            Save Entry
+                        </button>
+                        <button type="button" id="btn-cancel-edit" onclick="window.cancelEditTransaction()" class="hidden w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">
+                            Cancel Edit
+                        </button>
+                    </div>
+                </section>
+
+                <!-- VIEW: REPORTS -->
+                <section id="view-reports" class="view-section hidden space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <select id="report-month-filter" onchange="window.renderReports()" class="bg-white border border-slate-200 text-xs font-bold text-slate-700 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="month">This Month</option>
+                            <option value="all">All Time</option>
+                        </select>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="window.exportGharPDF()" class="bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm active:scale-95 transition">
+                                PDF
+                            </button>
+                            <button type="button" onclick="window.exportGharCSV()" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-xl shadow-sm active:scale-95 transition">
+                                CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
+                            <p class="text-[11px] font-bold text-emerald-700 uppercase">Total Inflow</p>
+                            <p id="report-total-inflow" class="text-lg font-extrabold text-emerald-800 mt-0.5">₹0</p>
+                        </div>
+                        <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5">
+                            <p class="text-[11px] font-bold text-rose-700 uppercase">Total Outflow</p>
+                            <p id="report-total-outflow" class="text-lg font-extrabold text-rose-800 mt-0.5">₹0</p>
+                        </div>
                     </div>
 
                     <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
@@ -205,7 +331,7 @@
                     </div>
 
                     <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                        <h3 class="text-sm font-bold text-slate-800 mb-3">Category-wise Expenses (Tap for Member split)</h3>
+                        <h3 class="text-sm font-bold text-slate-800 mb-3">Category-wise Expenses</h3>
                         <div id="report-category-chart" class="space-y-3"></div>
                     </div>
                 </section>
@@ -1067,35 +1193,19 @@
             let totalIn = 0, totalOut = 0;
             const memberSpend = {};
             const memberCatSpend = {};
-            const memberStats = {};
             const catSpend = {};
-            const catMemberSpend = {};
-            members.forEach(m => {
-                memberSpend[m.id] = 0;
-                memberCatSpend[m.id] = {};
-                memberStats[m.id] = { bankIn: 0, bankOut: 0, cashIn: 0, cashOut: 0 };
-            });
+            members.forEach(m => { memberSpend[m.id] = 0; memberCatSpend[m.id] = {}; });
 
             list.forEach(t => {
                 const amt = Number(t.amount) || 0;
-                const ms = memberStats[t.memberId];
-                if (t.type === 'inflow') {
-                    totalIn += amt;
-                    if (ms) {
-                        if (t.mode === 'Bank') ms.bankIn += amt; else ms.cashIn += amt;
-                    }
-                } else {
+                if (t.type === 'inflow') totalIn += amt;
+                else {
                     totalOut += amt;
-                    if (ms) {
-                        if (t.mode === 'Bank') ms.bankOut += amt; else ms.cashOut += amt;
-                    }
                     if (memberSpend[t.memberId] !== undefined) {
                         memberSpend[t.memberId] += amt;
                         memberCatSpend[t.memberId][t.category] = (memberCatSpend[t.memberId][t.category] || 0) + amt;
                     }
                     catSpend[t.category] = (catSpend[t.category] || 0) + amt;
-                    if (!catMemberSpend[t.category]) catMemberSpend[t.category] = {};
-                    catMemberSpend[t.category][t.memberId] = (catMemberSpend[t.category][t.memberId] || 0) + amt;
                 }
             });
 
@@ -1104,34 +1214,25 @@
             if (inEl) inEl.textContent = formatINR(totalIn);
             if (outEl) outEl.textContent = formatINR(totalOut);
 
-            const balEl = document.getElementById('report-member-balances');
-            if (balEl) {
-                balEl.innerHTML = members.map((m, idx) => {
-                    const ms = memberStats[m.id] || { bankIn: 0, bankOut: 0, cashIn: 0, cashOut: 0 };
-                    const bankNet = ms.bankIn - ms.bankOut;
-                    const cashNet = ms.cashIn - ms.cashOut;
-                    const totalNet = bankNet + cashNet;
-                    return `<div class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-2">
-                        <div class="flex items-center justify-between">
+            const acc = document.getElementById('report-member-accordion');
+            if (acc) {
+                acc.innerHTML = members.map((m, idx) => {
+                    const spent = memberSpend[m.id] || 0;
+                    const cats = memberCatSpend[m.id] || {};
+                    const catRows = Object.entries(cats)
+                        .sort((a, b) => b[1] - a[1])
+                        .map(([c, a]) => `<div class="flex justify-between text-xs text-slate-600 py-1 border-b border-slate-100 last:border-0"><span>${escapeHtml(c)}</span><span class="font-bold text-slate-800">${formatINR(a)}</span></div>`).join('')
+                        || `<p class="text-[11px] text-slate-400">No expenses</p>`;
+                    return `<details class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
+                        <summary class="px-3 py-2.5 flex items-center justify-between cursor-pointer list-none">
                             <span class="flex items-center gap-2 text-xs font-bold text-slate-800">
                                 <span class="w-2.5 h-2.5 rounded-full ${MEMBER_COLORS[idx % MEMBER_COLORS.length]}"></span>
                                 ${escapeHtml(m.name)}
                             </span>
-                            <span class="text-xs font-extrabold ${totalNet >= 0 ? 'text-emerald-700' : 'text-rose-600'}">Net: ${formatINR(totalNet)}</span>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2 text-[11px]">
-                            <div class="bg-white rounded-lg p-2 border border-slate-200">
-                                <p class="text-[10px] font-bold text-slate-500 uppercase">Bank</p>
-                                <p class="font-extrabold ${bankNet >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${formatINR(bankNet)}</p>
-                                <p class="text-[10px] text-slate-400">In: ${formatINR(ms.bankIn)} | Out: ${formatINR(ms.bankOut)}</p>
-                            </div>
-                            <div class="bg-white rounded-lg p-2 border border-slate-200">
-                                <p class="text-[10px] font-bold text-slate-500 uppercase">Cash</p>
-                                <p class="font-extrabold ${cashNet >= 0 ? 'text-amber-600' : 'text-rose-600'}">${formatINR(cashNet)}</p>
-                                <p class="text-[10px] text-slate-400">In: ${formatINR(ms.cashIn)} | Out: ${formatINR(ms.cashOut)}</p>
-                            </div>
-                        </div>
-                    </div>`;
+                            <span class="text-xs font-extrabold text-rose-600">${formatINR(spent)}</span>
+                        </summary>
+                        <div class="px-3 pb-2.5 pt-1 border-t border-slate-200 bg-white">${catRows}</div>
+                    </details>`;
                 }).join('');
             }
 
@@ -1142,25 +1243,15 @@
                     ? `<p class="text-xs text-slate-400 text-center py-2">No expense data yet.</p>`
                     : entries.map(([cat, amt]) => {
                         const pct = totalOut > 0 ? Math.round((amt / totalOut) * 100) : 0;
-                        const memBreakdown = catMemberSpend[cat] || {};
-                        const memRows = Object.entries(memBreakdown)
-                            .sort((a, b) => b[1] - a[1])
-                            .map(([mid, mAmt]) => `<div class="flex justify-between text-xs text-slate-600 py-1 border-b border-slate-100 last:border-0">
-                                <span>${escapeHtml(getMemberName(mid))}</span>
-                                <span class="font-bold text-slate-800">${formatINR(mAmt)}</span>
-                            </div>`).join('') || `<p class="text-[11px] text-slate-400">No member data</p>`;
-                        return `<details class="bg-slate-50 rounded-xl border border-slate-200 overflow-hidden">
-                            <summary class="px-3 py-2.5 cursor-pointer list-none">
-                                <div class="flex justify-between text-xs mb-1">
-                                    <span class="font-bold text-slate-800">${escapeHtml(cat)}</span>
-                                    <span class="font-bold text-slate-900">${formatINR(amt)} <span class="text-slate-400">(${pct}%)</span></span>
-                                </div>
-                                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
-                                    <div class="bg-rose-500 h-full rounded-full" style="width:${pct}%"></div>
-                                </div>
-                            </summary>
-                            <div class="px-3 pb-2.5 pt-1 border-t border-slate-200 bg-white">${memRows}</div>
-                        </details>`;
+                        return `<div>
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="font-semibold text-slate-700">${escapeHtml(cat)}</span>
+                                <span class="font-bold text-slate-900">${formatINR(amt)} <span class="text-slate-400">(${pct}%)</span></span>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="bg-rose-500 h-full rounded-full" style="width:${pct}%"></div>
+                            </div>
+                        </div>`;
                     }).join('');
             }
         };
