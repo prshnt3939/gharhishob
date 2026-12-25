@@ -326,7 +326,7 @@
                     </div>
                 </section>
 
-                <!-- VIEW: HISTORY -->
+                <!-- VIEW: HISTORY (WITH MULTI-SELECT CHECKBOX DROPDOWNS) -->
                 <section id="view-history" class="view-section hidden space-y-3">
                     <input id="history-search" type="text" oninput="window.renderHistory()" placeholder="Search note or category..." class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     <div class="grid grid-cols-2 gap-2">
@@ -335,9 +335,20 @@
                             <option value="month">This Month</option>
                             <option value="custom">Custom Range (From → To)</option>
                         </select>
-                        <select id="history-filter-member" onchange="window.renderHistory()" class="bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2 py-2">
-                            <option value="all">All Members</option>
-                        </select>
+                        <!-- Multi-select Members -->
+                        <div class="relative ms-wrap">
+                            <button id="ms-ghar-members-btn" type="button" onclick="window.toggleMultiSelect('ghar-members')" class="w-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2.5 py-2 flex items-center justify-between gap-1 text-left">
+                                <span id="ms-ghar-members-label" class="truncate">All Members</span>
+                                <span class="text-[10px] text-slate-400 shrink-0">▼</span>
+                            </button>
+                            <div id="ms-ghar-members-menu" class="hidden dropdown-menu absolute right-0 top-full mt-1 w-52 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden">
+                                <div class="flex items-center justify-between px-3 py-1.5 bg-slate-50 border-b border-slate-100 text-[10px] font-bold">
+                                    <button type="button" onclick="window.msSelectAll('ghar-members')" class="text-emerald-600">Select All</button>
+                                    <button type="button" onclick="window.msClear('ghar-members')" class="text-rose-600">Clear</button>
+                                </div>
+                                <div id="ms-ghar-members-options" class="max-h-48 overflow-y-auto p-1.5 space-y-0.5"></div>
+                            </div>
+                        </div>
                     </div>
                     <div id="history-custom-range" class="hidden grid grid-cols-2 gap-2 bg-white border border-slate-200 rounded-xl p-2.5">
                         <div>
@@ -349,7 +360,21 @@
                             <input id="history-to-month" type="month" onchange="window.renderHistory()" class="w-full px-2 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg">
                         </div>
                     </div>
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid grid-cols-3 gap-2">
+                        <!-- Multi-select Categories -->
+                        <div class="relative ms-wrap">
+                            <button id="ms-ghar-cats-btn" type="button" onclick="window.toggleMultiSelect('ghar-cats')" class="w-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2 py-2 flex items-center justify-between gap-1 text-left">
+                                <span id="ms-ghar-cats-label" class="truncate">All Categories</span>
+                                <span class="text-[10px] text-slate-400 shrink-0">▼</span>
+                            </button>
+                            <div id="ms-ghar-cats-menu" class="hidden dropdown-menu absolute left-0 top-full mt-1 w-52 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden">
+                                <div class="flex items-center justify-between px-3 py-1.5 bg-slate-50 border-b border-slate-100 text-[10px] font-bold">
+                                    <button type="button" onclick="window.msSelectAll('ghar-cats')" class="text-emerald-600">Select All</button>
+                                    <button type="button" onclick="window.msClear('ghar-cats')" class="text-rose-600">Clear</button>
+                                </div>
+                                <div id="ms-ghar-cats-options" class="max-h-48 overflow-y-auto p-1.5 space-y-0.5"></div>
+                            </div>
+                        </div>
                         <select id="history-filter-mode" onchange="window.renderHistory()" class="bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2 py-2">
                             <option value="all">All Modes</option>
                             <option value="Bank">Bank</option>
@@ -496,7 +521,6 @@
                         </div>
                     </div>
 
-                    <!-- Dedicated Separate Savings Card with Transfer button -->
                     <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex items-center justify-between gap-2 shadow-sm">
                         <div>
                             <p class="text-[11px] font-bold text-sky-700 uppercase tracking-wider">Total Savings (Separate)</p>
@@ -550,13 +574,11 @@
                             <button type="button" id="cust-btn-inflow" onclick="window.setCustomEntryType('inflow')" class="py-2 rounded-lg text-[11px] font-bold text-slate-600">Inflow</button>
                             <button type="button" id="cust-btn-savings" onclick="window.setCustomEntryType('savings')" class="py-2 rounded-lg text-[11px] font-bold text-slate-600">Savings</button>
                         </div>
-
                         <div>
                             <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Party Name *</label>
                             <input id="cust-entry-party" list="cust-party-datalist" type="text" placeholder="e.g. Rahul Patil / Self FD" class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
                             <datalist id="cust-party-datalist"></datalist>
                         </div>
-
                         <div class="grid grid-cols-2 gap-2.5">
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Amount (₹)</label>
@@ -570,7 +592,6 @@
                                 </select>
                             </div>
                         </div>
-
                         <div class="grid grid-cols-2 gap-2.5">
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Date</label>
@@ -581,14 +602,12 @@
                                 <input id="cust-entry-title" type="text" placeholder="Optional note" class="w-full px-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl">
                             </div>
                         </div>
-
                         <div class="bg-amber-50/80 border border-amber-200 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
                             <label for="cust-entry-reminder-date" class="text-[10px] font-bold text-amber-900 leading-tight">
                                 🔔 Due Date / Alarm<br><span class="font-normal text-amber-700">Optional reminder</span>
                             </label>
                             <input id="cust-entry-reminder-date" type="date" class="px-2 py-1.5 bg-white border border-amber-300 rounded-lg text-[11px] font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400">
                         </div>
-
                         <button type="button" id="cust-btn-save" onclick="window.saveCustomEntry()" class="w-full py-3 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded-xl shadow transition">Save Entry</button>
                         <button type="button" id="cust-btn-cancel-edit" onclick="window.cancelEditCustomEntry()" class="hidden w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">Cancel Edit</button>
                     </div>
@@ -613,7 +632,6 @@
                             <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">To Month</label><input id="cust-report-to-month" type="month" onchange="window.renderCustomReports()" class="w-full px-2 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg"></div>
                         </div>
                     </div>
-
                     <div class="space-y-2.5">
                         <div class="grid grid-cols-2 gap-3">
                             <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
@@ -640,7 +658,6 @@
                             <p id="cust-report-net" class="text-lg font-extrabold text-slate-900">₹0</p>
                         </div>
                     </div>
-
                     <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
                         <h3 class="text-sm font-bold text-slate-800">Party-wise Breakdown</h3>
                         <p class="text-[10px] text-slate-400 -mt-1">Tap any party to view Inflow, Outflow, Savings, Bank &amp; Cash details.</p>
@@ -648,7 +665,7 @@
                     </div>
                 </section>
 
-                <!-- CUSTOM VIEW: HISTORY -->
+                <!-- CUSTOM VIEW: HISTORY (WITH MULTI-SELECT CHECKBOX DROPDOWNS) -->
                 <section id="cust-view-history" class="view-section hidden space-y-3">
                     <input id="cust-history-search" type="text" oninput="window.renderCustomHistory()" placeholder="Search party name or note..." class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
                     <div class="grid grid-cols-2 gap-2">
@@ -657,9 +674,20 @@
                             <option value="month">This Month</option>
                             <option value="custom">Custom Range (From → To)</option>
                         </select>
-                        <select id="cust-history-filter-party" onchange="window.renderCustomHistory()" class="bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2 py-2">
-                            <option value="all">All Parties</option>
-                        </select>
+                        <!-- Multi-select Parties -->
+                        <div class="relative ms-wrap">
+                            <button id="ms-cust-parties-btn" type="button" onclick="window.toggleMultiSelect('cust-parties')" class="w-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2.5 py-2 flex items-center justify-between gap-1 text-left">
+                                <span id="ms-cust-parties-label" class="truncate">All Parties</span>
+                                <span class="text-[10px] text-slate-400 shrink-0">▼</span>
+                            </button>
+                            <div id="ms-cust-parties-menu" class="hidden dropdown-menu absolute right-0 top-full mt-1 w-52 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden">
+                                <div class="flex items-center justify-between px-3 py-1.5 bg-slate-50 border-b border-slate-100 text-[10px] font-bold">
+                                    <button type="button" onclick="window.msSelectAll('cust-parties')" class="text-teal-600">Select All</button>
+                                    <button type="button" onclick="window.msClear('cust-parties')" class="text-rose-600">Clear</button>
+                                </div>
+                                <div id="ms-cust-parties-options" class="max-h-48 overflow-y-auto p-1.5 space-y-0.5"></div>
+                            </div>
+                        </div>
                     </div>
                     <div id="cust-history-custom-range" class="hidden grid grid-cols-2 gap-2 bg-white border border-slate-200 rounded-xl p-2.5">
                         <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">From Month</label><input id="cust-history-from-month" type="month" onchange="window.renderCustomHistory()" class="w-full px-2 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg"></div>
@@ -671,12 +699,20 @@
                             <option value="Bank">Bank</option>
                             <option value="Cash">Cash</option>
                         </select>
-                        <select id="cust-history-filter-type" onchange="window.renderCustomHistory()" class="bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2 py-2">
-                            <option value="all">All Types</option>
-                            <option value="inflow">Inflow</option>
-                            <option value="outflow">Outflow</option>
-                            <option value="savings">Savings</option>
-                        </select>
+                        <!-- Multi-select Types -->
+                        <div class="relative ms-wrap">
+                            <button id="ms-cust-types-btn" type="button" onclick="window.toggleMultiSelect('cust-types')" class="w-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2.5 py-2 flex items-center justify-between gap-1 text-left">
+                                <span id="ms-cust-types-label" class="truncate">All Types</span>
+                                <span class="text-[10px] text-slate-400 shrink-0">▼</span>
+                            </button>
+                            <div id="ms-cust-types-menu" class="hidden dropdown-menu absolute right-0 top-full mt-1 w-48 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden">
+                                <div class="flex items-center justify-between px-3 py-1.5 bg-slate-50 border-b border-slate-100 text-[10px] font-bold">
+                                    <button type="button" onclick="window.msSelectAll('cust-types')" class="text-teal-600">Select All</button>
+                                    <button type="button" onclick="window.msClear('cust-types')" class="text-rose-600">Clear</button>
+                                </div>
+                                <div id="ms-cust-types-options" class="max-h-48 overflow-y-auto p-1.5 space-y-0.5"></div>
+                            </div>
+                        </div>
                     </div>
                     <div class="bg-slate-900 text-white rounded-2xl px-3.5 py-2.5 grid grid-cols-4 gap-1 text-center shadow-sm">
                         <div><p class="text-[9px] font-bold text-emerald-300 uppercase">Inflow</p><p id="cust-hist-inflow" class="text-[11px] font-extrabold text-emerald-400">₹0</p></div>
@@ -712,14 +748,12 @@
         </div>
 
         <!-- ================= MODALS ================= -->
-        <!-- Transfer Modal (Owner Only) -->
         <div id="transfer-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
             <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
                     <h2 class="text-base font-extrabold text-slate-900">⇄ Transfer Funds</h2>
                     <button type="button" onclick="window.closeTransferModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
                 </div>
-
                 <div>
                     <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Transfer Direction</label>
                     <select id="tr-direction" onchange="window.onTransferDirectionChange()" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -730,8 +764,6 @@
                         <option value="inv_inflow_to_savings">Investment Inflow → Investment Savings</option>
                     </select>
                 </div>
-
-                <!-- Intra-Family Member Transfer Fields -->
                 <div id="tr-intra-family-wrap" class="grid grid-cols-2 gap-2.5">
                     <div>
                         <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">From Member</label>
@@ -742,12 +774,10 @@
                         <select id="tr-to-member-select" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl"></select>
                     </div>
                 </div>
-
                 <div id="tr-ledger-wrap">
                     <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Target Investment / Custom Ledger</label>
                     <select id="tr-ledger-select" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl"></select>
                 </div>
-
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
                         <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Amount (₹)</label>
@@ -761,16 +791,11 @@
                         </select>
                     </div>
                 </div>
-
                 <div class="grid grid-cols-2 gap-2.5">
                     <div id="tr-sav-type-wrap">
                         <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Savings Type</label>
                         <select id="tr-sav-type" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl">
-                            <option value="Bank">Bank</option>
-                            <option value="Cash">Cash</option>
-                            <option value="Stock">Stock</option>
-                            <option value="SIP">SIP</option>
-                            <option value="Other">Other</option>
+                            <option value="Bank">Bank</option><option value="Cash">Cash</option><option value="Stock">Stock</option><option value="SIP">SIP</option><option value="Other">Other</option>
                         </select>
                     </div>
                     <div>
@@ -778,22 +803,18 @@
                         <input id="tr-date" type="date" class="w-full px-2.5 py-2.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl">
                     </div>
                 </div>
-
                 <div id="tr-party-wrap">
                     <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Party Name (Optional)</label>
                     <input id="tr-party" list="cust-party-datalist" type="text" placeholder="e.g. SELF" class="w-full px-3 py-2.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl">
                 </div>
-
                 <div id="tr-member-wrap">
                     <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ghar Kharch Member</label>
                     <select id="tr-member-select" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl"></select>
                 </div>
-
                 <div>
                     <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Note (Optional)</label>
                     <input id="tr-note" type="text" placeholder="Optional note" class="w-full px-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl">
                 </div>
-
                 <button type="button" onclick="window.executeTransfer()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow transition">Confirm Transfer</button>
             </div>
         </div>
@@ -1024,6 +1045,101 @@
         let reportBalanceToggle = 'mode';
         let reportExpenseToggle = 'cat';
 
+        // Multi-Select Filter State (empty array = ALL)
+        const msState = {
+            'ghar-members': [],
+            'ghar-cats': [],
+            'cust-parties': [],
+            'cust-types': []
+        };
+        const msConfig = {
+            'ghar-members': { defaultLabel: 'All Members', renderFn: () => window.renderHistory() },
+            'ghar-cats': { defaultLabel: 'All Categories', renderFn: () => window.renderHistory() },
+            'cust-parties': { defaultLabel: 'All Parties', renderFn: () => window.renderCustomHistory() },
+            'cust-types': { defaultLabel: 'All Types', renderFn: () => window.renderCustomHistory() }
+        };
+        const msAvailableOptions = {
+            'ghar-members': [],
+            'ghar-cats': [],
+            'cust-parties': [],
+            'cust-types': [
+                { value: 'inflow', label: 'Inflow' },
+                { value: 'outflow', label: 'Outflow' },
+                { value: 'savings', label: 'Savings' }
+            ]
+        };
+
+        window.toggleMultiSelect = (key) => {
+            const targetMenu = document.getElementById(`ms-${key}-menu`);
+            const willOpen = targetMenu.classList.contains('hidden');
+            // Close all other multi-select menus
+            Object.keys(msConfig).forEach(k => {
+                document.getElementById(`ms-${k}-menu`)?.classList.add('hidden');
+            });
+            if (willOpen) targetMenu.classList.remove('hidden');
+        };
+
+        function renderMultiSelectOptions(key) {
+            const optsEl = document.getElementById(`ms-${key}-options`);
+            if (!optsEl) return;
+            const opts = msAvailableOptions[key] || [];
+            const selected = msState[key] || [];
+            optsEl.innerHTML = opts.length === 0
+                ? `<p class="text-[11px] text-slate-400 text-center py-2">No options</p>`
+                : opts.map(o => {
+                    const checked = selected.includes(o.value);
+                    return `<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-xs font-semibold text-slate-700">
+                        <input type="checkbox" value="${escapeHtml(o.value)}" ${checked ? 'checked' : ''} onchange="window.msToggleOption('${key}', this.value, this.checked)" class="w-4 h-4 rounded accent-emerald-600">
+                        <span class="truncate">${escapeHtml(o.label)}</span>
+                    </label>`;
+                }).join('');
+            updateMultiSelectLabel(key);
+        }
+
+        function updateMultiSelectLabel(key) {
+            const labelEl = document.getElementById(`ms-${key}-label`);
+            if (!labelEl) return;
+            const selected = msState[key] || [];
+            const opts = msAvailableOptions[key] || [];
+            if (selected.length === 0 || (opts.length > 0 && selected.length === opts.length)) {
+                labelEl.textContent = msConfig[key].defaultLabel;
+            } else if (selected.length === 1) {
+                const found = opts.find(o => o.value === selected[0]);
+                labelEl.textContent = found ? found.label : msConfig[key].defaultLabel;
+            } else {
+                labelEl.textContent = `${selected.length} Selected`;
+            }
+        }
+
+        window.msToggleOption = (key, val, isChecked) => {
+            const arr = msState[key];
+            const idx = arr.indexOf(val);
+            if (isChecked && idx === -1) arr.push(val);
+            if (!isChecked && idx !== -1) arr.splice(idx, 1);
+            updateMultiSelectLabel(key);
+            msConfig[key].renderFn();
+        };
+
+        window.msSelectAll = (key) => {
+            msState[key] = (msAvailableOptions[key] || []).map(o => o.value);
+            renderMultiSelectOptions(key);
+            msConfig[key].renderFn();
+        };
+
+        window.msClear = (key) => {
+            msState[key] = [];
+            renderMultiSelectOptions(key);
+            msConfig[key].renderFn();
+        };
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.ms-wrap')) {
+                Object.keys(msConfig).forEach(k => {
+                    document.getElementById(`ms-${k}-menu`)?.classList.add('hidden');
+                });
+            }
+        });
+
         const getTodayISO = () => {
             const d = new Date();
             return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
@@ -1104,9 +1220,8 @@
             const addLedgerWrap = document.getElementById('dropdown-add-ledger-wrap');
             if (addLedgerWrap) addLedgerWrap.classList.toggle('hidden', isSharedEditor());
 
-            if (isSharedEditor() && isCustomModule(activeModule)) {
-                window.switchModule('ghar');
-            }
+            if (isSharedEditor() && isCustomModule(activeModule)) window.switchModule('ghar');
+            renderMultiSelectOptions('cust-types');
             startListeners();
         });
 
@@ -1124,7 +1239,8 @@
 
             unsubscribers.push(onSnapshot(userDoc('settings', 'members'), (snap) => {
                 members = (snap.exists() && Array.isArray(snap.data().list)) ? snap.data().list : [...DEFAULT_MEMBERS];
-                renderDashboard(); renderAddForm(); populateHistoryMemberFilter(); renderReports(); setSyncStatus('synced');
+                populateHistoryMemberFilter();
+                renderDashboard(); renderAddForm(); renderReports(); setSyncStatus('synced');
             }, () => { setSyncStatus('synced'); }));
 
             unsubscribers.push(onSnapshot(userDoc('settings', 'categories'), (snap) => {
@@ -1132,6 +1248,7 @@
                 customOutflowCategories = Array.isArray(data.outflow) ? data.outflow : [];
                 customInflowCategories = Array.isArray(data.inflow) ? data.inflow : [];
                 renderCategoryPills();
+                populateHistoryCategoryFilter();
             }, () => {}));
 
             unsubscribers.push(onSnapshot(userDoc('settings', 'ledger_names'), (snap) => {
@@ -1146,6 +1263,7 @@
 
             unsubscribers.push(onSnapshot(userCol('transactions'), (snap) => {
                 transactions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                populateHistoryCategoryFilter();
                 renderDashboard(); renderReports(); renderHistory(); updateGlobalRentAlerts(); setSyncStatus('synced');
             }, () => {}));
 
@@ -1180,7 +1298,6 @@
         window.openTransferModal = (defaultDir = 'ghar_member_to_member') => {
             if (isSharedEditor()) { showToast('Not authorized', true); return; }
             document.getElementById('tr-direction').value = defaultDir;
-
             const lSel = document.getElementById('tr-ledger-select');
             lSel.innerHTML = customLedgers.map(l => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join('');
             if (isCustomModule(activeModule)) lSel.value = activeModule;
@@ -1193,7 +1310,6 @@
                 document.getElementById('tr-from-member-select').value = members[0].id;
                 document.getElementById('tr-to-member-select').value = members[1].id;
             }
-
             document.getElementById('tr-amount').value = '';
             document.getElementById('tr-date').value = getTodayISO();
             document.getElementById('tr-note').value = '';
@@ -1202,12 +1318,7 @@
             document.getElementById('transfer-modal').classList.remove('hidden');
             document.getElementById('transfer-modal').classList.add('flex');
         };
-
-        window.closeTransferModal = () => {
-            document.getElementById('transfer-modal').classList.add('hidden');
-            document.getElementById('transfer-modal').classList.remove('flex');
-        };
-
+        window.closeTransferModal = () => { document.getElementById('transfer-modal').classList.add('hidden'); document.getElementById('transfer-modal').classList.remove('flex'); };
         window.onTransferDirectionChange = () => {
             const dir = document.getElementById('tr-direction').value;
             const isIntra = (dir === 'ghar_member_to_member');
@@ -1218,7 +1329,6 @@
             document.getElementById('tr-member-wrap').classList.toggle('hidden', isIntra || !involvesGhar);
             document.getElementById('tr-sav-type-wrap').classList.toggle('hidden', isIntra || !involvesGhar);
         };
-
         window.executeTransfer = async () => {
             if (isSharedEditor() || !currentUser) return;
             const dir = document.getElementById('tr-direction').value;
@@ -1226,7 +1336,6 @@
             const mode = document.getElementById('tr-mode').value;
             const date = document.getElementById('tr-date').value || getTodayISO();
             const noteText = document.getElementById('tr-note').value.trim();
-
             if (isNaN(amount) || amount <= 0) { showToast('Enter valid amount', true); return; }
 
             setSyncStatus('syncing');
@@ -1237,31 +1346,22 @@
                 if (dir === 'ghar_member_to_member') {
                     const fromId = document.getElementById('tr-from-member-select').value;
                     const toId = document.getElementById('tr-to-member-select').value;
-                    if (fromId === toId) {
-                        showToast('Select two different members', true);
-                        setSyncStatus('synced');
-                        return;
-                    }
-                    const fromName = getMemberName(fromId);
-                    const toName = getMemberName(toId);
+                    if (fromId === toId) { showToast('Select two different members', true); setSyncStatus('synced'); return; }
+                    const fromName = getMemberName(fromId), toName = getMemberName(toId);
                     await addDoc(userCol('transactions'), {
-                        type: 'outflow', mode, memberId: fromId,
-                        category: `Transfer to ${toName}`,
+                        type: 'outflow', mode, memberId: fromId, category: `Transfer to ${toName}`,
                         amount, date, note: noteText || `Intra-family transfer to ${toName}`,
                         reminderDate: '', createdAt: now, updatedAt: now, transferGroupId,
                         addedBy: (currentUser.email || '').toLowerCase(), addedByName: 'Prashant', seenByOwner: true
                     });
                     await addDoc(userCol('transactions'), {
-                        type: 'inflow', mode, memberId: toId,
-                        category: `Transfer from ${fromName}`,
+                        type: 'inflow', mode, memberId: toId, category: `Transfer from ${fromName}`,
                         amount, date, note: noteText || `Intra-family transfer from ${fromName}`,
                         reminderDate: '', createdAt: now + 1, updatedAt: now, transferGroupId,
                         addedBy: (currentUser.email || '').toLowerCase(), addedByName: 'Prashant', seenByOwner: true
                     });
                     showToast(`Transferred ${formatINR(amount)} from ${fromName} to ${toName}!`);
-                    window.closeTransferModal();
-                    setSyncStatus('synced');
-                    return;
+                    window.closeTransferModal(); setSyncStatus('synced'); return;
                 }
 
                 const ledgerId = document.getElementById('tr-ledger-select').value;
@@ -1272,76 +1372,55 @@
 
                 if (dir === 'ghar_to_savings') {
                     await addDoc(userCol('transactions'), {
-                        type: 'outflow', mode, memberId,
-                        category: `Transfer to Savings - ${savType}`,
-                        amount, date, note: noteText || `To ${partyName}`,
-                        reminderDate: '', createdAt: now, updatedAt: now, transferGroupId,
+                        type: 'outflow', mode, memberId, category: `Transfer to Savings - ${savType}`,
+                        amount, date, note: noteText || `To ${partyName}`, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId,
                         addedBy: (currentUser.email || '').toLowerCase(), addedByName: 'Prashant', seenByOwner: true
                     });
                     await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'savings', mode, amount, partyName,
-                        title: noteText || `From Ghar Kharch (${savType})`,
+                        ledgerId, type: 'savings', mode, amount, partyName, title: noteText || `From Ghar Kharch (${savType})`,
                         date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
                     });
                     showToast(`Transferred ${formatINR(amount)} to Savings!`);
                 } else if (dir === 'savings_to_ghar') {
                     await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'savings', mode, amount: -amount, partyName,
-                        title: noteText || `Transfer to Ghar Kharch (${savType})`,
+                        ledgerId, type: 'savings', mode, amount: -amount, partyName, title: noteText || `Transfer to Ghar Kharch (${savType})`,
                         date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
                     });
                     await addDoc(userCol('transactions'), {
-                        type: 'inflow', mode, memberId,
-                        category: `Transfer from Savings - ${savType}`,
-                        amount, date, note: noteText || `From ${partyName}`,
-                        reminderDate: '', createdAt: now, updatedAt: now, transferGroupId,
+                        type: 'inflow', mode, memberId, category: `Transfer from Savings - ${savType}`,
+                        amount, date, note: noteText || `From ${partyName}`, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId,
                         addedBy: (currentUser.email || '').toLowerCase(), addedByName: 'Prashant', seenByOwner: true
                     });
                     showToast(`Transferred ${formatINR(amount)} to Ghar Kharch!`);
                 } else if (dir === 'savings_to_inv_outflow') {
                     await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'savings', mode, amount: -amount, partyName: 'SELF',
-                        title: noteText || `Used for Outflow (${partyName})`,
+                        ledgerId, type: 'savings', mode, amount: -amount, partyName: 'SELF', title: noteText || `Used for Outflow (${partyName})`,
                         date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
                     });
                     await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'outflow', mode, amount, partyName,
-                        title: noteText || 'From Savings',
+                        ledgerId, type: 'outflow', mode, amount, partyName, title: noteText || 'From Savings',
                         date, reminderDate: '', createdAt: now + 1, updatedAt: now, transferGroupId
                     });
                     showToast(`Moved ${formatINR(amount)} from Savings to Outflow!`);
                 } else if (dir === 'inv_inflow_to_savings') {
                     await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'inflow', mode, amount, partyName,
-                        title: noteText || 'Received to Savings',
+                        ledgerId, type: 'inflow', mode, amount, partyName, title: noteText || 'Received to Savings',
                         date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
                     });
                     await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'savings', mode, amount, partyName: 'SELF',
-                        title: noteText || `From Inflow (${partyName})`,
+                        ledgerId, type: 'savings', mode, amount, partyName: 'SELF', title: noteText || `From Inflow (${partyName})`,
                         date, reminderDate: '', createdAt: now + 1, updatedAt: now, transferGroupId
                     });
                     showToast(`Moved ${formatINR(amount)} from Inflow to Savings!`);
                 }
-                window.closeTransferModal();
-                setSyncStatus('synced');
-            } catch (e) {
-                setSyncStatus('offline');
-                showToast('Transfer failed', true);
-            }
+                window.closeTransferModal(); setSyncStatus('synced');
+            } catch (e) { setSyncStatus('offline'); showToast('Transfer failed', true); }
         };
 
-        // Helper: Delete linked transfer pair across BOTH collections
         async function deleteLinkedTransferPair(groupId) {
             if (!groupId) return;
-            const linkedTxs = transactions.filter(t => t.transferGroupId === groupId);
-            for (const t of linkedTxs) {
-                await deleteDoc(userDoc('transactions', t.id));
-            }
-            const linkedCust = customEntries.filter(e => e.transferGroupId === groupId);
-            for (const e of linkedCust) {
-                await deleteDoc(userDoc('custom_entries', e.id));
-            }
+            for (const t of transactions.filter(t => t.transferGroupId === groupId)) await deleteDoc(userDoc('transactions', t.id));
+            for (const e of customEntries.filter(e => e.transferGroupId === groupId)) await deleteDoc(userDoc('custom_entries', e.id));
         }
 
         // ================= GHAR KHARCH FUNCTIONS =================
@@ -1392,7 +1471,6 @@
             document.getElementById('btn-cancel-edit').classList.remove('hidden');
             window.switchTab('add');
         };
-
         window.cancelEditTransaction = () => {
             editingTxId = null;
             document.getElementById('entry-amount').value = '';
@@ -1402,41 +1480,28 @@
             document.getElementById('btn-save-entry').textContent = 'Save Entry';
             document.getElementById('btn-cancel-edit').classList.add('hidden');
         };
-
-        window.clearTxReminder = async (id) => {
-            try { await updateDoc(userDoc('transactions', id), { reminderDate: '' }); showToast('Reminder dismissed'); window.openAlertsModal(); }
-            catch (e) { showToast('Failed', true); }
-        };
-        window.clearCustomReminder = async (id) => {
-            try { await updateDoc(userDoc('custom_entries', id), { reminderDate: '' }); showToast('Reminder dismissed'); window.openAlertsModal(); }
-            catch (e) { showToast('Failed', true); }
-        };
+        window.clearTxReminder = async (id) => { try { await updateDoc(userDoc('transactions', id), { reminderDate: '' }); showToast('Reminder dismissed'); window.openAlertsModal(); } catch (e) {} };
+        window.clearCustomReminder = async (id) => { try { await updateDoc(userDoc('custom_entries', id), { reminderDate: '' }); showToast('Reminder dismissed'); window.openAlertsModal(); } catch (e) {} };
 
         window.requestDeleteTransaction = (id) => {
             if (isSharedEditor()) return;
             const tx = transactions.find(t => t.id === id);
             const isLinked = tx && tx.transferGroupId;
-            openConfirm(
-                isLinked ? 'Delete Linked Transfer?' : 'Delete Entry?',
-                isLinked ? 'This will delete BOTH linked transfer entries.' : 'Remove this transaction?',
-                async () => {
-                    if (isLinked) {
-                        await deleteLinkedTransferPair(tx.transferGroupId);
-                        showToast('Linked transfer deleted');
-                    } else {
-                        await deleteDoc(userDoc('transactions', id));
-                        showToast('Entry deleted');
-                    }
-                }
-            );
+            openConfirm(isLinked ? 'Delete Linked Transfer?' : 'Delete Entry?', isLinked ? 'This will delete BOTH linked transfer entries.' : 'Remove this transaction?', async () => {
+                if (isLinked) { await deleteLinkedTransferPair(tx.transferGroupId); showToast('Linked transfer deleted'); }
+                else { await deleteDoc(userDoc('transactions', id)); showToast('Entry deleted'); }
+            });
         };
 
         function populateHistoryMemberFilter() {
-            const sel = document.getElementById('history-filter-member');
-            if (!sel) return;
-            const prev = sel.value || 'all';
-            sel.innerHTML = `<option value="all">All Members</option>` + members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
-            sel.value = prev;
+            msAvailableOptions['ghar-members'] = members.map(m => ({ value: m.id, label: m.name }));
+            renderMultiSelectOptions('ghar-members');
+        }
+        function populateHistoryCategoryFilter() {
+            const set = new Set([...getAllOutflowCategories(), ...getAllInflowCategories()]);
+            transactions.forEach(t => { if (t.category) set.add(t.category); });
+            msAvailableOptions['ghar-cats'] = Array.from(set).sort().map(c => ({ value: c, label: c }));
+            renderMultiSelectOptions('ghar-cats');
         }
 
         function filterByMonthRange(list, mode, fromMonth, toMonth) {
@@ -1453,7 +1518,6 @@
             }
             return list;
         }
-
         function getPeriodLabel(mode, fromMonth, toMonth) {
             if (mode === 'all') return 'All Time';
             if (mode === 'month') return `This Month (${getCurrentMonthKey()})`;
@@ -1471,7 +1535,6 @@
             }
             window.renderReports();
         };
-
         window.onHistoryMonthFilterChange = () => {
             const mode = document.getElementById('history-month-filter').value;
             document.getElementById('history-custom-range').classList.toggle('hidden', mode !== 'custom');
@@ -1489,7 +1552,6 @@
             document.getElementById('toggle-member-to-mode').className = mode === 'member' ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition' : 'px-2.5 py-1 rounded-md text-slate-500 transition';
             window.renderReports();
         };
-
         window.setExpenseToggle = (mode) => {
             reportExpenseToggle = mode;
             document.getElementById('toggle-cat-to-member').className = mode === 'cat' ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition' : 'px-2.5 py-1 rounded-md text-slate-500 transition';
@@ -1611,12 +1673,14 @@
             const fPeriod = document.getElementById('history-month-filter')?.value || 'all';
             const fFrom = document.getElementById('history-from-month')?.value || '';
             const fTo = document.getElementById('history-to-month')?.value || '';
-            const fMember = document.getElementById('history-filter-member')?.value || 'all';
+            const selMembers = msState['ghar-members'];
+            const selCats = msState['ghar-cats'];
             const fMode = document.getElementById('history-filter-mode')?.value || 'all';
             const fType = document.getElementById('history-filter-type')?.value || 'all';
 
             const filtered = filterByMonthRange(transactions, fPeriod, fFrom, fTo)
-                .filter(t => fMember === 'all' || t.memberId === fMember)
+                .filter(t => selMembers.length === 0 || selMembers.includes(t.memberId))
+                .filter(t => selCats.length === 0 || selCats.includes(t.category))
                 .filter(t => fMode === 'all' || t.mode === fMode)
                 .filter(t => fType === 'all' || t.type === fType)
                 .filter(t => !q || (t.category || '').toLowerCase().includes(q) || (t.note || '').toLowerCase().includes(q))
@@ -1660,7 +1724,6 @@
 
         // ================= DYNAMIC MODULE SWITCHER (PRIVACY FOR ANITA) =================
         const isCustomModule = (id) => id !== 'ghar' && id !== 'jamin' && id !== 'rent';
-
         window.toggleModuleDropdown = () => {
             const menu = document.getElementById('module-dropdown-menu');
             menu.classList.toggle('hidden');
@@ -1678,10 +1741,7 @@
                 { id: 'jamin', title: defaultLedgerNames.jamin, sub: 'Land Kharedi & Vikri', color: 'bg-slate-800' },
                 { id: 'rent', title: defaultLedgerNames.rent, sub: 'Flats & Due Alerts', color: 'bg-indigo-600', badge: getDueRentAlerts().length }
             ];
-            const customItems = isSharedEditor()
-                ? []
-                : customLedgers.map(l => ({ id: l.id, title: l.name, sub: 'Party / Investment Ledger', color: 'bg-teal-600' }));
-
+            const customItems = isSharedEditor() ? [] : customLedgers.map(l => ({ id: l.id, title: l.name, sub: 'Party / Investment Ledger', color: 'bg-teal-600' }));
             document.getElementById('module-dropdown-items').innerHTML = [...builtIn, ...customItems].map(item => `
                 <button type="button" onclick="window.switchModule('${item.id}')" class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left transition ${activeModule===item.id?'bg-emerald-50':'hover:bg-slate-50'}">
                     <span class="w-2.5 h-2.5 rounded-full ${item.color} shrink-0"></span>
@@ -1708,10 +1768,7 @@
         }
 
         window.switchModule = (modId) => {
-            if (isSharedEditor() && isCustomModule(modId)) {
-                showToast('Not authorized', true);
-                return;
-            }
+            if (isSharedEditor() && isCustomModule(modId)) { showToast('Not authorized', true); return; }
             activeModule = modId;
             document.getElementById('module-dropdown-menu').classList.add('hidden');
             updateHeaderTitle();
@@ -1721,7 +1778,6 @@
             document.getElementById('module-rent').classList.toggle('hidden', modId !== 'rent');
             document.getElementById('module-custom').classList.toggle('hidden', !isCustomModule(modId));
             document.getElementById('custom-bottom-nav').classList.toggle('hidden', !isCustomModule(modId));
-
             if (modId === 'jamin') renderJaminList();
             if (modId === 'rent') renderRentAgreements();
             if (isCustomModule(modId)) {
@@ -1752,13 +1808,7 @@
             if (tabName === 'reports') window.renderCustomReports();
             if (tabName === 'history') window.renderCustomHistory();
         };
-
-        window.custQuickAdd = (type) => {
-            window.setCustomEntryType(type);
-            window.switchCustomTab('add');
-            setTimeout(() => document.getElementById('cust-entry-party').focus(), 120);
-        };
-
+        window.custQuickAdd = (type) => { window.setCustomEntryType(type); window.switchCustomTab('add'); setTimeout(() => document.getElementById('cust-entry-party').focus(), 120); };
         window.setCustomEntryType = (t) => {
             customEntryType = t;
             document.getElementById('cust-btn-outflow').className = t === 'outflow' ? 'py-2 rounded-lg text-[11px] font-bold bg-rose-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600';
@@ -1783,11 +1833,8 @@
                 const amt = Number(e.amount) || 0;
                 const p = getEntryPartyName(e);
                 if (!partyMap[p]) partyMap[p] = { in: 0, out: 0, sav: 0, net: 0 };
-
-                if (e.type === 'savings') {
-                    totalSav += amt;
-                    partyMap[p].sav += amt;
-                } else {
+                if (e.type === 'savings') { totalSav += amt; partyMap[p].sav += amt; }
+                else {
                     const s = e.type === 'inflow' ? 1 : -1;
                     if (e.mode === 'Bank') bank += amt * s; else cash += amt * s;
                     if (e.type === 'inflow') { totalIn += amt; partyMap[p].in += amt; }
@@ -1806,12 +1853,10 @@
             const partyNames = Object.keys(partyMap).sort();
             const dl = document.getElementById('cust-party-datalist');
             if (dl) dl.innerHTML = partyNames.map(p => `<option value="${escapeHtml(p)}">`).join('');
-            const sel = document.getElementById('cust-history-filter-party');
-            if (sel) {
-                const prev = sel.value || 'all';
-                sel.innerHTML = `<option value="all">All Parties</option>` + partyNames.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
-                sel.value = prev;
-            }
+
+            msAvailableOptions['cust-parties'] = partyNames.map(p => ({ value: p, label: p }));
+            renderMultiSelectOptions('cust-parties');
+            renderMultiSelectOptions('cust-types');
 
             const pEntries = Object.entries(partyMap).sort((a, b) => (Math.abs(b[1].net) + Math.abs(b[1].sav)) - (Math.abs(a[1].net) + Math.abs(a[1].sav))).slice(0, 5);
             document.getElementById('cust-dash-party-bars').innerHTML = pEntries.length === 0
@@ -1823,8 +1868,7 @@
                             <p class="text-[10px] text-slate-400">In: ${formatINR(info.in)} • Out: ${formatINR(info.out)}${info.sav !== 0 ? ' • Savings: ' + formatINR(info.sav) : ''}</p>
                         </div>
                         <span class="font-extrabold ${info.net >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${info.net >= 0 ? '+' : ''}${formatINR(info.net)}</span>
-                    </div>
-                `).join('');
+                    </div>`).join('');
 
             const recent = [...list].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 3);
             document.getElementById('cust-dash-recent-list').innerHTML = recent.length === 0
@@ -1836,8 +1880,7 @@
                             <p class="text-[11px] text-slate-500 truncate">${getCustTypeLabel(e.type)} • ${e.mode} • ${formatDateShort(e.date)}${e.reminderDate ? ' • 🔔 ' + formatDateShort(e.reminderDate) : ''}</p>
                         </div>
                         <span class="text-sm font-bold shrink-0 ${getCustAmountClass(e.type, e.amount)}">${getCustAmountPrefix(e.type, e.amount)}${formatINR(e.amount)}</span>
-                    </div>
-                `).join('');
+                    </div>`).join('');
 
             window.renderCustomReports();
             window.renderCustomHistory();
@@ -1867,10 +1910,8 @@
                 const amt = Number(e.amount) || 0;
                 const p = getEntryPartyName(e);
                 if (!partyMap[p]) partyMap[p] = { in: 0, out: 0, sav: 0, bank: 0, cash: 0 };
-                if (e.type === 'savings') {
-                    tSav += amt;
-                    partyMap[p].sav += amt;
-                } else {
+                if (e.type === 'savings') { tSav += amt; partyMap[p].sav += amt; }
+                else {
                     if (e.type === 'inflow') { tIn += amt; partyMap[p].in += amt; }
                     else { tOut += amt; partyMap[p].out += amt; }
                     const s = e.type === 'inflow' ? amt : -amt;
@@ -1925,14 +1966,14 @@
             const fPeriod = document.getElementById('cust-history-month-filter')?.value || 'all';
             const fFrom = document.getElementById('cust-history-from-month')?.value || '';
             const fTo = document.getElementById('cust-history-to-month')?.value || '';
-            const fParty = document.getElementById('cust-history-filter-party')?.value || 'all';
+            const selParties = msState['cust-parties'];
+            const selTypes = msState['cust-types'];
             const fMode = document.getElementById('cust-history-filter-mode')?.value || 'all';
-            const fType = document.getElementById('cust-history-filter-type')?.value || 'all';
 
             const filtered = filterByMonthRange(customEntries.filter(e => e.ledgerId === activeModule), fPeriod, fFrom, fTo)
-                .filter(e => fParty === 'all' || getEntryPartyName(e) === fParty)
+                .filter(e => selParties.length === 0 || selParties.includes(getEntryPartyName(e)))
+                .filter(e => selTypes.length === 0 || selTypes.includes(e.type))
                 .filter(e => fMode === 'all' || e.mode === fMode)
-                .filter(e => fType === 'all' || e.type === fType)
                 .filter(e => !q || getEntryPartyName(e).toLowerCase().includes(q) || (e.title || '').toLowerCase().includes(q))
                 .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
 
@@ -1978,27 +2019,18 @@
             if (isNaN(amount) || amount === 0) { showToast('Enter valid amount', true); return; }
 
             const payload = {
-                ledgerId: activeModule,
-                type: customEntryType,
+                ledgerId: activeModule, type: customEntryType,
                 mode: document.getElementById('cust-entry-mode').value,
-                amount,
-                partyName,
+                amount, partyName,
                 title: document.getElementById('cust-entry-title').value.trim() || partyName,
                 date: document.getElementById('cust-entry-date').value || getTodayISO(),
                 reminderDate: document.getElementById('cust-entry-reminder-date').value || '',
                 updatedAt: Date.now()
             };
             try {
-                if (editingCustomEntryId) {
-                    await updateDoc(userDoc('custom_entries', editingCustomEntryId), payload);
-                    showToast('Entry updated!');
-                } else {
-                    payload.createdAt = Date.now();
-                    await addDoc(userCol('custom_entries'), payload);
-                    showToast(payload.reminderDate ? 'Entry & Due Reminder saved!' : 'Entry saved!');
-                }
-                window.cancelEditCustomEntry();
-                window.switchCustomTab('home');
+                if (editingCustomEntryId) { await updateDoc(userDoc('custom_entries', editingCustomEntryId), payload); showToast('Entry updated!'); }
+                else { payload.createdAt = Date.now(); await addDoc(userCol('custom_entries'), payload); showToast(payload.reminderDate ? 'Entry & Due Reminder saved!' : 'Entry saved!'); }
+                window.cancelEditCustomEntry(); window.switchCustomTab('home');
             } catch (e) { showToast('Failed to save', true); }
         };
 
@@ -2017,7 +2049,6 @@
             document.getElementById('cust-btn-cancel-edit').classList.remove('hidden');
             window.switchCustomTab('add');
         };
-
         window.cancelEditCustomEntry = () => {
             editingCustomEntryId = null;
             document.getElementById('cust-entry-party').value = '';
@@ -2028,23 +2059,13 @@
             document.getElementById('cust-btn-save').textContent = 'Save Entry';
             document.getElementById('cust-btn-cancel-edit').classList.add('hidden');
         };
-
         window.requestDeleteCustomEntry = (id) => {
             const e = customEntries.find(x => x.id === id);
             const isLinked = e && e.transferGroupId;
-            openConfirm(
-                isLinked ? 'Delete Linked Transfer?' : 'Delete Entry?',
-                isLinked ? 'This will delete BOTH linked entries across Ghar Kharch and Investment ledger.' : 'Remove this entry from ledger?',
-                async () => {
-                    if (isLinked) {
-                        await deleteLinkedTransferPair(e.transferGroupId);
-                        showToast('Transfer deleted from both ledgers');
-                    } else {
-                        await deleteDoc(userDoc('custom_entries', id));
-                        showToast('Entry deleted');
-                    }
-                }
-            );
+            openConfirm(isLinked ? 'Delete Linked Transfer?' : 'Delete Entry?', isLinked ? 'This will delete BOTH linked entries across Ghar Kharch and Investment ledger.' : 'Remove this entry from ledger?', async () => {
+                if (isLinked) { await deleteLinkedTransferPair(e.transferGroupId); showToast('Transfer deleted from both ledgers'); }
+                else { await deleteDoc(userDoc('custom_entries', id)); showToast('Entry deleted'); }
+            });
         };
 
         window.openAddLedgerModal = () => {
@@ -2054,10 +2075,7 @@
             document.getElementById('add-ledger-modal').classList.remove('hidden');
             document.getElementById('add-ledger-modal').classList.add('flex');
         };
-        window.closeAddLedgerModal = () => {
-            document.getElementById('add-ledger-modal').classList.add('hidden');
-            document.getElementById('add-ledger-modal').classList.remove('flex');
-        };
+        window.closeAddLedgerModal = () => { document.getElementById('add-ledger-modal').classList.add('hidden'); document.getElementById('add-ledger-modal').classList.remove('flex'); };
         window.saveNewLedger = async () => {
             const name = document.getElementById('new-ledger-name').value.trim();
             if (!name) { showToast('Enter ledger name', true); return; }
@@ -2066,7 +2084,6 @@
                 window.closeAddLedgerModal(); showToast(`${name} created!`); window.switchModule(ref.id);
             } catch (e) { showToast('Failed', true); }
         };
-
         window.exportCustomLedgerCSV = () => {
             const l = customLedgers.find(x => x.id === activeModule);
             const list = customEntries.filter(e => e.ledgerId === activeModule);
@@ -2132,10 +2149,7 @@
                     const d = daysUntil(r.dueDate);
                     return `<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
                         <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <p class="text-sm font-extrabold text-slate-900">${escapeHtml(r.flatName)}</p>
-                                <p class="text-xs text-slate-600">${escapeHtml(r.tenantName || '')}</p>
-                            </div>
+                            <div><p class="text-sm font-extrabold text-slate-900">${escapeHtml(r.flatName)}</p><p class="text-xs text-slate-600">${escapeHtml(r.tenantName || '')}</p></div>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${d<=0?'bg-rose-600 text-white':'bg-amber-500 text-white'}">${formatDueDaysText(d)}</span>
                         </div>
                         <p class="text-[11px] font-semibold text-amber-900">Due Date: ${formatDateShort(r.dueDate)}</p>
@@ -2163,20 +2177,12 @@
                 ? `<div class="bg-white rounded-2xl p-6 text-center border border-slate-200 text-xs text-slate-400">No Rent Agreements yet.</div>`
                 : [...rentAgreements].sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).map(r => {
                     const d = daysUntil(r.dueDate);
-                    const badgeCls = r.alertStatus === 'renewed'
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : (r.alertStatus === 'stopped' ? 'bg-slate-100 text-slate-600' : (d < 0 ? 'bg-rose-600 text-white' : (d <= 30 ? 'bg-amber-500 text-white' : 'bg-indigo-100 text-indigo-700')));
+                    const badgeCls = r.alertStatus === 'renewed' ? 'bg-emerald-100 text-emerald-700' : (r.alertStatus === 'stopped' ? 'bg-slate-100 text-slate-600' : (d < 0 ? 'bg-rose-600 text-white' : (d <= 30 ? 'bg-amber-500 text-white' : 'bg-indigo-100 text-indigo-700')));
                     const badgeText = r.alertStatus === 'renewed' ? 'Renewed' : (r.alertStatus === 'stopped' ? 'Alert Stopped' : formatDueDaysText(d));
                     return `<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
                         <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(r.flatName)}</h3>
-                                <p class="text-xs text-slate-500">${escapeHtml(r.building || '')}${r.tenantName ? ' • ' + escapeHtml(r.tenantName) : ''}</p>
-                            </div>
-                            <div class="text-right shrink-0">
-                                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${badgeText}</span>
-                                <p class="text-[11px] font-semibold text-indigo-700 mt-1">${formatDateShort(r.dueDate)}</p>
-                            </div>
+                            <div><h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(r.flatName)}</h3><p class="text-xs text-slate-500">${escapeHtml(r.building || '')}${r.tenantName ? ' • ' + escapeHtml(r.tenantName) : ''}</p></div>
+                            <div class="text-right shrink-0"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${badgeText}</span><p class="text-[11px] font-semibold text-indigo-700 mt-1">${formatDateShort(r.dueDate)}</p></div>
                         </div>
                         <div class="grid grid-cols-2 gap-2 bg-slate-50 rounded-xl p-2 text-xs text-center">
                             <div><span class="text-[10px] text-slate-500">Rent/mo:</span> <b>${formatINR(r.monthlyRent)}</b></div>
