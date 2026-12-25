@@ -1086,7 +1086,6 @@
             document.getElementById('settings-user-email').textContent = user.email || 'Cloud Account';
             if (user.photoURL) document.getElementById('user-avatar').src = user.photoURL;
 
-            // Owner-only visibility for Transfer button & Add Ledger button
             const trBtn = document.getElementById('ghar-transfer-btn');
             if (trBtn) trBtn.classList.toggle('hidden', isSharedEditor());
             const addLedgerWrap = document.getElementById('dropdown-add-ledger-wrap');
@@ -1164,7 +1163,7 @@
             }, () => {}));
         }
 
-        // ================= TRANSFER FUNDS (OWNER ONLY) =================
+        // ================= TRANSFER FUNDS (OWNER ONLY, LINKED WITH transferGroupId) =================
         window.openTransferModal = (defaultDir = 'ghar_to_savings') => {
             if (isSharedEditor()) { showToast('Not authorized', true); return; }
             if (customLedgers.length === 0) {
@@ -1218,31 +1217,33 @@
             setSyncStatus('syncing');
             try {
                 const now = Date.now();
+                const transferGroupId = 'tr_' + now + '_' + Math.random().toString(36).slice(2, 7);
+
                 if (dir === 'ghar_to_savings') {
                     await addDoc(userCol('transactions'), {
                         type: 'outflow', mode, memberId,
                         category: `Transfer to Savings - ${savType}`,
                         amount, date, note: noteText || `To ${partyName}`,
-                        reminderDate: '', createdAt: now, updatedAt: now,
+                        reminderDate: '', createdAt: now, updatedAt: now, transferGroupId,
                         addedBy: (currentUser.email || '').toLowerCase(), addedByName: 'Prashant', seenByOwner: true
                     });
                     await addDoc(userCol('custom_entries'), {
                         ledgerId, type: 'savings', mode, amount, partyName,
                         title: noteText || `From Ghar Kharch (${savType})`,
-                        date, reminderDate: '', createdAt: now, updatedAt: now
+                        date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
                     });
                     showToast(`Transferred ${formatINR(amount)} to Savings!`);
                 } else if (dir === 'savings_to_ghar') {
                     await addDoc(userCol('custom_entries'), {
                         ledgerId, type: 'savings', mode, amount: -amount, partyName,
                         title: noteText || `Transfer to Ghar Kharch (${savType})`,
-                        date, reminderDate: '', createdAt: now, updatedAt: now
+                        date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
                     });
                     await addDoc(userCol('transactions'), {
                         type: 'inflow', mode, memberId,
                         category: `Transfer from Savings - ${savType}`,
                         amount, date, note: noteText || `From ${partyName}`,
-                        reminderDate: '', createdAt: now, updatedAt: now,
+                        reminderDate: '', createdAt: now, updatedAt: now, transferGroupId,
                         addedBy: (currentUser.email || '').toLowerCase(), addedByName: 'Prashant', seenByOwner: true
                     });
                     showToast(`Transferred ${formatINR(amount)} to Ghar Kharch!`);
@@ -1250,24 +1251,24 @@
                     await addDoc(userCol('custom_entries'), {
                         ledgerId, type: 'savings', mode, amount: -amount, partyName: 'SELF',
                         title: noteText || `Used for Outflow (${partyName})`,
-                        date, reminderDate: '', createdAt: now, updatedAt: now
+                        date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
                     });
                     await addDoc(userCol('custom_entries'), {
                         ledgerId, type: 'outflow', mode, amount, partyName,
                         title: noteText || 'From Savings',
-                        date, reminderDate: '', createdAt: now + 1, updatedAt: now
+                        date, reminderDate: '', createdAt: now + 1, updatedAt: now, transferGroupId
                     });
                     showToast(`Moved ${formatINR(amount)} from Savings to Outflow!`);
                 } else if (dir === 'inv_inflow_to_savings') {
                     await addDoc(userCol('custom_entries'), {
                         ledgerId, type: 'inflow', mode, amount, partyName,
                         title: noteText || 'Received to Savings',
-                        date, reminderDate: '', createdAt: now, updatedAt: now
+                        date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
                     });
                     await addDoc(userCol('custom_entries'), {
                         ledgerId, type: 'savings', mode, amount, partyName: 'SELF',
                         title: noteText || `From Inflow (${partyName})`,
-                        date, reminderDate: '', createdAt: now + 1, updatedAt: now
+                        date, reminderDate: '', createdAt: now + 1, updatedAt: now, transferGroupId
                     });
                     showToast(`Moved ${formatINR(amount)} from Inflow to Savings!`);
                 }
@@ -1278,6 +1279,19 @@
                 showToast('Transfer failed', true);
             }
         };
+
+        // Helper: Delete linked transfer pair across BOTH collections
+        async function deleteLinkedTransferPair(groupId) {
+            if (!groupId) return;
+            const linkedTxs = transactions.filter(t => t.transferGroupId === groupId);
+            for (const t of linkedTxs) {
+                await deleteDoc(userDoc('transactions', t.id));
+            }
+            const linkedCust = customEntries.filter(e => e.transferGroupId === groupId);
+            for (const e of linkedCust) {
+                await deleteDoc(userDoc('custom_entries', e.id));
+            }
+        }
 
         // ================= GHAR KHARCH FUNCTIONS =================
         window.saveTransaction = async () => {
@@ -1349,9 +1363,21 @@
 
         window.requestDeleteTransaction = (id) => {
             if (isSharedEditor()) return;
-            openConfirm('Delete Entry?', 'Remove this transaction?', async () => {
-                await deleteDoc(userDoc('transactions', id)); showToast('Entry deleted');
-            });
+            const tx = transactions.find(t => t.id === id);
+            const isLinked = tx && tx.transferGroupId;
+            openConfirm(
+                isLinked ? 'Delete Linked Transfer?' : 'Delete Entry?',
+                isLinked ? 'This will delete BOTH linked entries from Ghar Kharch and Investment ledger.' : 'Remove this transaction?',
+                async () => {
+                    if (isLinked) {
+                        await deleteLinkedTransferPair(tx.transferGroupId);
+                        showToast('Transfer deleted from both ledgers');
+                    } else {
+                        await deleteDoc(userDoc('transactions', id));
+                        showToast('Entry deleted');
+                    }
+                }
+            );
         };
 
         function populateHistoryMemberFilter() {
@@ -1561,6 +1587,7 @@
                         <div class="flex flex-wrap items-center gap-1.5">
                             <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(tx.category)}</p>
                             ${isAnita ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-purple-600 text-white shrink-0">By Anita</span>` : ''}
+                            ${tx.transferGroupId ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">⇄ Linked</span>` : ''}
                             ${tx.reminderDate ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 shrink-0">🔔 ${formatDateShort(tx.reminderDate)}</span>` : ''}
                         </div>
                         <p class="text-[11px] text-slate-500 truncate">${escapeHtml(getMemberName(tx.memberId))} • ${tx.mode} • ${formatDateShort(tx.date)}${tx.note ? ' • ' + escapeHtml(tx.note) : ''}</p>
@@ -1600,7 +1627,6 @@
                 { id: 'jamin', title: defaultLedgerNames.jamin, sub: 'Land Kharedi & Vikri', color: 'bg-slate-800' },
                 { id: 'rent', title: defaultLedgerNames.rent, sub: 'Flats & Due Alerts', color: 'bg-indigo-600', badge: getDueRentAlerts().length }
             ];
-            // Hide all custom / Investment ledgers from Anita (Shared Editor)
             const customItems = isSharedEditor()
                 ? []
                 : customLedgers.map(l => ({ id: l.id, title: l.name, sub: 'Party / Investment Ledger', color: 'bg-teal-600' }));
@@ -1880,6 +1906,7 @@
                         <div class="flex flex-wrap items-center gap-1.5">
                             <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(getEntryPartyName(e))}</p>
                             <span class="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase ${e.type==='savings'?'bg-sky-100 text-sky-700':(e.type==='inflow'?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700')}">${getCustTypeLabel(e.type)}</span>
+                            ${e.transferGroupId ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">⇄ Linked</span>` : ''}
                             ${e.reminderDate ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 shrink-0">🔔 Due: ${formatDateShort(e.reminderDate)} (${formatDueDaysText(daysUntil(e.reminderDate))})</span>` : ''}
                         </div>
                         <p class="text-[11px] text-slate-500 truncate">${e.mode} • ${formatDateShort(e.date)}${e.title && e.title !== getEntryPartyName(e) ? ' • ' + escapeHtml(e.title) : ''}</p>
@@ -1952,9 +1979,21 @@
         };
 
         window.requestDeleteCustomEntry = (id) => {
-            openConfirm('Delete Entry?', 'Remove this entry from ledger?', async () => {
-                await deleteDoc(userDoc('custom_entries', id)); showToast('Entry deleted');
-            });
+            const e = customEntries.find(x => x.id === id);
+            const isLinked = e && e.transferGroupId;
+            openConfirm(
+                isLinked ? 'Delete Linked Transfer?' : 'Delete Entry?',
+                isLinked ? 'This will delete BOTH linked entries across Ghar Kharch and Investment ledger.' : 'Remove this entry from ledger?',
+                async () => {
+                    if (isLinked) {
+                        await deleteLinkedTransferPair(e.transferGroupId);
+                        showToast('Transfer deleted from both ledgers');
+                    } else {
+                        await deleteDoc(userDoc('custom_entries', id));
+                        showToast('Entry deleted');
+                    }
+                }
+            );
         };
 
         window.openAddLedgerModal = () => {
