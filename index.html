@@ -152,7 +152,7 @@
                                 <p class="text-[11px] font-semibold text-emerald-300 uppercase tracking-wider">Total Net Balance (Shillak)</p>
                                 <h2 id="dash-net-balance" class="text-3xl font-extrabold mt-1 tracking-tight">₹0</h2>
                             </div>
-                            <button id="ghar-transfer-btn" type="button" onclick="window.openTransferModal('ghar_to_savings')" class="hidden bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/20 transition shrink-0">
+                            <button id="ghar-transfer-btn" type="button" onclick="window.openTransferModal('ghar_member_to_member')" class="hidden bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/20 transition shrink-0">
                                 ⇄ Transfer
                             </button>
                         </div>
@@ -723,11 +723,24 @@
                 <div>
                     <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Transfer Direction</label>
                     <select id="tr-direction" onchange="window.onTransferDirectionChange()" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="ghar_member_to_member">Ghar Kharch (Member → Member)</option>
                         <option value="ghar_to_savings">Ghar Kharch → Investment Savings</option>
                         <option value="savings_to_ghar">Investment Savings → Ghar Kharch</option>
                         <option value="savings_to_inv_outflow">Investment Savings → Investment Outflow</option>
                         <option value="inv_inflow_to_savings">Investment Inflow → Investment Savings</option>
                     </select>
+                </div>
+
+                <!-- Intra-Family Member Transfer Fields -->
+                <div id="tr-intra-family-wrap" class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">From Member</label>
+                        <select id="tr-from-member-select" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl"></select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">To Member</label>
+                        <select id="tr-to-member-select" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl"></select>
+                    </div>
                 </div>
 
                 <div id="tr-ledger-wrap">
@@ -1164,19 +1177,22 @@
         }
 
         // ================= TRANSFER FUNDS (OWNER ONLY, LINKED WITH transferGroupId) =================
-        window.openTransferModal = (defaultDir = 'ghar_to_savings') => {
+        window.openTransferModal = (defaultDir = 'ghar_member_to_member') => {
             if (isSharedEditor()) { showToast('Not authorized', true); return; }
-            if (customLedgers.length === 0) {
-                showToast('Please create an Investment ledger first', true);
-                return;
-            }
             document.getElementById('tr-direction').value = defaultDir;
+
             const lSel = document.getElementById('tr-ledger-select');
             lSel.innerHTML = customLedgers.map(l => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join('');
             if (isCustomModule(activeModule)) lSel.value = activeModule;
 
-            const mSel = document.getElementById('tr-member-select');
-            mSel.innerHTML = members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+            const mOpts = members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+            document.getElementById('tr-member-select').innerHTML = mOpts;
+            document.getElementById('tr-from-member-select').innerHTML = mOpts;
+            document.getElementById('tr-to-member-select').innerHTML = mOpts;
+            if (members.length > 1) {
+                document.getElementById('tr-from-member-select').value = members[0].id;
+                document.getElementById('tr-to-member-select').value = members[1].id;
+            }
 
             document.getElementById('tr-amount').value = '';
             document.getElementById('tr-date').value = getTodayISO();
@@ -1194,30 +1210,65 @@
 
         window.onTransferDirectionChange = () => {
             const dir = document.getElementById('tr-direction').value;
+            const isIntra = (dir === 'ghar_member_to_member');
             const involvesGhar = (dir === 'ghar_to_savings' || dir === 'savings_to_ghar');
-            document.getElementById('tr-member-wrap').classList.toggle('hidden', !involvesGhar);
-            document.getElementById('tr-sav-type-wrap').classList.toggle('hidden', !involvesGhar);
+            document.getElementById('tr-intra-family-wrap').classList.toggle('hidden', !isIntra);
+            document.getElementById('tr-ledger-wrap').classList.toggle('hidden', isIntra);
+            document.getElementById('tr-party-wrap').classList.toggle('hidden', isIntra);
+            document.getElementById('tr-member-wrap').classList.toggle('hidden', isIntra || !involvesGhar);
+            document.getElementById('tr-sav-type-wrap').classList.toggle('hidden', isIntra || !involvesGhar);
         };
 
         window.executeTransfer = async () => {
             if (isSharedEditor() || !currentUser) return;
             const dir = document.getElementById('tr-direction').value;
-            const ledgerId = document.getElementById('tr-ledger-select').value;
             const amount = parseFloat(document.getElementById('tr-amount').value);
             const mode = document.getElementById('tr-mode').value;
-            const savType = document.getElementById('tr-sav-type').value;
             const date = document.getElementById('tr-date').value || getTodayISO();
-            const partyName = document.getElementById('tr-party').value.trim() || 'SELF';
-            const memberId = document.getElementById('tr-member-select').value || (members[0]?.id || 'm1');
             const noteText = document.getElementById('tr-note').value.trim();
 
-            if (!ledgerId) { showToast('Select a ledger', true); return; }
             if (isNaN(amount) || amount <= 0) { showToast('Enter valid amount', true); return; }
 
             setSyncStatus('syncing');
             try {
                 const now = Date.now();
                 const transferGroupId = 'tr_' + now + '_' + Math.random().toString(36).slice(2, 7);
+
+                if (dir === 'ghar_member_to_member') {
+                    const fromId = document.getElementById('tr-from-member-select').value;
+                    const toId = document.getElementById('tr-to-member-select').value;
+                    if (fromId === toId) {
+                        showToast('Select two different members', true);
+                        setSyncStatus('synced');
+                        return;
+                    }
+                    const fromName = getMemberName(fromId);
+                    const toName = getMemberName(toId);
+                    await addDoc(userCol('transactions'), {
+                        type: 'outflow', mode, memberId: fromId,
+                        category: `Transfer to ${toName}`,
+                        amount, date, note: noteText || `Intra-family transfer to ${toName}`,
+                        reminderDate: '', createdAt: now, updatedAt: now, transferGroupId,
+                        addedBy: (currentUser.email || '').toLowerCase(), addedByName: 'Prashant', seenByOwner: true
+                    });
+                    await addDoc(userCol('transactions'), {
+                        type: 'inflow', mode, memberId: toId,
+                        category: `Transfer from ${fromName}`,
+                        amount, date, note: noteText || `Intra-family transfer from ${fromName}`,
+                        reminderDate: '', createdAt: now + 1, updatedAt: now, transferGroupId,
+                        addedBy: (currentUser.email || '').toLowerCase(), addedByName: 'Prashant', seenByOwner: true
+                    });
+                    showToast(`Transferred ${formatINR(amount)} from ${fromName} to ${toName}!`);
+                    window.closeTransferModal();
+                    setSyncStatus('synced');
+                    return;
+                }
+
+                const ledgerId = document.getElementById('tr-ledger-select').value;
+                const savType = document.getElementById('tr-sav-type').value;
+                const partyName = document.getElementById('tr-party').value.trim() || 'SELF';
+                const memberId = document.getElementById('tr-member-select').value || (members[0]?.id || 'm1');
+                if (!ledgerId) { showToast('Create an Investment ledger first', true); setSyncStatus('synced'); return; }
 
                 if (dir === 'ghar_to_savings') {
                     await addDoc(userCol('transactions'), {
@@ -1367,11 +1418,11 @@
             const isLinked = tx && tx.transferGroupId;
             openConfirm(
                 isLinked ? 'Delete Linked Transfer?' : 'Delete Entry?',
-                isLinked ? 'This will delete BOTH linked entries from Ghar Kharch and Investment ledger.' : 'Remove this transaction?',
+                isLinked ? 'This will delete BOTH linked transfer entries.' : 'Remove this transaction?',
                 async () => {
                     if (isLinked) {
                         await deleteLinkedTransferPair(tx.transferGroupId);
-                        showToast('Transfer deleted from both ledgers');
+                        showToast('Linked transfer deleted');
                     } else {
                         await deleteDoc(userDoc('transactions', id));
                         showToast('Entry deleted');
