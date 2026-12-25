@@ -142,7 +142,7 @@
                 </div>
             </div>
 
-            <!-- ================= MODULE 1: GHAR KHARCH ================= -->
+            <!-- ================= MODULE 1: GHAR KHARCH (UNCHANGED) ================= -->
             <main id="module-ghar" class="flex-1 overflow-y-auto px-4 pt-4 pb-24">
                 <!-- VIEW: HOME -->
                 <section id="view-home" class="view-section space-y-4">
@@ -465,7 +465,7 @@
                 <div id="rent-agreements-container" class="space-y-3"></div>
             </main>
 
-            <!-- ================= MODULE 4: CUSTOM / INVESTMENT LEDGER (GHAR KHARCH REPLICA) ================= -->
+            <!-- ================= MODULE 4: CUSTOM / INVESTMENT LEDGER (ENGLISH + SAVINGS) ================= -->
             <main id="module-custom" class="hidden flex-1 overflow-y-auto px-4 pt-4 pb-24">
 
                 <!-- CUSTOM VIEW: HOME -->
@@ -475,6 +475,7 @@
                             <div>
                                 <p id="custom-ledger-label" class="text-[11px] font-semibold text-teal-300 uppercase tracking-wider">Investment Ledger</p>
                                 <h2 id="custom-net-balance" class="text-3xl font-extrabold mt-0.5">₹0</h2>
+                                <p class="text-[10px] text-slate-400 mt-0.5">Inflow − Outflow (excludes Savings)</p>
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <button type="button" onclick="window.exportCustomLedgerPDF()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl transition">PDF</button>
@@ -488,25 +489,35 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3">
-                        <button type="button" onclick="window.custQuickAdd('inflow')" class="flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold py-3.5 rounded-2xl shadow-sm text-sm transition">+ घेतले (Inflow)</button>
-                        <button type="button" onclick="window.custQuickAdd('outflow')" class="flex items-center justify-center gap-2 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold py-3.5 rounded-2xl shadow-sm text-sm transition">- दिले (Outflow)</button>
+                    <!-- Dedicated Separate Savings Card -->
+                    <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex items-center justify-between shadow-sm">
+                        <div>
+                            <p class="text-[11px] font-bold text-sky-700 uppercase tracking-wider">Total Savings (Separate)</p>
+                            <p class="text-[10px] text-sky-600/80">Not counted in Inflow or Outflow</p>
+                        </div>
+                        <p id="cust-dash-total-savings" class="text-xl font-extrabold text-sky-800">₹0</p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" onclick="window.custQuickAdd('inflow')" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-bold py-3 rounded-2xl shadow-sm text-xs transition">+ Inflow</button>
+                        <button type="button" onclick="window.custQuickAdd('outflow')" class="bg-rose-600 hover:bg-rose-700 active:scale-95 text-white font-bold py-3 rounded-2xl shadow-sm text-xs transition">- Outflow</button>
+                        <button type="button" onclick="window.custQuickAdd('savings')" class="bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-bold py-3 rounded-2xl shadow-sm text-xs transition">★ Savings</button>
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
                         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total घेतले (Inflow)</p>
+                            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Inflow</p>
                             <p id="cust-dash-total-in" class="text-lg font-extrabold text-emerald-600 mt-1">₹0</p>
                         </div>
                         <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total दिले (Outflow)</p>
+                            <p class="text-[11px] font-semibold text-slate-500 uppercase">Total Outflow</p>
                             <p id="cust-dash-total-out" class="text-lg font-extrabold text-rose-600 mt-1">₹0</p>
                         </div>
                     </div>
 
                     <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
                         <div class="flex items-center justify-between mb-3">
-                            <h3 class="text-sm font-bold text-slate-800">Party-wise Balance</h3>
+                            <h3 class="text-sm font-bold text-slate-800">Party-wise Summary</h3>
                             <button type="button" onclick="window.switchCustomTab('reports')" class="text-xs font-semibold text-teal-600">Details →</button>
                         </div>
                         <div id="cust-dash-party-bars" class="space-y-2.5"></div>
@@ -521,17 +532,18 @@
                     </div>
                 </section>
 
-                <!-- CUSTOM VIEW: ADD FORM (PARTY + REMINDER DUE DATE) -->
+                <!-- CUSTOM VIEW: ADD FORM -->
                 <section id="cust-view-add" class="view-section hidden">
                     <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
-                        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
-                            <button type="button" id="cust-btn-outflow" onclick="window.setCustomEntryType('outflow')" class="py-2 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm">दिले / Invest (Outflow)</button>
-                            <button type="button" id="cust-btn-inflow" onclick="window.setCustomEntryType('inflow')" class="py-2 rounded-lg text-xs font-bold text-slate-600">घेतले / Return (Inflow)</button>
+                        <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl gap-1">
+                            <button type="button" id="cust-btn-outflow" onclick="window.setCustomEntryType('outflow')" class="py-2 rounded-lg text-[11px] font-bold bg-rose-600 text-white shadow-sm">Outflow</button>
+                            <button type="button" id="cust-btn-inflow" onclick="window.setCustomEntryType('inflow')" class="py-2 rounded-lg text-[11px] font-bold text-slate-600">Inflow</button>
+                            <button type="button" id="cust-btn-savings" onclick="window.setCustomEntryType('savings')" class="py-2 rounded-lg text-[11px] font-bold text-slate-600">Savings</button>
                         </div>
 
                         <div>
-                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">पार्टीचे नाव (Party Name - घेणार / देणार) *</label>
-                            <input id="cust-entry-party" list="cust-party-datalist" type="text" placeholder="उदा. बापूसाहेब पोकळे" class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Party Name *</label>
+                            <input id="cust-entry-party" list="cust-party-datalist" type="text" placeholder="e.g. Rahul Patil / Self FD" class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500">
                             <datalist id="cust-party-datalist"></datalist>
                         </div>
 
@@ -551,19 +563,18 @@
 
                         <div class="grid grid-cols-2 gap-2.5">
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Date (तारीख)</label>
+                                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Date</label>
                                 <input id="cust-entry-date" type="date" class="w-full px-2.5 py-2.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl">
                             </div>
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Note / Reason</label>
-                                <input id="cust-entry-title" type="text" placeholder="उदा. उसने / व्याज" class="w-full px-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+                                <input id="cust-entry-title" type="text" placeholder="Optional note" class="w-full px-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl">
                             </div>
                         </div>
 
-                        <!-- Due Date / Alarm Reminder -->
                         <div class="bg-amber-50/80 border border-amber-200 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
                             <label for="cust-entry-reminder-date" class="text-[10px] font-bold text-amber-900 leading-tight">
-                                🔔 Due Date / Alarm<br><span class="font-normal text-amber-700">पैसे देणे/घेणे रिमाइंडर</span>
+                                🔔 Due Date / Alarm<br><span class="font-normal text-amber-700">Optional reminder</span>
                             </label>
                             <input id="cust-entry-reminder-date" type="date" class="px-2 py-1.5 bg-white border border-amber-300 rounded-lg text-[11px] font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400">
                         </div>
@@ -596,13 +607,20 @@
                     <div class="space-y-2.5">
                         <div class="grid grid-cols-2 gap-3">
                             <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5">
-                                <p class="text-[11px] font-bold text-emerald-700 uppercase">Total घेतले (Inflow)</p>
+                                <p class="text-[11px] font-bold text-emerald-700 uppercase">Total Inflow</p>
                                 <p id="cust-report-inflow" class="text-lg font-extrabold text-emerald-800 mt-0.5">₹0</p>
                             </div>
                             <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5">
-                                <p class="text-[11px] font-bold text-rose-700 uppercase">Total दिले (Outflow)</p>
+                                <p class="text-[11px] font-bold text-rose-700 uppercase">Total Outflow</p>
                                 <p id="cust-report-outflow" class="text-lg font-extrabold text-rose-800 mt-0.5">₹0</p>
                             </div>
+                        </div>
+                        <div class="bg-sky-50 border border-sky-200 rounded-2xl px-4 py-3 flex items-center justify-between">
+                            <div>
+                                <p class="text-[10px] font-bold text-sky-700 uppercase">Total Savings (Separate)</p>
+                                <p class="text-[10px] text-sky-600/80">Excluded from Inflow/Outflow</p>
+                            </div>
+                            <p id="cust-report-savings" class="text-lg font-extrabold text-sky-800">₹0</p>
                         </div>
                         <div class="bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center justify-between shadow-sm">
                             <div>
@@ -615,7 +633,7 @@
 
                     <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
                         <h3 class="text-sm font-bold text-slate-800">Party-wise Breakdown</h3>
-                        <p class="text-[10px] text-slate-400 -mt-1">Tap any party to view Bank vs Cash details.</p>
+                        <p class="text-[10px] text-slate-400 -mt-1">Tap any party to view Inflow, Outflow, Savings, Bank &amp; Cash details.</p>
                         <div id="cust-report-party-accordion" class="space-y-2"></div>
                     </div>
                 </section>
@@ -645,14 +663,16 @@
                         </select>
                         <select id="cust-history-filter-type" onchange="window.renderCustomHistory()" class="bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2 py-2">
                             <option value="all">All Types</option>
-                            <option value="inflow">घेतले (Inflow)</option>
-                            <option value="outflow">दिले (Outflow)</option>
+                            <option value="inflow">Inflow</option>
+                            <option value="outflow">Outflow</option>
+                            <option value="savings">Savings</option>
                         </select>
                     </div>
-                    <div class="bg-slate-900 text-white rounded-2xl px-3.5 py-2.5 grid grid-cols-3 gap-2 text-center shadow-sm">
-                        <div><p class="text-[9px] font-bold text-emerald-300 uppercase">Inflow</p><p id="cust-hist-inflow" class="text-xs font-extrabold text-emerald-400">₹0</p></div>
-                        <div><p class="text-[9px] font-bold text-rose-300 uppercase">Outflow</p><p id="cust-hist-outflow" class="text-xs font-extrabold text-rose-400">₹0</p></div>
-                        <div><p class="text-[9px] font-bold text-slate-300 uppercase">Net</p><p id="cust-hist-net" class="text-xs font-extrabold text-white">₹0</p></div>
+                    <div class="bg-slate-900 text-white rounded-2xl px-3.5 py-2.5 grid grid-cols-4 gap-1 text-center shadow-sm">
+                        <div><p class="text-[9px] font-bold text-emerald-300 uppercase">Inflow</p><p id="cust-hist-inflow" class="text-[11px] font-extrabold text-emerald-400">₹0</p></div>
+                        <div><p class="text-[9px] font-bold text-rose-300 uppercase">Outflow</p><p id="cust-hist-outflow" class="text-[11px] font-extrabold text-rose-400">₹0</p></div>
+                        <div><p class="text-[9px] font-bold text-sky-300 uppercase">Savings</p><p id="cust-hist-savings" class="text-[11px] font-extrabold text-sky-400">₹0</p></div>
+                        <div><p class="text-[9px] font-bold text-slate-300 uppercase">Net</p><p id="cust-hist-net" class="text-[11px] font-extrabold text-white">₹0</p></div>
                     </div>
                     <div id="custom-entries-list" class="space-y-2.5"></div>
                 </section>
@@ -688,7 +708,7 @@
                     <h2 class="text-base font-extrabold text-slate-900">Add New Category / Ledger</h2>
                     <button type="button" onclick="window.closeAddLedgerModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
                 </div>
-                <p class="text-xs text-slate-500">Create a separate tracker (e.g., Investment, उसने पैसे, Shop Hishob) with full Home, Add, Reports &amp; History tabs.</p>
+                <p class="text-xs text-slate-500">Create a separate tracker (e.g., Investment, Savings, Shop Hishob) with full Home, Add, Reports &amp; History tabs.</p>
                 <div>
                     <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Ledger / Category Name</label>
                     <input id="new-ledger-name" type="text" placeholder="e.g. Investment" class="w-full px-3.5 py-3 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -926,6 +946,12 @@
             const target = new Date(isoDate + 'T00:00:00');
             return Math.round((target - today) / (1000 * 60 * 60 * 24));
         };
+        const formatDueDaysText = (d) => {
+            if (d === 9999) return '';
+            if (d < 0) return `Overdue by ${Math.abs(d)} day${Math.abs(d) === 1 ? '' : 's'}`;
+            if (d === 0) return 'Due Today';
+            return `In ${d} day${d === 1 ? '' : 's'}`;
+        };
         const escapeHtml = (str) => String(str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
         const getMemberName = (id) => (members.find(m => m.id === id) || {}).name || 'Unknown';
         const getAllOutflowCategories = () => [...DEFAULT_OUTFLOW_CATEGORIES, ...customOutflowCategories];
@@ -1045,7 +1071,7 @@
             }, () => {}));
         }
 
-        // ================= GHAR KHARCH FUNCTIONS =================
+        // ================= GHAR KHARCH FUNCTIONS (UNCHANGED) =================
         window.saveTransaction = async () => {
             if (!currentUser) return;
             const amount = parseFloat(document.getElementById('entry-amount').value);
@@ -1423,7 +1449,7 @@
             if (tabName === 'history') renderHistory();
         };
 
-        // ================= CUSTOM / INVESTMENT LEDGER TABS (GHAR KHARCH REPLICA) =================
+        // ================= CUSTOM / INVESTMENT LEDGER (WITH SEPARATE SAVINGS) =================
         window.switchCustomTab = (tabName) => {
             ['home', 'add', 'reports', 'history'].forEach(v => {
                 document.getElementById(`cust-view-${v}`)?.classList.toggle('hidden', v !== tabName);
@@ -1442,11 +1468,15 @@
 
         window.setCustomEntryType = (t) => {
             customEntryType = t;
-            document.getElementById('cust-btn-outflow').className = t === 'outflow' ? 'py-2 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm' : 'py-2 rounded-lg text-xs font-bold text-slate-600';
-            document.getElementById('cust-btn-inflow').className = t === 'inflow' ? 'py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm' : 'py-2 rounded-lg text-xs font-bold text-slate-600';
+            document.getElementById('cust-btn-outflow').className = t === 'outflow' ? 'py-2 rounded-lg text-[11px] font-bold bg-rose-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600';
+            document.getElementById('cust-btn-inflow').className = t === 'inflow' ? 'py-2 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600';
+            document.getElementById('cust-btn-savings').className = t === 'savings' ? 'py-2 rounded-lg text-[11px] font-bold bg-sky-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600';
         };
 
         const getEntryPartyName = (e) => (e.partyName || e.title || 'Unknown').trim();
+        const getCustTypeLabel = (t) => t === 'inflow' ? 'Inflow' : (t === 'savings' ? 'Savings' : 'Outflow');
+        const getCustAmountClass = (t) => t === 'inflow' ? 'text-emerald-600' : (t === 'savings' ? 'text-sky-600' : 'text-rose-600');
+        const getCustAmountPrefix = (t) => t === 'inflow' ? '+' : (t === 'savings' ? '★ ' : '-');
 
         function renderCustomLedger() {
             const ledger = customLedgers.find(l => l.id === activeModule);
@@ -1454,17 +1484,23 @@
             document.getElementById('custom-ledger-label').textContent = ledger.name;
 
             const list = customEntries.filter(e => e.ledgerId === activeModule);
-            let bank = 0, cash = 0, totalIn = 0, totalOut = 0;
+            let bank = 0, cash = 0, totalIn = 0, totalOut = 0, totalSav = 0;
             const partyMap = {};
             list.forEach(e => {
                 const amt = Number(e.amount) || 0;
-                const s = e.type === 'inflow' ? 1 : -1;
-                if (e.mode === 'Bank') bank += amt * s; else cash += amt * s;
-                if (e.type === 'inflow') totalIn += amt; else totalOut += amt;
                 const p = getEntryPartyName(e);
-                if (!partyMap[p]) partyMap[p] = { in: 0, out: 0, net: 0 };
-                if (e.type === 'inflow') partyMap[p].in += amt; else partyMap[p].out += amt;
-                partyMap[p].net += amt * s;
+                if (!partyMap[p]) partyMap[p] = { in: 0, out: 0, sav: 0, net: 0 };
+
+                if (e.type === 'savings') {
+                    totalSav += amt;
+                    partyMap[p].sav += amt;
+                } else {
+                    const s = e.type === 'inflow' ? 1 : -1;
+                    if (e.mode === 'Bank') bank += amt * s; else cash += amt * s;
+                    if (e.type === 'inflow') { totalIn += amt; partyMap[p].in += amt; }
+                    else { totalOut += amt; partyMap[p].out += amt; }
+                    partyMap[p].net += amt * s;
+                }
             });
 
             document.getElementById('custom-net-balance').textContent = formatINR(bank + cash);
@@ -1472,8 +1508,8 @@
             document.getElementById('custom-cash-balance').textContent = formatINR(cash);
             document.getElementById('cust-dash-total-in').textContent = formatINR(totalIn);
             document.getElementById('cust-dash-total-out').textContent = formatINR(totalOut);
+            document.getElementById('cust-dash-total-savings').textContent = formatINR(totalSav);
 
-            // Populate datalist & party filter
             const partyNames = Object.keys(partyMap).sort();
             const dl = document.getElementById('cust-party-datalist');
             if (dl) dl.innerHTML = partyNames.map(p => `<option value="${escapeHtml(p)}">`).join('');
@@ -1484,21 +1520,19 @@
                 sel.value = prev;
             }
 
-            // Home: Party-wise bars
-            const pEntries = Object.entries(partyMap).sort((a, b) => Math.abs(b[1].net) - Math.abs(a[1].net)).slice(0, 5);
+            const pEntries = Object.entries(partyMap).sort((a, b) => (Math.abs(b[1].net) + b[1].sav) - (Math.abs(a[1].net) + a[1].sav)).slice(0, 5);
             document.getElementById('cust-dash-party-bars').innerHTML = pEntries.length === 0
                 ? `<p class="text-xs text-slate-400 text-center py-2">No parties yet.</p>`
                 : pEntries.map(([name, info]) => `
                     <div class="flex items-center justify-between text-xs py-1 border-b border-slate-100 last:border-0">
                         <div>
                             <p class="font-bold text-slate-800">${escapeHtml(name)}</p>
-                            <p class="text-[10px] text-slate-400">दिले: ${formatINR(info.out)} • घेतले: ${formatINR(info.in)}</p>
+                            <p class="text-[10px] text-slate-400">In: ${formatINR(info.in)} • Out: ${formatINR(info.out)}${info.sav > 0 ? ' • Savings: ' + formatINR(info.sav) : ''}</p>
                         </div>
                         <span class="font-extrabold ${info.net >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${info.net >= 0 ? '+' : ''}${formatINR(info.net)}</span>
                     </div>
                 `).join('');
 
-            // Home: Recent Entries
             const recent = [...list].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 3);
             document.getElementById('cust-dash-recent-list').innerHTML = recent.length === 0
                 ? `<p class="text-xs text-slate-400 text-center py-3">No entries yet.</p>`
@@ -1506,9 +1540,9 @@
                     <div class="py-2.5 flex items-center justify-between">
                         <div class="min-w-0 pr-2">
                             <p class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(getEntryPartyName(e))}</p>
-                            <p class="text-[11px] text-slate-500 truncate">${e.mode} • ${formatDateShort(e.date)}${e.reminderDate ? ' • 🔔 ' + formatDateShort(e.reminderDate) : ''}</p>
+                            <p class="text-[11px] text-slate-500 truncate">${getCustTypeLabel(e.type)} • ${e.mode} • ${formatDateShort(e.date)}${e.reminderDate ? ' • 🔔 ' + formatDateShort(e.reminderDate) : ''}</p>
                         </div>
-                        <span class="text-sm font-bold shrink-0 ${e.type==='inflow'?'text-emerald-600':'text-rose-600'}">${e.type==='inflow'?'+':'-'}${formatINR(e.amount)}</span>
+                        <span class="text-sm font-bold shrink-0 ${getCustAmountClass(e.type)}">${getCustAmountPrefix(e.type)}${formatINR(e.amount)}</span>
                     </div>
                 `).join('');
 
@@ -1534,20 +1568,26 @@
             const toM = document.getElementById('cust-report-to-month')?.value || '';
             const list = filterByMonthRange(customEntries.filter(e => e.ledgerId === activeModule), filter, fromM, toM);
 
-            let tIn = 0, tOut = 0;
+            let tIn = 0, tOut = 0, tSav = 0;
             const partyMap = {};
             list.forEach(e => {
                 const amt = Number(e.amount) || 0;
-                if (e.type === 'inflow') tIn += amt; else tOut += amt;
                 const p = getEntryPartyName(e);
-                if (!partyMap[p]) partyMap[p] = { in: 0, out: 0, bank: 0, cash: 0 };
-                if (e.type === 'inflow') partyMap[p].in += amt; else partyMap[p].out += amt;
-                const s = e.type === 'inflow' ? amt : -amt;
-                if (e.mode === 'Bank') partyMap[p].bank += s; else partyMap[p].cash += s;
+                if (!partyMap[p]) partyMap[p] = { in: 0, out: 0, sav: 0, bank: 0, cash: 0 };
+                if (e.type === 'savings') {
+                    tSav += amt;
+                    partyMap[p].sav += amt;
+                } else {
+                    if (e.type === 'inflow') { tIn += amt; partyMap[p].in += amt; }
+                    else { tOut += amt; partyMap[p].out += amt; }
+                    const s = e.type === 'inflow' ? amt : -amt;
+                    if (e.mode === 'Bank') partyMap[p].bank += s; else partyMap[p].cash += s;
+                }
             });
 
             document.getElementById('cust-report-inflow').textContent = formatINR(tIn);
             document.getElementById('cust-report-outflow').textContent = formatINR(tOut);
+            document.getElementById('cust-report-savings').textContent = formatINR(tSav);
             document.getElementById('cust-report-period-label').textContent = getPeriodLabel(filter, fromM, toM);
             const net = tIn - tOut;
             const netEl = document.getElementById('cust-report-net');
@@ -1555,7 +1595,7 @@
             netEl.className = `text-lg font-extrabold ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
 
             const acc = document.getElementById('cust-report-party-accordion');
-            const rows = Object.entries(partyMap).sort((a, b) => Math.abs(b[1].in - b[1].out) - Math.abs(a[1].in - a[1].out));
+            const rows = Object.entries(partyMap).sort((a, b) => (Math.abs(b[1].in - b[1].out) + b[1].sav) - (Math.abs(a[1].in - a[1].out) + a[1].sav));
             acc.innerHTML = rows.length === 0 ? `<p class="text-xs text-slate-400 text-center py-2">No data for this period.</p>` : rows.map(([p, info]) => {
                 const pNet = info.in - info.out;
                 return `<details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
@@ -1564,8 +1604,9 @@
                         <span class="text-xs font-extrabold ${pNet>=0?'text-emerald-700':'text-rose-600'}">${pNet>=0?'+':''}${formatINR(pNet)} <span class="text-[10px] text-slate-400">▼</span></span>
                     </summary>
                     <div class="px-3 pb-2.5 pt-1.5 space-y-1 border-t border-slate-200/70 bg-white text-xs">
-                        <div class="flex justify-between"><span class="text-slate-500">घेतले (Inflow)</span><span class="font-bold text-emerald-600">${formatINR(info.in)}</span></div>
-                        <div class="flex justify-between"><span class="text-slate-500">दिले (Outflow)</span><span class="font-bold text-rose-600">${formatINR(info.out)}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Inflow</span><span class="font-bold text-emerald-600">${formatINR(info.in)}</span></div>
+                        <div class="flex justify-between"><span class="text-slate-500">Outflow</span><span class="font-bold text-rose-600">${formatINR(info.out)}</span></div>
+                        <div class="flex justify-between"><span class="text-sky-700 font-semibold">Savings (Separate)</span><span class="font-bold text-sky-700">${formatINR(info.sav)}</span></div>
                         <div class="flex justify-between pt-1 border-t border-slate-100"><span class="text-slate-500">Bank Net</span><span class="font-bold">${formatINR(info.bank)}</span></div>
                         <div class="flex justify-between"><span class="text-slate-500">Cash Net</span><span class="font-bold">${formatINR(info.cash)}</span></div>
                     </div>
@@ -1602,26 +1643,33 @@
                 .filter(e => !q || getEntryPartyName(e).toLowerCase().includes(q) || (e.title || '').toLowerCase().includes(q))
                 .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
 
-            let fIn = 0, fOut = 0;
-            filtered.forEach(e => { if (e.type === 'inflow') fIn += Number(e.amount)||0; else fOut += Number(e.amount)||0; });
+            let fIn = 0, fOut = 0, fSav = 0;
+            filtered.forEach(e => {
+                const amt = Number(e.amount) || 0;
+                if (e.type === 'inflow') fIn += amt;
+                else if (e.type === 'savings') fSav += amt;
+                else fOut += amt;
+            });
             const fNet = fIn - fOut;
             document.getElementById('cust-hist-inflow').textContent = formatINR(fIn);
             document.getElementById('cust-hist-outflow').textContent = formatINR(fOut);
+            document.getElementById('cust-hist-savings').textContent = formatINR(fSav);
             const hNet = document.getElementById('cust-hist-net');
             hNet.textContent = (fNet >= 0 ? '+' : '') + formatINR(fNet);
-            hNet.className = `text-xs font-extrabold ${fNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            hNet.className = `text-[11px] font-extrabold ${fNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
             listEl.innerHTML = filtered.length === 0 ? `<p class="text-xs text-slate-400 text-center py-4">No matching entries found.</p>` : filtered.map(e => `
                 <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-2">
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-1.5">
                             <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(getEntryPartyName(e))}</p>
-                            ${e.reminderDate ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 shrink-0">🔔 Due: ${formatDateShort(e.reminderDate)}</span>` : ''}
+                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase ${e.type==='savings'?'bg-sky-100 text-sky-700':(e.type==='inflow'?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700')}">${getCustTypeLabel(e.type)}</span>
+                            ${e.reminderDate ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 shrink-0">🔔 Due: ${formatDateShort(e.reminderDate)} (${formatDueDaysText(daysUntil(e.reminderDate))})</span>` : ''}
                         </div>
                         <p class="text-[11px] text-slate-500 truncate">${e.mode} • ${formatDateShort(e.date)}${e.title && e.title !== getEntryPartyName(e) ? ' • ' + escapeHtml(e.title) : ''}</p>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="text-sm font-extrabold ${e.type==='inflow'?'text-emerald-600':'text-rose-600'}">${e.type==='inflow'?'+':'-'}${formatINR(e.amount)}</span>
+                        <span class="text-sm font-extrabold ${getCustAmountClass(e.type)}">${getCustAmountPrefix(e.type)}${formatINR(e.amount)}</span>
                         <button type="button" onclick="window.startEditCustomEntry('${e.id}')" class="text-slate-400 hover:text-teal-600 p-1 text-sm">✎</button>
                         <button type="button" onclick="window.requestDeleteCustomEntry('${e.id}')" class="text-slate-300 hover:text-rose-600 p-1">✕</button>
                     </div>
@@ -1716,11 +1764,11 @@
             const l = customLedgers.find(x => x.id === activeModule);
             const list = customEntries.filter(e => e.ledgerId === activeModule);
             if (!l || !list.length) { showToast('No data', true); return; }
-            const rows = list.map(e => [e.date, e.type, e.mode, `"${getEntryPartyName(e)}"`, `"${(e.title||'').replace(/"/g,'""')}"`, e.reminderDate||'', e.amount].join(','));
+            const rows = list.map(e => [e.date, getCustTypeLabel(e.type), e.mode, `"${getEntryPartyName(e)}"`, `"${(e.title||'').replace(/"/g,'""')}"`, e.reminderDate||'', e.amount].join(','));
             downloadCSV(`${l.name.replace(/\s+/g,'_')}.csv`, 'Date,Type,Mode,Party,Note,DueDate,Amount\n' + rows.join('\n'));
         };
 
-        // ================= RENT & GLOBAL ALERTS =================
+        // ================= RENT & GLOBAL ALERTS (WITH DAYS BADGE) =================
         function getDueRentAlerts() { return rentAgreements.filter(r => r.alertStatus === 'active' && daysUntil(r.dueDate) <= 30).sort((a,b) => daysUntil(a.dueDate) - daysUntil(b.dueDate)); }
         function getTxReminders() { return transactions.filter(t => t.reminderDate).sort((a,b) => (a.reminderDate||'').localeCompare(b.reminderDate||'')); }
         function getCustomReminders() { return customEntries.filter(e => e.reminderDate).sort((a,b) => (a.reminderDate||'').localeCompare(b.reminderDate||'')); }
@@ -1747,7 +1795,7 @@
             if (alerts.length === 0) { banner.classList.add('hidden'); return; }
             const f = alerts[0], d = daysUntil(f.dueDate);
             document.getElementById('banner-alert-title').textContent = `${alerts.length} Rent Alert(s) Active`;
-            document.getElementById('banner-alert-subtitle').textContent = `${f.flatName} — ${d<0?'Overdue '+Math.abs(d)+'d':(d===0?'Due Today':'Due in '+d+'d')} (${formatDateShort(f.dueDate)})`;
+            document.getElementById('banner-alert-subtitle').textContent = `${f.flatName} — ${formatDueDaysText(d)} (${formatDateShort(f.dueDate)})`;
             banner.classList.remove('hidden');
         }
 
@@ -1764,16 +1812,32 @@
                         <div class="flex items-start justify-between gap-2">
                             <div>
                                 <p class="text-sm font-extrabold text-slate-900">🔔 ${escapeHtml(getEntryPartyName(e))} — ${formatINR(e.amount)}</p>
-                                <p class="text-xs text-slate-600">${escapeHtml(l ? l.name : 'Investment')} • ${e.type==='inflow'?'घेतले':'दिले'}</p>
+                                <p class="text-xs text-slate-600">${escapeHtml(l ? l.name : 'Investment')} • ${getCustTypeLabel(e.type)}</p>
                             </div>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${d<=0?'bg-rose-600 text-white':'bg-teal-600 text-white'}">${d<0?'Overdue '+Math.abs(d)+'d':(d===0?'Today!':'In '+d+'d')}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${d<=0?'bg-rose-600 text-white':'bg-teal-600 text-white'}">${formatDueDaysText(d)}</span>
                         </div>
                         <p class="text-[11px] font-semibold text-teal-900">Due Date: ${formatDateShort(e.reminderDate)}</p>
                         <button type="button" onclick="window.clearCustomReminder('${e.id}')" class="w-full py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Dismiss Reminder</button>
                     </div>`;
                 }).join('');
                 const anitaHtml = anita.map(t => `<div class="bg-purple-50 border border-purple-300 rounded-xl p-3 space-y-2"><p class="text-sm font-bold">💜 ${escapeHtml(t.category)} — ${formatINR(t.amount)} (By Anita)</p><button type="button" onclick="window.markAnitaEntrySeen('${t.id}')" class="w-full py-1.5 rounded-lg bg-purple-600 text-white text-[11px] font-bold">Mark Seen</button></div>`).join('');
-                const rentHtml = alerts.map(r => `<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2"><p class="text-sm font-bold">${escapeHtml(r.flatName)} • Due: ${formatDateShort(r.dueDate)}</p><div class="flex gap-2"><button type="button" onclick="window.setRentAlertStatus('${r.id}','stopped')" class="flex-1 py-1.5 bg-slate-900 text-white text-[11px] font-bold rounded-lg">Stop</button><button type="button" onclick="window.setRentAlertStatus('${r.id}','renewed')" class="flex-1 py-1.5 bg-emerald-600 text-white text-[11px] font-bold rounded-lg">Renew</button></div></div>`).join('');
+                const rentHtml = alerts.map(r => {
+                    const d = daysUntil(r.dueDate);
+                    return `<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p class="text-sm font-extrabold text-slate-900">${escapeHtml(r.flatName)}</p>
+                                <p class="text-xs text-slate-600">${escapeHtml(r.tenantName || '')}</p>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${d<=0?'bg-rose-600 text-white':'bg-amber-500 text-white'}">${formatDueDaysText(d)}</span>
+                        </div>
+                        <p class="text-[11px] font-semibold text-amber-900">Due Date: ${formatDateShort(r.dueDate)}</p>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="window.setRentAlertStatus('${r.id}','stopped')" class="flex-1 py-1.5 bg-slate-900 text-white text-[11px] font-bold rounded-lg">Stop</button>
+                            <button type="button" onclick="window.setRentAlertStatus('${r.id}','renewed')" class="flex-1 py-1.5 bg-emerald-600 text-white text-[11px] font-bold rounded-lg">Renew</button>
+                        </div>
+                    </div>`;
+                }).join('');
                 const txHtml = txRem.map(t => `<div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 space-y-2"><p class="text-sm font-bold">🔔 ${escapeHtml(t.category)} — ${formatINR(t.amount)} (${formatDateShort(t.reminderDate)})</p><button type="button" onclick="window.clearTxReminder('${t.id}')" class="w-full py-1.5 bg-slate-900 text-white text-[11px] font-bold rounded-lg">Dismiss</button></div>`).join('');
                 list.innerHTML = anitaHtml + custHtml + rentHtml + txHtml;
             }
@@ -1788,7 +1852,37 @@
             document.getElementById('rent-active-alerts-count').textContent = getDueRentAlerts().length;
             document.getElementById('rent-total-monthly').textContent = formatINR(rentAgreements.reduce((s,r)=>s+(Number(r.monthlyRent)||0),0));
             document.getElementById('rent-total-deposit').textContent = formatINR(rentAgreements.reduce((s,r)=>s+(Number(r.deposit)||0),0));
-            document.getElementById('rent-agreements-container').innerHTML = !rentAgreements.length ? `<div class="bg-white rounded-2xl p-6 text-center border border-slate-200 text-xs text-slate-400">No Rent Agreements yet.</div>` : [...rentAgreements].sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).map(r => `<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2"><div class="flex justify-between"><div><h3 class="text-sm font-bold">${escapeHtml(r.flatName)}</h3><p class="text-xs text-slate-500">${escapeHtml(r.tenantName||'')}</p></div><span class="text-xs font-bold text-indigo-700">${formatDateShort(r.dueDate)}</span></div><div class="flex gap-2 pt-1"><button type="button" onclick="window.setRentAlertStatus('${r.id}','${r.alertStatus==='active'?'stopped':'active'}')" class="px-2.5 py-1 bg-slate-900 text-white text-[11px] font-bold rounded-lg">${r.alertStatus==='active'?'Stop Alert':'Resume'}</button><button type="button" onclick="window.openRentModal('${r.id}')" class="px-2.5 py-1 bg-slate-100 text-slate-700 text-[11px] font-bold rounded-lg">Edit</button><button type="button" onclick="window.requestDeleteRent('${r.id}')" class="ml-auto px-2 py-1 bg-rose-50 text-rose-600 text-[11px] font-bold rounded-lg">✕</button></div></div>`).join('');
+            document.getElementById('rent-agreements-container').innerHTML = !rentAgreements.length
+                ? `<div class="bg-white rounded-2xl p-6 text-center border border-slate-200 text-xs text-slate-400">No Rent Agreements yet.</div>`
+                : [...rentAgreements].sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).map(r => {
+                    const d = daysUntil(r.dueDate);
+                    const badgeCls = r.alertStatus === 'renewed'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : (r.alertStatus === 'stopped' ? 'bg-slate-100 text-slate-600' : (d < 0 ? 'bg-rose-600 text-white' : (d <= 30 ? 'bg-amber-500 text-white' : 'bg-indigo-100 text-indigo-700')));
+                    const badgeText = r.alertStatus === 'renewed' ? 'Renewed' : (r.alertStatus === 'stopped' ? 'Alert Stopped' : formatDueDaysText(d));
+                    return `<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(r.flatName)}</h3>
+                                <p class="text-xs text-slate-500">${escapeHtml(r.building || '')}${r.tenantName ? ' • ' + escapeHtml(r.tenantName) : ''}</p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${badgeText}</span>
+                                <p class="text-[11px] font-semibold text-indigo-700 mt-1">${formatDateShort(r.dueDate)}</p>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 bg-slate-50 rounded-xl p-2 text-xs text-center">
+                            <div><span class="text-[10px] text-slate-500">Rent/mo:</span> <b>${formatINR(r.monthlyRent)}</b></div>
+                            <div><span class="text-[10px] text-slate-500">Deposit:</span> <b>${formatINR(r.deposit)}</b></div>
+                        </div>
+                        <div class="flex gap-2 pt-1">
+                            <button type="button" onclick="window.setRentAlertStatus('${r.id}','${r.alertStatus==='active'?'stopped':'active'}')" class="px-2.5 py-1 bg-slate-900 text-white text-[11px] font-bold rounded-lg">${r.alertStatus==='active'?'Stop Alert':'Resume Alert'}</button>
+                            <button type="button" onclick="window.setRentAlertStatus('${r.id}','renewed')" class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold rounded-lg">Renew</button>
+                            <button type="button" onclick="window.openRentModal('${r.id}')" class="px-2.5 py-1 bg-slate-100 text-slate-700 text-[11px] font-bold rounded-lg">Edit</button>
+                            <button type="button" onclick="window.requestDeleteRent('${r.id}')" class="ml-auto px-2 py-1 bg-rose-50 text-rose-600 text-[11px] font-bold rounded-lg">✕</button>
+                        </div>
+                    </div>`;
+                }).join('');
         }
         window.openRentModal = (id=null) => { editingRentId=id; const r=id?rentAgreements.find(x=>x.id===id):null; document.getElementById('rent-flat-name').value=r?r.flatName:''; document.getElementById('rent-building').value=r?(r.building||''):''; document.getElementById('rent-tenant-name').value=r?(r.tenantName||''):''; document.getElementById('rent-tenant-phone').value=r?(r.tenantPhone||''):''; document.getElementById('rent-monthly').value=r?(r.monthlyRent||''):''; document.getElementById('rent-deposit').value=r?(r.deposit||''):''; document.getElementById('rent-start-date').value=r?(r.startDate||''):getTodayISO(); document.getElementById('rent-due-date').value=r?(r.dueDate||''):''; document.getElementById('rent-alert-status').value=r?(r.alertStatus||'active'):'active'; document.getElementById('rent-modal').classList.remove('hidden'); document.getElementById('rent-modal').classList.add('flex'); };
         window.closeRentModal = () => { document.getElementById('rent-modal').classList.add('hidden'); document.getElementById('rent-modal').classList.remove('flex'); };
@@ -1812,8 +1906,8 @@
             const l = customLedgers.find(x => x.id === activeModule);
             const list = customEntries.filter(e => e.ledgerId === activeModule).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
             if (!l || !list.length) { showToast('No data', true); return; }
-            let tIn=0, tOut=0; list.forEach(e=>{if(e.type==='inflow')tIn+=Number(e.amount)||0;else tOut+=Number(e.amount)||0;});
-            openPrintablePDF(l.name, 'Investment / Party Ledger', [{label:'Inflow (घेतले)',value:formatINR(tIn),color:'#059669'},{label:'Outflow (दिले)',value:formatINR(tOut),color:'#e11d48'},{label:'Net',value:formatINR(tIn-tOut)}], [{label:'Date'},{label:'Party'},{label:'Mode'},{label:'Due Date'},{label:'Amount'}], list.map(e=>[formatDateShort(e.date),escapeHtml(getEntryPartyName(e)),escapeHtml(e.mode),e.reminderDate?formatDateShort(e.reminderDate):'-',formatINR(e.amount)]));
+            let tIn=0, tOut=0, tSav=0; list.forEach(e=>{const a=Number(e.amount)||0; if(e.type==='inflow')tIn+=a; else if(e.type==='savings')tSav+=a; else tOut+=a;});
+            openPrintablePDF(l.name, 'Investment / Party Ledger', [{label:'Inflow',value:formatINR(tIn),color:'#059669'},{label:'Outflow',value:formatINR(tOut),color:'#e11d48'},{label:'Savings (Separate)',value:formatINR(tSav),color:'#0284c7'},{label:'Net',value:formatINR(tIn-tOut)}], [{label:'Date'},{label:'Type'},{label:'Party'},{label:'Mode'},{label:'Due Date'},{label:'Amount'}], list.map(e=>[formatDateShort(e.date),getCustTypeLabel(e.type),escapeHtml(getEntryPartyName(e)),escapeHtml(e.mode),e.reminderDate?formatDateShort(e.reminderDate):'-',formatINR(e.amount)]));
         };
 
         // ================= GHAR DASHBOARD & FORMS =================
