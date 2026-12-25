@@ -101,7 +101,7 @@
                                 <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Switch Ledger / Module</p>
                             </div>
                             <div id="module-dropdown-items" class="py-1 max-h-72 overflow-y-auto"></div>
-                            <div class="border-t border-slate-100 p-2 bg-slate-50">
+                            <div id="dropdown-add-ledger-wrap" class="border-t border-slate-100 p-2 bg-slate-50">
                                 <button type="button" onclick="window.openAddLedgerModal()" class="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition">
                                     <span>+</span> Add New Category / Ledger
                                 </button>
@@ -142,13 +142,20 @@
                 </div>
             </div>
 
-            <!-- ================= MODULE 1: GHAR KHARCH (UNCHANGED) ================= -->
+            <!-- ================= MODULE 1: GHAR KHARCH ================= -->
             <main id="module-ghar" class="flex-1 overflow-y-auto px-4 pt-4 pb-24">
                 <!-- VIEW: HOME -->
                 <section id="view-home" class="view-section space-y-4">
                     <div class="bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white rounded-2xl p-5 shadow-md">
-                        <p class="text-[11px] font-semibold text-emerald-300 uppercase tracking-wider">Total Net Balance (Shillak)</p>
-                        <h2 id="dash-net-balance" class="text-3xl font-extrabold mt-1 tracking-tight">₹0</h2>
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p class="text-[11px] font-semibold text-emerald-300 uppercase tracking-wider">Total Net Balance (Shillak)</p>
+                                <h2 id="dash-net-balance" class="text-3xl font-extrabold mt-1 tracking-tight">₹0</h2>
+                            </div>
+                            <button id="ghar-transfer-btn" type="button" onclick="window.openTransferModal('ghar_to_savings')" class="hidden bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs font-bold px-3 py-2 rounded-xl border border-white/20 transition shrink-0">
+                                ⇄ Transfer
+                            </button>
+                        </div>
                         <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-white/15">
                             <div class="bg-white/10 rounded-xl p-3">
                                 <div class="flex items-center gap-1.5 text-emerald-200 text-[11px] font-semibold">
@@ -465,7 +472,7 @@
                 <div id="rent-agreements-container" class="space-y-3"></div>
             </main>
 
-            <!-- ================= MODULE 4: CUSTOM / INVESTMENT LEDGER (ENGLISH + SAVINGS) ================= -->
+            <!-- ================= MODULE 4: CUSTOM / INVESTMENT LEDGER ================= -->
             <main id="module-custom" class="hidden flex-1 overflow-y-auto px-4 pt-4 pb-24">
 
                 <!-- CUSTOM VIEW: HOME -->
@@ -489,13 +496,16 @@
                         </div>
                     </div>
 
-                    <!-- Dedicated Separate Savings Card -->
-                    <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex items-center justify-between shadow-sm">
+                    <!-- Dedicated Separate Savings Card with Transfer button -->
+                    <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex items-center justify-between gap-2 shadow-sm">
                         <div>
                             <p class="text-[11px] font-bold text-sky-700 uppercase tracking-wider">Total Savings (Separate)</p>
                             <p class="text-[10px] text-sky-600/80">Not counted in Inflow or Outflow</p>
                         </div>
-                        <p id="cust-dash-total-savings" class="text-xl font-extrabold text-sky-800">₹0</p>
+                        <div class="text-right shrink-0">
+                            <p id="cust-dash-total-savings" class="text-xl font-extrabold text-sky-800">₹0</p>
+                            <button type="button" onclick="window.openTransferModal('savings_to_ghar')" class="mt-1 px-2.5 py-1 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white text-[10px] font-bold rounded-lg transition">⇄ Transfer</button>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-3 gap-2">
@@ -702,6 +712,79 @@
         </div>
 
         <!-- ================= MODALS ================= -->
+        <!-- Transfer Modal (Owner Only) -->
+        <div id="transfer-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+            <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-3.5 max-h-[90vh] overflow-y-auto">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <h2 class="text-base font-extrabold text-slate-900">⇄ Transfer Funds</h2>
+                    <button type="button" onclick="window.closeTransferModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Transfer Direction</label>
+                    <select id="tr-direction" onchange="window.onTransferDirectionChange()" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="ghar_to_savings">Ghar Kharch → Investment Savings</option>
+                        <option value="savings_to_ghar">Investment Savings → Ghar Kharch</option>
+                        <option value="savings_to_inv_outflow">Investment Savings → Investment Outflow</option>
+                        <option value="inv_inflow_to_savings">Investment Inflow → Investment Savings</option>
+                    </select>
+                </div>
+
+                <div id="tr-ledger-wrap">
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Target Investment / Custom Ledger</label>
+                    <select id="tr-ledger-select" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl"></select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Amount (₹)</label>
+                        <input id="tr-amount" type="number" inputmode="decimal" placeholder="0" class="w-full px-3 py-2.5 text-base font-extrabold bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Mode</label>
+                        <select id="tr-mode" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl">
+                            <option value="Bank">Bank Account</option>
+                            <option value="Cash">Cash</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div id="tr-sav-type-wrap">
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Savings Type</label>
+                        <select id="tr-sav-type" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl">
+                            <option value="Bank">Bank</option>
+                            <option value="Cash">Cash</option>
+                            <option value="Stock">Stock</option>
+                            <option value="SIP">SIP</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Date</label>
+                        <input id="tr-date" type="date" class="w-full px-2.5 py-2.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl">
+                    </div>
+                </div>
+
+                <div id="tr-party-wrap">
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Party Name (Optional)</label>
+                    <input id="tr-party" list="cust-party-datalist" type="text" placeholder="e.g. SELF" class="w-full px-3 py-2.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+
+                <div id="tr-member-wrap">
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Ghar Kharch Member</label>
+                    <select id="tr-member-select" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl"></select>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Note (Optional)</label>
+                    <input id="tr-note" type="text" placeholder="Optional note" class="w-full px-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl">
+                </div>
+
+                <button type="button" onclick="window.executeTransfer()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow transition">Confirm Transfer</button>
+            </div>
+        </div>
+
         <div id="add-ledger-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4">
             <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
@@ -816,7 +899,7 @@
                     </div>
                     <button type="button" onclick="window.handleSignOut()" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold border border-rose-200 shrink-0">Sign Out</button>
                 </div>
-                <div>
+                <div id="settings-ledgers-section">
                     <div class="flex items-center justify-between mb-2">
                         <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Manage Ledgers</p>
                         <button type="button" onclick="window.closeSettingsModal(); window.openAddLedgerModal();" class="text-xs font-bold text-emerald-600">+ Add New</button>
@@ -1002,6 +1085,16 @@
             document.getElementById('settings-user-name').textContent = user.displayName || 'User';
             document.getElementById('settings-user-email').textContent = user.email || 'Cloud Account';
             if (user.photoURL) document.getElementById('user-avatar').src = user.photoURL;
+
+            // Owner-only visibility for Transfer button & Add Ledger button
+            const trBtn = document.getElementById('ghar-transfer-btn');
+            if (trBtn) trBtn.classList.toggle('hidden', isSharedEditor());
+            const addLedgerWrap = document.getElementById('dropdown-add-ledger-wrap');
+            if (addLedgerWrap) addLedgerWrap.classList.toggle('hidden', isSharedEditor());
+
+            if (isSharedEditor() && isCustomModule(activeModule)) {
+                window.switchModule('ghar');
+            }
             startListeners();
         });
 
@@ -1071,7 +1164,122 @@
             }, () => {}));
         }
 
-        // ================= GHAR KHARCH FUNCTIONS (UNCHANGED) =================
+        // ================= TRANSFER FUNDS (OWNER ONLY) =================
+        window.openTransferModal = (defaultDir = 'ghar_to_savings') => {
+            if (isSharedEditor()) { showToast('Not authorized', true); return; }
+            if (customLedgers.length === 0) {
+                showToast('Please create an Investment ledger first', true);
+                return;
+            }
+            document.getElementById('tr-direction').value = defaultDir;
+            const lSel = document.getElementById('tr-ledger-select');
+            lSel.innerHTML = customLedgers.map(l => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join('');
+            if (isCustomModule(activeModule)) lSel.value = activeModule;
+
+            const mSel = document.getElementById('tr-member-select');
+            mSel.innerHTML = members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
+
+            document.getElementById('tr-amount').value = '';
+            document.getElementById('tr-date').value = getTodayISO();
+            document.getElementById('tr-note').value = '';
+            document.getElementById('tr-party').value = 'SELF';
+            window.onTransferDirectionChange();
+            document.getElementById('transfer-modal').classList.remove('hidden');
+            document.getElementById('transfer-modal').classList.add('flex');
+        };
+
+        window.closeTransferModal = () => {
+            document.getElementById('transfer-modal').classList.add('hidden');
+            document.getElementById('transfer-modal').classList.remove('flex');
+        };
+
+        window.onTransferDirectionChange = () => {
+            const dir = document.getElementById('tr-direction').value;
+            const involvesGhar = (dir === 'ghar_to_savings' || dir === 'savings_to_ghar');
+            document.getElementById('tr-member-wrap').classList.toggle('hidden', !involvesGhar);
+            document.getElementById('tr-sav-type-wrap').classList.toggle('hidden', !involvesGhar);
+        };
+
+        window.executeTransfer = async () => {
+            if (isSharedEditor() || !currentUser) return;
+            const dir = document.getElementById('tr-direction').value;
+            const ledgerId = document.getElementById('tr-ledger-select').value;
+            const amount = parseFloat(document.getElementById('tr-amount').value);
+            const mode = document.getElementById('tr-mode').value;
+            const savType = document.getElementById('tr-sav-type').value;
+            const date = document.getElementById('tr-date').value || getTodayISO();
+            const partyName = document.getElementById('tr-party').value.trim() || 'SELF';
+            const memberId = document.getElementById('tr-member-select').value || (members[0]?.id || 'm1');
+            const noteText = document.getElementById('tr-note').value.trim();
+
+            if (!ledgerId) { showToast('Select a ledger', true); return; }
+            if (isNaN(amount) || amount <= 0) { showToast('Enter valid amount', true); return; }
+
+            setSyncStatus('syncing');
+            try {
+                const now = Date.now();
+                if (dir === 'ghar_to_savings') {
+                    await addDoc(userCol('transactions'), {
+                        type: 'outflow', mode, memberId,
+                        category: `Transfer to Savings - ${savType}`,
+                        amount, date, note: noteText || `To ${partyName}`,
+                        reminderDate: '', createdAt: now, updatedAt: now,
+                        addedBy: (currentUser.email || '').toLowerCase(), addedByName: 'Prashant', seenByOwner: true
+                    });
+                    await addDoc(userCol('custom_entries'), {
+                        ledgerId, type: 'savings', mode, amount, partyName,
+                        title: noteText || `From Ghar Kharch (${savType})`,
+                        date, reminderDate: '', createdAt: now, updatedAt: now
+                    });
+                    showToast(`Transferred ${formatINR(amount)} to Savings!`);
+                } else if (dir === 'savings_to_ghar') {
+                    await addDoc(userCol('custom_entries'), {
+                        ledgerId, type: 'savings', mode, amount: -amount, partyName,
+                        title: noteText || `Transfer to Ghar Kharch (${savType})`,
+                        date, reminderDate: '', createdAt: now, updatedAt: now
+                    });
+                    await addDoc(userCol('transactions'), {
+                        type: 'inflow', mode, memberId,
+                        category: `Transfer from Savings - ${savType}`,
+                        amount, date, note: noteText || `From ${partyName}`,
+                        reminderDate: '', createdAt: now, updatedAt: now,
+                        addedBy: (currentUser.email || '').toLowerCase(), addedByName: 'Prashant', seenByOwner: true
+                    });
+                    showToast(`Transferred ${formatINR(amount)} to Ghar Kharch!`);
+                } else if (dir === 'savings_to_inv_outflow') {
+                    await addDoc(userCol('custom_entries'), {
+                        ledgerId, type: 'savings', mode, amount: -amount, partyName: 'SELF',
+                        title: noteText || `Used for Outflow (${partyName})`,
+                        date, reminderDate: '', createdAt: now, updatedAt: now
+                    });
+                    await addDoc(userCol('custom_entries'), {
+                        ledgerId, type: 'outflow', mode, amount, partyName,
+                        title: noteText || 'From Savings',
+                        date, reminderDate: '', createdAt: now + 1, updatedAt: now
+                    });
+                    showToast(`Moved ${formatINR(amount)} from Savings to Outflow!`);
+                } else if (dir === 'inv_inflow_to_savings') {
+                    await addDoc(userCol('custom_entries'), {
+                        ledgerId, type: 'inflow', mode, amount, partyName,
+                        title: noteText || 'Received to Savings',
+                        date, reminderDate: '', createdAt: now, updatedAt: now
+                    });
+                    await addDoc(userCol('custom_entries'), {
+                        ledgerId, type: 'savings', mode, amount, partyName: 'SELF',
+                        title: noteText || `From Inflow (${partyName})`,
+                        date, reminderDate: '', createdAt: now + 1, updatedAt: now
+                    });
+                    showToast(`Moved ${formatINR(amount)} from Inflow to Savings!`);
+                }
+                window.closeTransferModal();
+                setSyncStatus('synced');
+            } catch (e) {
+                setSyncStatus('offline');
+                showToast('Transfer failed', true);
+            }
+        };
+
+        // ================= GHAR KHARCH FUNCTIONS =================
         window.saveTransaction = async () => {
             if (!currentUser) return;
             const amount = parseFloat(document.getElementById('entry-amount').value);
@@ -1372,7 +1580,7 @@
             downloadCSV(`${defaultLedgerNames.ghar.replace(/\s+/g,'_')}.csv`, 'Date,Type,Mode,Member,Category,Note,Amount\n' + rows.join('\n'));
         };
 
-        // ================= DYNAMIC MODULE SWITCHER =================
+        // ================= DYNAMIC MODULE SWITCHER (PRIVACY FOR ANITA) =================
         const isCustomModule = (id) => id !== 'ghar' && id !== 'jamin' && id !== 'rent';
 
         window.toggleModuleDropdown = () => {
@@ -1392,7 +1600,11 @@
                 { id: 'jamin', title: defaultLedgerNames.jamin, sub: 'Land Kharedi & Vikri', color: 'bg-slate-800' },
                 { id: 'rent', title: defaultLedgerNames.rent, sub: 'Flats & Due Alerts', color: 'bg-indigo-600', badge: getDueRentAlerts().length }
             ];
-            const customItems = customLedgers.map(l => ({ id: l.id, title: l.name, sub: 'Party / Investment Ledger', color: 'bg-teal-600' }));
+            // Hide all custom / Investment ledgers from Anita (Shared Editor)
+            const customItems = isSharedEditor()
+                ? []
+                : customLedgers.map(l => ({ id: l.id, title: l.name, sub: 'Party / Investment Ledger', color: 'bg-teal-600' }));
+
             document.getElementById('module-dropdown-items').innerHTML = [...builtIn, ...customItems].map(item => `
                 <button type="button" onclick="window.switchModule('${item.id}')" class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left transition ${activeModule===item.id?'bg-emerald-50':'hover:bg-slate-50'}">
                     <span class="w-2.5 h-2.5 rounded-full ${item.color} shrink-0"></span>
@@ -1419,6 +1631,10 @@
         }
 
         window.switchModule = (modId) => {
+            if (isSharedEditor() && isCustomModule(modId)) {
+                showToast('Not authorized', true);
+                return;
+            }
             activeModule = modId;
             document.getElementById('module-dropdown-menu').classList.add('hidden');
             updateHeaderTitle();
@@ -1449,7 +1665,7 @@
             if (tabName === 'history') renderHistory();
         };
 
-        // ================= CUSTOM / INVESTMENT LEDGER (WITH SEPARATE SAVINGS) =================
+        // ================= CUSTOM / INVESTMENT LEDGER =================
         window.switchCustomTab = (tabName) => {
             ['home', 'add', 'reports', 'history'].forEach(v => {
                 document.getElementById(`cust-view-${v}`)?.classList.toggle('hidden', v !== tabName);
@@ -1475,8 +1691,8 @@
 
         const getEntryPartyName = (e) => (e.partyName || e.title || 'Unknown').trim();
         const getCustTypeLabel = (t) => t === 'inflow' ? 'Inflow' : (t === 'savings' ? 'Savings' : 'Outflow');
-        const getCustAmountClass = (t) => t === 'inflow' ? 'text-emerald-600' : (t === 'savings' ? 'text-sky-600' : 'text-rose-600');
-        const getCustAmountPrefix = (t) => t === 'inflow' ? '+' : (t === 'savings' ? '★ ' : '-');
+        const getCustAmountClass = (t, amt = 1) => t === 'inflow' ? 'text-emerald-600' : (t === 'savings' ? (amt < 0 ? 'text-rose-600' : 'text-sky-600') : 'text-rose-600');
+        const getCustAmountPrefix = (t, amt = 1) => t === 'inflow' ? '+' : (t === 'savings' ? (amt < 0 ? '★ ' : '★ +') : '-');
 
         function renderCustomLedger() {
             const ledger = customLedgers.find(l => l.id === activeModule);
@@ -1520,14 +1736,14 @@
                 sel.value = prev;
             }
 
-            const pEntries = Object.entries(partyMap).sort((a, b) => (Math.abs(b[1].net) + b[1].sav) - (Math.abs(a[1].net) + a[1].sav)).slice(0, 5);
+            const pEntries = Object.entries(partyMap).sort((a, b) => (Math.abs(b[1].net) + Math.abs(b[1].sav)) - (Math.abs(a[1].net) + Math.abs(a[1].sav))).slice(0, 5);
             document.getElementById('cust-dash-party-bars').innerHTML = pEntries.length === 0
                 ? `<p class="text-xs text-slate-400 text-center py-2">No parties yet.</p>`
                 : pEntries.map(([name, info]) => `
                     <div class="flex items-center justify-between text-xs py-1 border-b border-slate-100 last:border-0">
                         <div>
                             <p class="font-bold text-slate-800">${escapeHtml(name)}</p>
-                            <p class="text-[10px] text-slate-400">In: ${formatINR(info.in)} • Out: ${formatINR(info.out)}${info.sav > 0 ? ' • Savings: ' + formatINR(info.sav) : ''}</p>
+                            <p class="text-[10px] text-slate-400">In: ${formatINR(info.in)} • Out: ${formatINR(info.out)}${info.sav !== 0 ? ' • Savings: ' + formatINR(info.sav) : ''}</p>
                         </div>
                         <span class="font-extrabold ${info.net >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${info.net >= 0 ? '+' : ''}${formatINR(info.net)}</span>
                     </div>
@@ -1542,7 +1758,7 @@
                             <p class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(getEntryPartyName(e))}</p>
                             <p class="text-[11px] text-slate-500 truncate">${getCustTypeLabel(e.type)} • ${e.mode} • ${formatDateShort(e.date)}${e.reminderDate ? ' • 🔔 ' + formatDateShort(e.reminderDate) : ''}</p>
                         </div>
-                        <span class="text-sm font-bold shrink-0 ${getCustAmountClass(e.type)}">${getCustAmountPrefix(e.type)}${formatINR(e.amount)}</span>
+                        <span class="text-sm font-bold shrink-0 ${getCustAmountClass(e.type, e.amount)}">${getCustAmountPrefix(e.type, e.amount)}${formatINR(e.amount)}</span>
                     </div>
                 `).join('');
 
@@ -1595,7 +1811,7 @@
             netEl.className = `text-lg font-extrabold ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
 
             const acc = document.getElementById('cust-report-party-accordion');
-            const rows = Object.entries(partyMap).sort((a, b) => (Math.abs(b[1].in - b[1].out) + b[1].sav) - (Math.abs(a[1].in - a[1].out) + a[1].sav));
+            const rows = Object.entries(partyMap).sort((a, b) => (Math.abs(b[1].in - b[1].out) + Math.abs(b[1].sav)) - (Math.abs(a[1].in - a[1].out) + Math.abs(a[1].sav)));
             acc.innerHTML = rows.length === 0 ? `<p class="text-xs text-slate-400 text-center py-2">No data for this period.</p>` : rows.map(([p, info]) => {
                 const pNet = info.in - info.out;
                 return `<details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
@@ -1669,7 +1885,7 @@
                         <p class="text-[11px] text-slate-500 truncate">${e.mode} • ${formatDateShort(e.date)}${e.title && e.title !== getEntryPartyName(e) ? ' • ' + escapeHtml(e.title) : ''}</p>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="text-sm font-extrabold ${getCustAmountClass(e.type)}">${getCustAmountPrefix(e.type)}${formatINR(e.amount)}</span>
+                        <span class="text-sm font-extrabold ${getCustAmountClass(e.type, e.amount)}">${getCustAmountPrefix(e.type, e.amount)}${formatINR(e.amount)}</span>
                         <button type="button" onclick="window.startEditCustomEntry('${e.id}')" class="text-slate-400 hover:text-teal-600 p-1 text-sm">✎</button>
                         <button type="button" onclick="window.requestDeleteCustomEntry('${e.id}')" class="text-slate-300 hover:text-rose-600 p-1">✕</button>
                     </div>
@@ -1681,7 +1897,7 @@
             const partyName = document.getElementById('cust-entry-party').value.trim();
             const amount = parseFloat(document.getElementById('cust-entry-amount').value);
             if (!partyName) { showToast('Enter Party Name', true); return; }
-            if (isNaN(amount) || amount <= 0) { showToast('Enter valid amount', true); return; }
+            if (isNaN(amount) || amount === 0) { showToast('Enter valid amount', true); return; }
 
             const payload = {
                 ledgerId: activeModule,
@@ -1742,6 +1958,7 @@
         };
 
         window.openAddLedgerModal = () => {
+            if (isSharedEditor()) return;
             document.getElementById('module-dropdown-menu').classList.add('hidden');
             document.getElementById('new-ledger-name').value = '';
             document.getElementById('add-ledger-modal').classList.remove('hidden');
@@ -1768,10 +1985,10 @@
             downloadCSV(`${l.name.replace(/\s+/g,'_')}.csv`, 'Date,Type,Mode,Party,Note,DueDate,Amount\n' + rows.join('\n'));
         };
 
-        // ================= RENT & GLOBAL ALERTS (WITH DAYS BADGE) =================
+        // ================= RENT & GLOBAL ALERTS =================
         function getDueRentAlerts() { return rentAgreements.filter(r => r.alertStatus === 'active' && daysUntil(r.dueDate) <= 30).sort((a,b) => daysUntil(a.dueDate) - daysUntil(b.dueDate)); }
         function getTxReminders() { return transactions.filter(t => t.reminderDate).sort((a,b) => (a.reminderDate||'').localeCompare(b.reminderDate||'')); }
-        function getCustomReminders() { return customEntries.filter(e => e.reminderDate).sort((a,b) => (a.reminderDate||'').localeCompare(b.reminderDate||'')); }
+        function getCustomReminders() { return isSharedEditor() ? [] : customEntries.filter(e => e.reminderDate).sort((a,b) => (a.reminderDate||'').localeCompare(b.reminderDate||'')); }
         function getUnseenAnitaEntries() { return isOwner() ? transactions.filter(t => (t.addedBy||'').toLowerCase()==='bodkeanita501@gmail.com' && t.seenByOwner===false) : []; }
 
         window.markAnitaEntrySeen = async (id) => { try { await updateDoc(userDoc('transactions', id), { seenByOwner: true }); window.openAlertsModal(); } catch(e){} };
@@ -1956,6 +2173,9 @@
         // ================= SETTINGS & HELPERS =================
         window.cancelLedgerRename = () => { editingLedgerId = null; renderSettingsLedgers(); };
         function renderSettingsLedgers() {
+            const sec = document.getElementById('settings-ledgers-section');
+            if (sec) sec.classList.toggle('hidden', isSharedEditor());
+            if (isSharedEditor()) return;
             const listEl = document.getElementById('settings-ledgers-list'), dz = document.getElementById('settings-danger-zone'), dl = document.getElementById('settings-danger-ledgers-list');
             const items = [{id:'ghar',name:defaultLedgerNames.ghar,isDefault:true},{id:'jamin',name:defaultLedgerNames.jamin,isDefault:true},{id:'rent',name:defaultLedgerNames.rent,isDefault:true},...customLedgers.map(l=>({id:l.id,name:l.name,isDefault:false}))];
             listEl.innerHTML = items.map(item => editingLedgerId===item.id ? `<div class="flex gap-2"><input id="rename-ledger-input-${item.id}" value="${escapeHtml(item.name)}" class="flex-1 px-2 py-1 border rounded-lg text-sm"><button onclick="window.saveLedgerRename('${item.id}',${item.isDefault})" class="px-3 py-1 bg-emerald-600 text-white text-xs rounded-lg">Save</button><button onclick="window.cancelLedgerRename()" class="px-2 py-1 bg-slate-200 text-xs rounded-lg">✕</button></div>` : `<div class="flex justify-between items-center bg-slate-50 px-3 py-2 rounded-xl border"><span class="text-sm font-bold">${escapeHtml(item.name)}</span><button onclick="editingLedgerId='${item.id}';window.openSettingsModal();" class="text-xs text-slate-500">✎</button></div>`).join('');
