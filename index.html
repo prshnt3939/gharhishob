@@ -528,7 +528,7 @@
                         </div>
                         <div class="text-right shrink-0">
                             <p id="cust-dash-total-savings" class="text-xl font-extrabold text-sky-800">₹0</p>
-                            <button type="button" onclick="window.openTransferModal('savings_to_ghar')" class="mt-1 px-2.5 py-1 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white text-[10px] font-bold rounded-lg transition">⇄ Transfer</button>
+                            <button id="cust-transfer-btn" type="button" onclick="window.openTransferModal('savings_to_ghar')" class="mt-1 px-2.5 py-1 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white text-[10px] font-bold rounded-lg transition">⇄ Transfer</button>
                         </div>
                     </div>
 
@@ -933,6 +933,18 @@
                     </div>
                     <button type="button" onclick="window.handleSignOut()" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold border border-rose-200 shrink-0">Sign Out</button>
                 </div>
+                <!-- Owner Only: Allowed Friends (Independent Accounts + Feature Permissions) -->
+                <div id="settings-friends-section" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+                    <div>
+                        <p class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">Allowed Friends (Independent Data)</p>
+                        <p class="text-[11px] text-emerald-700 mt-0.5">Friends get their own separate blank workspace. Default: <b>Ghar Kharch</b> only.</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="new-friend-email" type="email" placeholder="friend@gmail.com" class="flex-1 px-3 py-2 text-xs font-semibold bg-white border border-emerald-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <button type="button" onclick="window.addAllowedFriend()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shrink-0">Add</button>
+                    </div>
+                    <div id="settings-friends-list" class="space-y-2"></div>
+                </div>
                 <div id="settings-ledgers-section">
                     <div class="flex items-center justify-between mb-2">
                         <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Manage Ledgers</p>
@@ -987,7 +999,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'gharhishob-default';
         const firebaseConfig = {
@@ -1031,6 +1043,8 @@
         let rentAgreements = [];
         let customLedgers = [];
         let customEntries = [];
+        let allowedFriends = [];
+        let currentFriendPerms = { transfer: false, investment: false, otherLedgers: false };
         let editingLedgerId = null;
         let pendingDeleteLedgerId = null;
         let currentDealType = 'Kharedi';
@@ -1072,7 +1086,6 @@
         window.toggleMultiSelect = (key) => {
             const targetMenu = document.getElementById(`ms-${key}-menu`);
             const willOpen = targetMenu.classList.contains('hidden');
-            // Close all other multi-select menus
             Object.keys(msConfig).forEach(k => {
                 document.getElementById(`ms-${k}-menu`)?.classList.add('hidden');
             });
@@ -1195,12 +1208,41 @@
         const OWNER_WORKSPACE_UID = 'shared_gharhishob_owner';
         const isOwner = () => currentUser && (currentUser.email || '').toLowerCase() === OWNER_EMAIL;
         const isSharedEditor = () => currentUser && SHARED_EDITOR_EMAILS.includes((currentUser.email || '').toLowerCase());
+        const isFriendUser = () => currentUser && !isOwner() && !isSharedEditor();
+        const canUseTransfer = () => isOwner() || (isFriendUser() && currentFriendPerms.transfer);
+        const canUseInvestment = () => isOwner() || (isFriendUser() && currentFriendPerms.investment);
+        const canUseOtherLedgers = () => isOwner() || isSharedEditor() || (isFriendUser() && currentFriendPerms.otherLedgers);
         const getWorkspaceUid = () => ((isOwner() || isSharedEditor()) ? OWNER_WORKSPACE_UID : currentUser.uid);
 
         const userCol = (colName) => collection(db, 'artifacts', appId, 'users', getWorkspaceUid(), colName);
         const userDoc = (colName, docId) => doc(db, 'artifacts', appId, 'users', getWorkspaceUid(), colName, docId);
+        const friendsDocRef = () => doc(db, 'artifacts', appId, 'users', OWNER_WORKSPACE_UID, 'settings', 'allowed_friends');
 
-        onAuthStateChanged(auth, (user) => {
+        function normalizeFriendList(data) {
+            const rawEmails = (data && Array.isArray(data.emails)) ? data.emails : [];
+            const permsMap = (data && data.perms && typeof data.perms === 'object') ? data.perms : {};
+            return rawEmails.map(em => {
+                const email = String(em || '').toLowerCase().trim();
+                const p = permsMap[email] || {};
+                return { email, transfer: Boolean(p.transfer), investment: Boolean(p.investment), otherLedgers: Boolean(p.otherLedgers) };
+            }).filter(f => f.email);
+        }
+
+        function applyPermissionUI() {
+            const trBtn = document.getElementById('ghar-transfer-btn');
+            if (trBtn) trBtn.classList.toggle('hidden', !canUseTransfer());
+            const ctrBtn = document.getElementById('cust-transfer-btn');
+            if (ctrBtn) ctrBtn.classList.toggle('hidden', !canUseTransfer());
+            const addLedgerWrap = document.getElementById('dropdown-add-ledger-wrap');
+            if (addLedgerWrap) addLedgerWrap.classList.toggle('hidden', !canUseInvestment());
+            const friendsSec = document.getElementById('settings-friends-section');
+            if (friendsSec) friendsSec.classList.toggle('hidden', !isOwner());
+            if (!canUseInvestment() && isCustomModule(activeModule)) window.switchModule('ghar');
+            if (!canUseOtherLedgers() && (activeModule === 'jamin' || activeModule === 'rent')) window.switchModule('ghar');
+            renderDropdownMenu();
+        }
+
+        onAuthStateChanged(auth, async (user) => {
             unsubscribers.forEach(u => u());
             unsubscribers = [];
             currentUser = user;
@@ -1209,18 +1251,38 @@
                 document.getElementById('app-shell').classList.add('hidden');
                 return;
             }
+            const userEmail = (user.email || '').toLowerCase();
+            if (userEmail !== OWNER_EMAIL && !SHARED_EDITOR_EMAILS.includes(userEmail)) {
+                try {
+                    const snap = await getDoc(friendsDocRef());
+                    const match = (snap.exists() ? normalizeFriendList(snap.data()) : []).find(f => f.email === userEmail);
+                    if (!match) {
+                        const errEl = document.getElementById('auth-error-msg');
+                        errEl.textContent = 'Access Denied: Ask Prashant to add your Gmail to Allowed Friends.';
+                        errEl.classList.remove('hidden');
+                        document.getElementById('auth-screen').classList.remove('hidden');
+                        document.getElementById('app-shell').classList.add('hidden');
+                        await signOut(auth);
+                        return;
+                    }
+                    currentFriendPerms = { transfer: match.transfer, investment: match.investment, otherLedgers: match.otherLedgers };
+                } catch (e) {
+                    const errEl = document.getElementById('auth-error-msg');
+                    errEl.textContent = 'Access Denied: Unable to verify access permission.';
+                    errEl.classList.remove('hidden');
+                    await signOut(auth);
+                    return;
+                }
+            } else {
+                currentFriendPerms = { transfer: false, investment: false, otherLedgers: false };
+            }
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
             document.getElementById('settings-user-name').textContent = user.displayName || 'User';
             document.getElementById('settings-user-email').textContent = user.email || 'Cloud Account';
             if (user.photoURL) document.getElementById('user-avatar').src = user.photoURL;
 
-            const trBtn = document.getElementById('ghar-transfer-btn');
-            if (trBtn) trBtn.classList.toggle('hidden', isSharedEditor());
-            const addLedgerWrap = document.getElementById('dropdown-add-ledger-wrap');
-            if (addLedgerWrap) addLedgerWrap.classList.toggle('hidden', isSharedEditor());
-
-            if (isSharedEditor() && isCustomModule(activeModule)) window.switchModule('ghar');
+            applyPermissionUI();
             renderMultiSelectOptions('cust-types');
             startListeners();
         });
@@ -1292,11 +1354,63 @@
                 if (isCustomModule(activeModule)) renderCustomLedger();
                 updateGlobalRentAlerts();
             }, () => {}));
+
+            if (isOwner()) {
+                unsubscribers.push(onSnapshot(friendsDocRef(), (snap) => {
+                    allowedFriends = snap.exists() ? normalizeFriendList(snap.data()) : [];
+                    renderAllowedFriendsList();
+                }, () => {}));
+            }
         }
 
-        // ================= TRANSFER FUNDS (OWNER ONLY, LINKED WITH transferGroupId) =================
+        function renderAllowedFriendsList() {
+            const listEl = document.getElementById('settings-friends-list');
+            if (!listEl) return;
+            listEl.innerHTML = allowedFriends.length === 0
+                ? `<p class="text-[11px] text-emerald-700/70 italic">No friends added yet.</p>`
+                : allowedFriends.map(f => `
+                    <div class="bg-white px-3 py-2.5 rounded-xl border border-emerald-200 text-xs space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-slate-800 truncate">${escapeHtml(f.email)}</span>
+                            <button type="button" onclick="window.removeAllowedFriend('${escapeHtml(f.email)}')" class="text-rose-600 font-bold text-[11px] shrink-0">Remove</button>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3 pt-1.5 border-t border-slate-100 text-[11px] font-semibold text-slate-600">
+                            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${f.transfer ? 'checked' : ''} onchange="window.toggleFriendPerm('${escapeHtml(f.email)}','transfer',this.checked)" class="w-3.5 h-3.5 accent-emerald-600 rounded"> Transfer</label>
+                            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${f.investment ? 'checked' : ''} onchange="window.toggleFriendPerm('${escapeHtml(f.email)}','investment',this.checked)" class="w-3.5 h-3.5 accent-teal-600 rounded"> Investment</label>
+                            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${f.otherLedgers ? 'checked' : ''} onchange="window.toggleFriendPerm('${escapeHtml(f.email)}','otherLedgers',this.checked)" class="w-3.5 h-3.5 accent-indigo-600 rounded"> Other Ledgers</label>
+                        </div>
+                    </div>`).join('');
+        }
+
+        async function saveAllowedFriendsList(updatedList) {
+            const emails = updatedList.map(f => f.email);
+            const perms = {};
+            updatedList.forEach(f => { perms[f.email] = { transfer: Boolean(f.transfer), investment: Boolean(f.investment), otherLedgers: Boolean(f.otherLedgers) }; });
+            await setDoc(friendsDocRef(), { emails, perms });
+        }
+
+        window.addAllowedFriend = async () => {
+            if (!isOwner()) return;
+            const inp = document.getElementById('new-friend-email');
+            const email = (inp.value || '').trim().toLowerCase();
+            if (!email || !email.includes('@')) { showToast('Enter valid Gmail', true); return; }
+            if (allowedFriends.some(f => f.email === email)) { showToast('Already added'); return; }
+            try { await saveAllowedFriendsList([...allowedFriends, { email, transfer: false, investment: false, otherLedgers: false }]); inp.value = ''; showToast(`${email} added!`); } catch (e) { showToast('Failed', true); }
+        };
+
+        window.toggleFriendPerm = async (email, key, val) => {
+            if (!isOwner()) return;
+            try { await saveAllowedFriendsList(allowedFriends.map(f => f.email === email ? { ...f, [key]: Boolean(val) } : f)); showToast('Permission updated!'); } catch (e) { showToast('Failed', true); }
+        };
+
+        window.removeAllowedFriend = async (email) => {
+            if (!isOwner()) return;
+            try { await saveAllowedFriendsList(allowedFriends.filter(f => f.email !== email)); showToast('Removed!'); } catch (e) { showToast('Failed', true); }
+        };
+
+        // ================= TRANSFER FUNDS (OWNER OR PERMITTED FRIEND) =================
         window.openTransferModal = (defaultDir = 'ghar_member_to_member') => {
-            if (isSharedEditor()) { showToast('Not authorized', true); return; }
+            if (!canUseTransfer()) { showToast('Not authorized', true); return; }
             document.getElementById('tr-direction').value = defaultDir;
             const lSel = document.getElementById('tr-ledger-select');
             lSel.innerHTML = customLedgers.map(l => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join('');
@@ -1330,7 +1444,7 @@
             document.getElementById('tr-sav-type-wrap').classList.toggle('hidden', isIntra || !involvesGhar);
         };
         window.executeTransfer = async () => {
-            if (isSharedEditor() || !currentUser) return;
+            if (!canUseTransfer() || !currentUser) return;
             const dir = document.getElementById('tr-direction').value;
             const amount = parseFloat(document.getElementById('tr-amount').value);
             const mode = document.getElementById('tr-mode').value;
@@ -1722,7 +1836,7 @@
             downloadCSV(`${defaultLedgerNames.ghar.replace(/\s+/g,'_')}.csv`, 'Date,Type,Mode,Member,Category,Note,Amount\n' + rows.join('\n'));
         };
 
-        // ================= DYNAMIC MODULE SWITCHER (PRIVACY FOR ANITA) =================
+        // ================= DYNAMIC MODULE SWITCHER (PERMISSIONS AWARE) =================
         const isCustomModule = (id) => id !== 'ghar' && id !== 'jamin' && id !== 'rent';
         window.toggleModuleDropdown = () => {
             const menu = document.getElementById('module-dropdown-menu');
@@ -1737,11 +1851,15 @@
 
         function renderDropdownMenu() {
             const builtIn = [
-                { id: 'ghar', title: defaultLedgerNames.ghar, sub: 'Family Inflow & Expenses', color: 'bg-emerald-600' },
-                { id: 'jamin', title: defaultLedgerNames.jamin, sub: 'Land Kharedi & Vikri', color: 'bg-slate-800' },
-                { id: 'rent', title: defaultLedgerNames.rent, sub: 'Flats & Due Alerts', color: 'bg-indigo-600', badge: getDueRentAlerts().length }
+                { id: 'ghar', title: defaultLedgerNames.ghar, sub: 'Family Inflow & Expenses', color: 'bg-emerald-600' }
             ];
-            const customItems = isSharedEditor() ? [] : customLedgers.map(l => ({ id: l.id, title: l.name, sub: 'Party / Investment Ledger', color: 'bg-teal-600' }));
+            if (canUseOtherLedgers()) {
+                builtIn.push(
+                    { id: 'jamin', title: defaultLedgerNames.jamin, sub: 'Land Kharedi & Vikri', color: 'bg-slate-800' },
+                    { id: 'rent', title: defaultLedgerNames.rent, sub: 'Flats & Due Alerts', color: 'bg-indigo-600', badge: getDueRentAlerts().length }
+                );
+            }
+            const customItems = canUseInvestment() ? customLedgers.map(l => ({ id: l.id, title: l.name, sub: 'Party / Investment Ledger', color: 'bg-teal-600' })) : [];
             document.getElementById('module-dropdown-items').innerHTML = [...builtIn, ...customItems].map(item => `
                 <button type="button" onclick="window.switchModule('${item.id}')" class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left transition ${activeModule===item.id?'bg-emerald-50':'hover:bg-slate-50'}">
                     <span class="w-2.5 h-2.5 rounded-full ${item.color} shrink-0"></span>
@@ -1768,7 +1886,8 @@
         }
 
         window.switchModule = (modId) => {
-            if (isSharedEditor() && isCustomModule(modId)) { showToast('Not authorized', true); return; }
+            if (!canUseInvestment() && isCustomModule(modId)) { showToast('Not authorized', true); return; }
+            if (!canUseOtherLedgers() && (modId === 'jamin' || modId === 'rent')) { showToast('Not authorized', true); return; }
             activeModule = modId;
             document.getElementById('module-dropdown-menu').classList.add('hidden');
             updateHeaderTitle();
@@ -2069,7 +2188,7 @@
         };
 
         window.openAddLedgerModal = () => {
-            if (isSharedEditor()) return;
+            if (!canUseInvestment()) return;
             document.getElementById('module-dropdown-menu').classList.add('hidden');
             document.getElementById('new-ledger-name').value = '';
             document.getElementById('add-ledger-modal').classList.remove('hidden');
@@ -2285,7 +2404,7 @@
         window.validateSafeDeleteInput = () => { document.getElementById('safe-delete-confirm-btn').disabled=(document.getElementById('safe-delete-input').value.trim().toUpperCase()!=='DELETE'); };
         window.executeSafeDeleteLedger = async () => { for(const e of customEntries.filter(x=>x.ledgerId===pendingDeleteLedgerId))await deleteDoc(userDoc('custom_entries',e.id)); await deleteDoc(userDoc('custom_ledgers',pendingDeleteLedgerId)); window.closeSafeDeleteModal(); if(activeModule===pendingDeleteLedgerId)window.switchModule('ghar'); renderSettingsLedgers(); showToast('Deleted!'); };
 
-        window.openSettingsModal = () => { renderSettingsLedgers(); document.getElementById('settings-members-inputs').innerHTML=members.map((m,i)=>`<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full ${MEMBER_COLORS[i%MEMBER_COLORS.length]}"></span><input data-mid="${m.id}" value="${escapeHtml(m.name)}" class="flex-1 px-3 py-2 text-sm bg-slate-50 border rounded-xl"></div>`).join(''); document.getElementById('settings-modal').classList.remove('hidden'); document.getElementById('settings-modal').classList.add('flex'); };
+        window.openSettingsModal = () => { renderSettingsLedgers(); renderAllowedFriendsList(); document.getElementById('settings-members-inputs').innerHTML=members.map((m,i)=>`<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full ${MEMBER_COLORS[i%MEMBER_COLORS.length]}"></span><input data-mid="${m.id}" value="${escapeHtml(m.name)}" class="flex-1 px-3 py-2 text-sm bg-slate-50 border rounded-xl"></div>`).join(''); document.getElementById('settings-modal').classList.remove('hidden'); document.getElementById('settings-modal').classList.add('flex'); };
         window.closeSettingsModal = () => { document.getElementById('settings-modal').classList.add('hidden'); document.getElementById('settings-modal').classList.remove('flex'); };
         window.saveMemberNames = async () => { const u=[...members]; document.querySelectorAll('#settings-members-inputs input').forEach(inp=>{const m=u.find(x=>x.id===inp.getAttribute('data-mid'));if(m&&inp.value.trim())m.name=inp.value.trim();}); await setDoc(userDoc('settings','members'),{list:u}); window.closeSettingsModal(); showToast('Saved!'); };
 
