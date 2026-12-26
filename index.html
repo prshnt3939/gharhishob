@@ -335,7 +335,6 @@
                             <option value="month">This Month</option>
                             <option value="custom">Custom Range (From → To)</option>
                         </select>
-                        <!-- Multi-select Members -->
                         <div class="relative ms-wrap">
                             <button id="ms-ghar-members-btn" type="button" onclick="window.toggleMultiSelect('ghar-members')" class="w-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2.5 py-2 flex items-center justify-between gap-1 text-left">
                                 <span id="ms-ghar-members-label" class="truncate">All Members</span>
@@ -361,7 +360,6 @@
                         </div>
                     </div>
                     <div class="grid grid-cols-3 gap-2">
-                        <!-- Multi-select Categories -->
                         <div class="relative ms-wrap">
                             <button id="ms-ghar-cats-btn" type="button" onclick="window.toggleMultiSelect('ghar-cats')" class="w-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2 py-2 flex items-center justify-between gap-1 text-left">
                                 <span id="ms-ghar-cats-label" class="truncate">All Categories</span>
@@ -528,7 +526,7 @@
                         </div>
                         <div class="text-right shrink-0">
                             <p id="cust-dash-total-savings" class="text-xl font-extrabold text-sky-800">₹0</p>
-                            <button id="cust-transfer-btn" type="button" onclick="window.openTransferModal('savings_to_ghar')" class="mt-1 px-2.5 py-1 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white text-[10px] font-bold rounded-lg transition">⇄ Transfer</button>
+                            <button type="button" onclick="window.openTransferModal('savings_to_ghar')" class="mt-1 px-2.5 py-1 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white text-[10px] font-bold rounded-lg transition">⇄ Transfer</button>
                         </div>
                     </div>
 
@@ -674,7 +672,6 @@
                             <option value="month">This Month</option>
                             <option value="custom">Custom Range (From → To)</option>
                         </select>
-                        <!-- Multi-select Parties -->
                         <div class="relative ms-wrap">
                             <button id="ms-cust-parties-btn" type="button" onclick="window.toggleMultiSelect('cust-parties')" class="w-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2.5 py-2 flex items-center justify-between gap-1 text-left">
                                 <span id="ms-cust-parties-label" class="truncate">All Parties</span>
@@ -699,7 +696,6 @@
                             <option value="Bank">Bank</option>
                             <option value="Cash">Cash</option>
                         </select>
-                        <!-- Multi-select Types -->
                         <div class="relative ms-wrap">
                             <button id="ms-cust-types-btn" type="button" onclick="window.toggleMultiSelect('cust-types')" class="w-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2.5 py-2 flex items-center justify-between gap-1 text-left">
                                 <span id="ms-cust-types-label" class="truncate">All Types</span>
@@ -933,6 +929,7 @@
                     </div>
                     <button type="button" onclick="window.handleSignOut()" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold border border-rose-200 shrink-0">Sign Out</button>
                 </div>
+
                 <!-- Owner Only: Allowed Friends (Independent Accounts + Feature Permissions) -->
                 <div id="settings-friends-section" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
                     <div>
@@ -945,6 +942,25 @@
                     </div>
                     <div id="settings-friends-list" class="space-y-2"></div>
                 </div>
+
+                <!-- Security PIN & App Lock Settings -->
+                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-700 uppercase tracking-wider">Security PIN &amp; App Lock</p>
+                            <p class="text-[11px] text-slate-500">Used for unlocking app &amp; deleting ledgers.</p>
+                        </div>
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+                            <input id="setting-applock-toggle" type="checkbox" onchange="window.saveSecuritySettings()" class="w-4 h-4 accent-emerald-600 rounded">
+                            Lock
+                        </label>
+                    </div>
+                    <div class="flex gap-2">
+                        <input id="setting-security-pin" type="password" inputmode="numeric" maxlength="6" placeholder="Set 4-digit PIN (default: 1234)" class="flex-1 px-3 py-2 text-xs font-bold bg-white border border-slate-200 rounded-xl">
+                        <button type="button" onclick="window.saveSecuritySettings()" class="px-3.5 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl shrink-0">Save PIN</button>
+                    </div>
+                </div>
+
                 <div id="settings-ledgers-section">
                     <div class="flex items-center justify-between mb-2">
                         <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Manage Ledgers</p>
@@ -952,7 +968,7 @@
                     </div>
                     <div id="settings-ledgers-list" class="space-y-2"></div>
                     <div id="settings-danger-zone" class="mt-4 pt-3 border-t border-rose-100 hidden">
-                        <p class="text-[10px] font-extrabold text-rose-500 uppercase tracking-wider mb-2">Danger Zone — Delete Custom Ledger</p>
+                        <p class="text-[10px] font-extrabold text-rose-500 uppercase tracking-wider mb-2">Danger Zone — Clear / Delete Ledger (PIN Required)</p>
                         <div id="settings-danger-ledgers-list" class="space-y-2"></div>
                     </div>
                 </div>
@@ -964,6 +980,7 @@
             </div>
         </div>
 
+        <!-- Safe Delete / Clear Modal (PIN Required) -->
         <div id="safe-delete-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
             <div class="bg-white w-full max-w-xs rounded-2xl p-5 shadow-2xl space-y-3.5">
                 <div class="text-center">
@@ -971,14 +988,28 @@
                     <p id="safe-delete-msg" class="text-xs text-slate-500 mt-1">All entries inside this ledger will be permanently removed.</p>
                 </div>
                 <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Type <span class="text-rose-600 font-extrabold">DELETE</span> to confirm:</label>
-                    <input id="safe-delete-input" type="text" oninput="window.validateSafeDeleteInput()" placeholder="DELETE" autocomplete="off" class="w-full px-3 py-2 text-sm font-bold text-center uppercase tracking-widest bg-slate-50 border border-slate-200 rounded-xl">
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Enter your <span class="text-rose-600 font-extrabold">4-Digit Security PIN</span> to confirm:</label>
+                    <input id="safe-delete-input" type="password" inputmode="numeric" maxlength="6" oninput="window.validateSafeDeleteInput()" placeholder="••••" autocomplete="off" class="w-full px-3 py-2 text-lg font-extrabold text-center tracking-[0.5em] bg-slate-50 border border-slate-200 rounded-xl">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button" onclick="window.closeSafeDeleteModal()" class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
                     <button type="button" id="safe-delete-confirm-btn" disabled onclick="window.executeSafeDeleteLedger()" class="py-2.5 rounded-xl bg-rose-600 disabled:bg-rose-300 text-white text-xs font-bold transition">Yes, Delete</button>
                 </div>
             </div>
+        </div>
+
+        <!-- App Lock Screen Overlay (PIN) -->
+        <div id="app-lock-screen" class="fixed inset-0 bg-slate-950 text-white z-[100] hidden flex-col items-center justify-center p-6 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-600 flex items-center justify-center shadow-lg mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/>
+                </svg>
+            </div>
+            <h2 class="text-xl font-extrabold">GharHishob Locked</h2>
+            <p class="text-xs text-slate-400 mt-1 mb-5">Enter your Security PIN to unlock</p>
+            <input id="app-lock-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••" onkeydown="if(event.key==='Enter') window.verifyAppLockPin()" class="w-48 px-4 py-3 text-center text-2xl font-extrabold tracking-[0.5em] bg-slate-900 border border-slate-700 rounded-2xl text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <p id="app-lock-error" class="text-xs text-rose-400 mt-2 hidden">Incorrect PIN. Try again.</p>
+            <button type="button" onclick="window.verifyAppLockPin()" class="w-48 mt-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-2xl shadow transition">Unlock App</button>
         </div>
 
         <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
@@ -1045,6 +1076,8 @@
         let customEntries = [];
         let allowedFriends = [];
         let currentFriendPerms = { transfer: false, investment: false, otherLedgers: false };
+        let securitySettings = { pin: '1234', appLockEnabled: false };
+        let isAppUnlocked = false;
         let editingLedgerId = null;
         let pendingDeleteLedgerId = null;
         let currentDealType = 'Kharedi';
@@ -1231,8 +1264,6 @@
         function applyPermissionUI() {
             const trBtn = document.getElementById('ghar-transfer-btn');
             if (trBtn) trBtn.classList.toggle('hidden', !canUseTransfer());
-            const ctrBtn = document.getElementById('cust-transfer-btn');
-            if (ctrBtn) ctrBtn.classList.toggle('hidden', !canUseTransfer());
             const addLedgerWrap = document.getElementById('dropdown-add-ledger-wrap');
             if (addLedgerWrap) addLedgerWrap.classList.toggle('hidden', !canUseInvestment());
             const friendsSec = document.getElementById('settings-friends-section');
@@ -1276,6 +1307,7 @@
             } else {
                 currentFriendPerms = { transfer: false, investment: false, otherLedgers: false };
             }
+
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
             document.getElementById('settings-user-name').textContent = user.displayName || 'User';
@@ -1361,7 +1393,56 @@
                     renderAllowedFriendsList();
                 }, () => {}));
             }
+
+            unsubscribers.push(onSnapshot(userDoc('settings', 'security'), (snap) => {
+                if (snap.exists()) {
+                    const d = snap.data();
+                    securitySettings = {
+                        pin: (d.pin && String(d.pin).trim()) ? String(d.pin).trim() : '1234',
+                        appLockEnabled: Boolean(d.appLockEnabled)
+                    };
+                }
+                const tog = document.getElementById('setting-applock-toggle');
+                if (tog) tog.checked = securitySettings.appLockEnabled;
+                if (securitySettings.appLockEnabled && !isAppUnlocked) {
+                    const lockEl = document.getElementById('app-lock-screen');
+                    lockEl.classList.remove('hidden');
+                    lockEl.classList.add('flex');
+                }
+            }, () => {}));
         }
+
+        window.saveSecuritySettings = async () => {
+            if (!currentUser) return;
+            const pinInp = document.getElementById('setting-security-pin');
+            const tog = document.getElementById('setting-applock-toggle');
+            const newPin = (pinInp && pinInp.value.trim()) ? pinInp.value.trim() : securitySettings.pin;
+            const enabled = tog ? tog.checked : securitySettings.appLockEnabled;
+            if (newPin.length < 4) { showToast('PIN must be at least 4 digits', true); return; }
+            try {
+                await setDoc(userDoc('settings', 'security'), { pin: newPin, appLockEnabled: enabled });
+                securitySettings = { pin: newPin, appLockEnabled: enabled };
+                if (pinInp) pinInp.value = '';
+                isAppUnlocked = true;
+                showToast('Security PIN & App Lock saved!');
+            } catch (e) { showToast('Failed to save security settings', true); }
+        };
+
+        window.verifyAppLockPin = () => {
+            const inp = document.getElementById('app-lock-input');
+            const err = document.getElementById('app-lock-error');
+            if ((inp.value || '').trim() === securitySettings.pin) {
+                isAppUnlocked = true;
+                err.classList.add('hidden');
+                inp.value = '';
+                const lockEl = document.getElementById('app-lock-screen');
+                lockEl.classList.add('hidden');
+                lockEl.classList.remove('flex');
+            } else {
+                err.classList.remove('hidden');
+                inp.value = '';
+            }
+        };
 
         function renderAllowedFriendsList() {
             const listEl = document.getElementById('settings-friends-list');
@@ -1836,7 +1917,7 @@
             downloadCSV(`${defaultLedgerNames.ghar.replace(/\s+/g,'_')}.csv`, 'Date,Type,Mode,Member,Category,Note,Amount\n' + rows.join('\n'));
         };
 
-        // ================= DYNAMIC MODULE SWITCHER (PERMISSIONS AWARE) =================
+        // ================= DYNAMIC MODULE SWITCHER =================
         const isCustomModule = (id) => id !== 'ghar' && id !== 'jamin' && id !== 'rent';
         window.toggleModuleDropdown = () => {
             const menu = document.getElementById('module-dropdown-menu');
@@ -2214,7 +2295,7 @@
         // ================= RENT & GLOBAL ALERTS =================
         function getDueRentAlerts() { return rentAgreements.filter(r => r.alertStatus === 'active' && daysUntil(r.dueDate) <= 30).sort((a,b) => daysUntil(a.dueDate) - daysUntil(b.dueDate)); }
         function getTxReminders() { return transactions.filter(t => t.reminderDate).sort((a,b) => (a.reminderDate||'').localeCompare(b.reminderDate||'')); }
-        function getCustomReminders() { return isSharedEditor() ? [] : customEntries.filter(e => e.reminderDate).sort((a,b) => (a.reminderDate||'').localeCompare(b.reminderDate||'')); }
+        function getCustomReminders() { return !canUseInvestment() ? [] : customEntries.filter(e => e.reminderDate).sort((a,b) => (a.reminderDate||'').localeCompare(b.reminderDate||'')); }
         function getUnseenAnitaEntries() { return isOwner() ? transactions.filter(t => (t.addedBy||'').toLowerCase()==='bodkeanita501@gmail.com' && t.seenByOwner===false) : []; }
 
         window.markAnitaEntrySeen = async (id) => { try { await updateDoc(userDoc('transactions', id), { seenByOwner: true }); window.openAlertsModal(); } catch(e){} };
@@ -2385,7 +2466,7 @@
         window.exportPlotCSV = () => { const d=landDeals.find(x=>x.id===activePlotId), es=landEntries.filter(e=>e.dealId===activePlotId); if(!d||!es.length)return; downloadCSV(`${d.village}.csv`,'Date,Stage,Mode,Amount\n'+es.map(e=>[e.date,e.stage,e.mode,e.amount].join(',')).join('\n')); };
         window.exportPlotPDF = () => { const d=landDeals.find(x=>x.id===activePlotId), es=landEntries.filter(e=>e.dealId===activePlotId); if(!d||!es.length)return; openPrintablePDF(d.village+' - '+d.gatNo, 'Land Ledger', [{label:'Total',value:formatINR(d.totalAmount)}], [{label:'Date'},{label:'Stage'},{label:'Mode'},{label:'Amount'}], es.map(e=>[formatDateShort(e.date),e.stage,e.mode,formatINR(e.amount)])); };
 
-        // ================= SETTINGS & HELPERS =================
+        // ================= SETTINGS & DANGER ZONE (PIN PROTECTED) =================
         window.cancelLedgerRename = () => { editingLedgerId = null; renderSettingsLedgers(); };
         function renderSettingsLedgers() {
             const sec = document.getElementById('settings-ledgers-section');
@@ -2394,15 +2475,61 @@
             const listEl = document.getElementById('settings-ledgers-list'), dz = document.getElementById('settings-danger-zone'), dl = document.getElementById('settings-danger-ledgers-list');
             const items = [{id:'ghar',name:defaultLedgerNames.ghar,isDefault:true},{id:'jamin',name:defaultLedgerNames.jamin,isDefault:true},{id:'rent',name:defaultLedgerNames.rent,isDefault:true},...customLedgers.map(l=>({id:l.id,name:l.name,isDefault:false}))];
             listEl.innerHTML = items.map(item => editingLedgerId===item.id ? `<div class="flex gap-2"><input id="rename-ledger-input-${item.id}" value="${escapeHtml(item.name)}" class="flex-1 px-2 py-1 border rounded-lg text-sm"><button onclick="window.saveLedgerRename('${item.id}',${item.isDefault})" class="px-3 py-1 bg-emerald-600 text-white text-xs rounded-lg">Save</button><button onclick="window.cancelLedgerRename()" class="px-2 py-1 bg-slate-200 text-xs rounded-lg">✕</button></div>` : `<div class="flex justify-between items-center bg-slate-50 px-3 py-2 rounded-xl border"><span class="text-sm font-bold">${escapeHtml(item.name)}</span><button onclick="editingLedgerId='${item.id}';window.openSettingsModal();" class="text-xs text-slate-500">✎</button></div>`).join('');
-            const customs = customLedgers;
-            dz.classList.toggle('hidden', customs.length===0);
-            dl.innerHTML = customs.map(c => `<div class="flex justify-between items-center bg-rose-50 px-3 py-2 rounded-xl border border-rose-200"><span class="text-xs font-bold text-rose-800">${escapeHtml(c.name)}</span><button onclick="window.openSafeDeleteLedgerModal('${c.id}')" class="px-2.5 py-1 bg-rose-600 text-white text-[11px] font-bold rounded-lg">Delete</button></div>`).join('');
+
+            const dangerItems = [
+                { id: '__default_ghar', name: `${defaultLedgerNames.ghar} (Clear All Data)`, btn: 'Clear' },
+                { id: '__default_jamin', name: `${defaultLedgerNames.jamin} (Clear All Data)`, btn: 'Clear' },
+                { id: '__default_rent', name: `${defaultLedgerNames.rent} (Clear All Data)`, btn: 'Clear' },
+                ...customLedgers.map(c => ({ id: c.id, name: c.name, btn: 'Delete' }))
+            ];
+            dz.classList.remove('hidden');
+            dl.innerHTML = dangerItems.map(c => `<div class="flex justify-between items-center bg-rose-50 px-3 py-2 rounded-xl border border-rose-200"><span class="text-xs font-bold text-rose-800 truncate">${escapeHtml(c.name)}</span><button onclick="window.openSafeDeleteLedgerModal('${c.id}')" class="px-2.5 py-1 bg-rose-600 text-white text-[11px] font-bold rounded-lg shrink-0">${c.btn}</button></div>`).join('');
         }
         window.saveLedgerRename = async (id, isDefault) => { const n=document.getElementById(`rename-ledger-input-${id}`)?.value.trim(); if(!n)return; if(isDefault){defaultLedgerNames={...defaultLedgerNames,[id]:n}; await setDoc(userDoc('settings','ledger_names'),defaultLedgerNames);} else await updateDoc(userDoc('custom_ledgers',id),{name:n}); editingLedgerId=null; updateHeaderTitle(); renderDropdownMenu(); renderSettingsLedgers(); showToast('Renamed!'); };
-        window.openSafeDeleteLedgerModal = (id) => { const l=customLedgers.find(x=>x.id===id); if(!l)return; pendingDeleteLedgerId=id; document.getElementById('safe-delete-title').textContent=`Delete "${l.name}"?`; document.getElementById('safe-delete-input').value=''; document.getElementById('safe-delete-confirm-btn').disabled=true; document.getElementById('safe-delete-modal').classList.remove('hidden'); document.getElementById('safe-delete-modal').classList.add('flex'); };
+        window.openSafeDeleteLedgerModal = (id) => {
+            pendingDeleteLedgerId = id;
+            let title = 'Delete Ledger?';
+            if (id === '__default_ghar') title = `Clear all "${defaultLedgerNames.ghar}" entries?`;
+            else if (id === '__default_jamin') title = `Clear all "${defaultLedgerNames.jamin}" deals?`;
+            else if (id === '__default_rent') title = `Clear all "${defaultLedgerNames.rent}" data?`;
+            else {
+                const l = customLedgers.find(x => x.id === id);
+                if (!l) return;
+                title = `Delete "${l.name}"?`;
+            }
+            document.getElementById('safe-delete-title').textContent = title;
+            document.getElementById('safe-delete-input').value = '';
+            document.getElementById('safe-delete-confirm-btn').disabled = true;
+            document.getElementById('safe-delete-modal').classList.remove('hidden');
+            document.getElementById('safe-delete-modal').classList.add('flex');
+        };
         window.closeSafeDeleteModal = () => { document.getElementById('safe-delete-modal').classList.add('hidden'); document.getElementById('safe-delete-modal').classList.remove('flex'); };
-        window.validateSafeDeleteInput = () => { document.getElementById('safe-delete-confirm-btn').disabled=(document.getElementById('safe-delete-input').value.trim().toUpperCase()!=='DELETE'); };
-        window.executeSafeDeleteLedger = async () => { for(const e of customEntries.filter(x=>x.ledgerId===pendingDeleteLedgerId))await deleteDoc(userDoc('custom_entries',e.id)); await deleteDoc(userDoc('custom_ledgers',pendingDeleteLedgerId)); window.closeSafeDeleteModal(); if(activeModule===pendingDeleteLedgerId)window.switchModule('ghar'); renderSettingsLedgers(); showToast('Deleted!'); };
+        window.validateSafeDeleteInput = () => {
+            const val = (document.getElementById('safe-delete-input').value || '').trim();
+            document.getElementById('safe-delete-confirm-btn').disabled = (val !== securitySettings.pin);
+        };
+        window.executeSafeDeleteLedger = async () => {
+            const id = pendingDeleteLedgerId;
+            if (!id) return;
+            if (id === '__default_ghar') {
+                for (const t of transactions) await deleteDoc(userDoc('transactions', t.id));
+                showToast('Ghar Kharch cleared!');
+            } else if (id === '__default_jamin') {
+                for (const e of landEntries) await deleteDoc(userDoc('land_entries', e.id));
+                for (const d of landDeals) await deleteDoc(userDoc('land_deals', d.id));
+                showToast('Jamin Hishob cleared!');
+            } else if (id === '__default_rent') {
+                for (const r of rentAgreements) await deleteDoc(userDoc('rent_agreements', r.id));
+                showToast('Rent Agreements cleared!');
+            } else {
+                for (const e of customEntries.filter(x => x.ledgerId === id)) await deleteDoc(userDoc('custom_entries', e.id));
+                await deleteDoc(userDoc('custom_ledgers', id));
+                if (activeModule === id) window.switchModule('ghar');
+                showToast('Ledger deleted!');
+            }
+            window.closeSafeDeleteModal();
+            renderSettingsLedgers();
+        };
 
         window.openSettingsModal = () => { renderSettingsLedgers(); renderAllowedFriendsList(); document.getElementById('settings-members-inputs').innerHTML=members.map((m,i)=>`<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full ${MEMBER_COLORS[i%MEMBER_COLORS.length]}"></span><input data-mid="${m.id}" value="${escapeHtml(m.name)}" class="flex-1 px-3 py-2 text-sm bg-slate-50 border rounded-xl"></div>`).join(''); document.getElementById('settings-modal').classList.remove('hidden'); document.getElementById('settings-modal').classList.add('flex'); };
         window.closeSettingsModal = () => { document.getElementById('settings-modal').classList.add('hidden'); document.getElementById('settings-modal').classList.remove('flex'); };
