@@ -661,6 +661,11 @@
                         <p class="text-[10px] text-slate-400 -mt-1">Tap any party to view Inflow, Outflow, Savings, Bank &amp; Cash details.</p>
                         <div id="cust-report-party-accordion" class="space-y-2"></div>
                     </div>
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+                        <h3 class="text-sm font-bold text-sky-900">Savings Breakdown by Type</h3>
+                        <p class="text-[10px] text-slate-400 -mt-1">Based on selected period above (Bank, Cash, Stock, SIP, Other).</p>
+                        <div id="cust-report-savings-types" class="space-y-2"></div>
+                    </div>
                 </section>
 
                 <!-- CUSTOM VIEW: HISTORY (WITH MULTI-SELECT CHECKBOX DROPDOWNS) -->
@@ -1574,13 +1579,13 @@
                         addedBy: (currentUser.email || '').toLowerCase(), addedByName: 'Prashant', seenByOwner: true
                     });
                     await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'savings', mode, amount, partyName, title: noteText || `From Ghar Kharch (${savType})`,
+                        ledgerId, type: 'savings', mode, savingsType: savType, amount, partyName, title: noteText || `From Ghar Kharch (${savType})`,
                         date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
                     });
                     showToast(`Transferred ${formatINR(amount)} to Savings!`);
                 } else if (dir === 'savings_to_ghar') {
                     await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'savings', mode, amount: -amount, partyName, title: noteText || `Transfer to Ghar Kharch (${savType})`,
+                        ledgerId, type: 'savings', mode, savingsType: savType, amount: -amount, partyName, title: noteText || `Transfer to Ghar Kharch (${savType})`,
                         date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
                     });
                     await addDoc(userCol('transactions'), {
@@ -2019,6 +2024,13 @@
         };
 
         const getEntryPartyName = (e) => (e.partyName || e.title || 'Unknown').trim();
+        const getEntrySavingsType = (e) => {
+            if (e.savingsType && String(e.savingsType).trim()) return String(e.savingsType).trim();
+            const titleStr = String(e.title || '');
+            const m = titleStr.match(/\((Bank|Cash|Stock|SIP|Other)\)/i);
+            if (m) return m[1];
+            return e.mode || 'Other';
+        };
         const getCustTypeLabel = (t) => t === 'inflow' ? 'Inflow' : (t === 'savings' ? 'Savings' : 'Outflow');
         const getCustAmountClass = (t, amt = 1) => t === 'inflow' ? 'text-emerald-600' : (t === 'savings' ? (amt < 0 ? 'text-rose-600' : 'text-sky-600') : 'text-rose-600');
         const getCustAmountPrefix = (t, amt = 1) => t === 'inflow' ? '+' : (t === 'savings' ? (amt < 0 ? '★ ' : '★ +') : '-');
@@ -2108,12 +2120,17 @@
 
             let tIn = 0, tOut = 0, tSav = 0;
             const partyMap = {};
+            const savTypeMap = { Bank: 0, Cash: 0, Stock: 0, SIP: 0, Other: 0 };
             list.forEach(e => {
                 const amt = Number(e.amount) || 0;
                 const p = getEntryPartyName(e);
                 if (!partyMap[p]) partyMap[p] = { in: 0, out: 0, sav: 0, bank: 0, cash: 0 };
-                if (e.type === 'savings') { tSav += amt; partyMap[p].sav += amt; }
-                else {
+                if (e.type === 'savings') {
+                    tSav += amt;
+                    partyMap[p].sav += amt;
+                    const st = getEntrySavingsType(e);
+                    savTypeMap[st] = (savTypeMap[st] || 0) + amt;
+                } else {
                     if (e.type === 'inflow') { tIn += amt; partyMap[p].in += amt; }
                     else { tOut += amt; partyMap[p].out += amt; }
                     const s = e.type === 'inflow' ? amt : -amt;
@@ -2148,6 +2165,18 @@
                     </div>
                 </details>`;
             }).join('');
+
+            const savTypesEl = document.getElementById('cust-report-savings-types');
+            if (savTypesEl) {
+                const stEntries = Object.entries(savTypeMap).filter(([_, val]) => val !== 0);
+                savTypesEl.innerHTML = stEntries.length === 0
+                    ? `<p class="text-xs text-slate-400 text-center py-2">No savings entries for this period.</p>`
+                    : stEntries.map(([stName, stAmt]) => `
+                        <div class="flex items-center justify-between bg-sky-50/70 border border-sky-200 rounded-xl px-3 py-2 text-xs">
+                            <span class="font-extrabold text-sky-900">${escapeHtml(stName)}</span>
+                            <span class="font-extrabold ${stAmt >= 0 ? 'text-sky-700' : 'text-rose-600'}">${formatINR(stAmt)}</span>
+                        </div>`).join('');
+            }
         };
 
         window.onCustHistoryFilterChange = () => {
@@ -2200,6 +2229,7 @@
                         <div class="flex flex-wrap items-center gap-1.5">
                             <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(getEntryPartyName(e))}</p>
                             <span class="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase ${e.type==='savings'?'bg-sky-100 text-sky-700':(e.type==='inflow'?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700')}">${getCustTypeLabel(e.type)}</span>
+                            ${e.type==='savings' ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 shrink-0">${escapeHtml(getEntrySavingsType(e))}</span>` : ''}
                             ${e.transferGroupId ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">⇄ Linked</span>` : ''}
                             ${e.reminderDate ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 shrink-0">🔔 Due: ${formatDateShort(e.reminderDate)} (${formatDueDaysText(daysUntil(e.reminderDate))})</span>` : ''}
                         </div>
