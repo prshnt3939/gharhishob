@@ -600,6 +600,16 @@
                                 </select>
                             </div>
                         </div>
+                        <div id="cust-sav-type-wrap" class="hidden">
+                            <label class="block text-[10px] font-bold text-sky-700 uppercase tracking-wider mb-1">Savings Type</label>
+                            <select id="cust-entry-sav-type" class="w-full px-3 py-2.5 text-xs font-bold bg-sky-50 border border-sky-200 rounded-xl text-sky-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                <option value="Bank">Bank</option>
+                                <option value="Cash">Cash</option>
+                                <option value="Stock">Stock</option>
+                                <option value="SIP">SIP</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
                         <div class="grid grid-cols-2 gap-2.5">
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Date</label>
@@ -777,6 +787,8 @@
                         <option value="savings_to_ghar">Investment Savings → Ghar Kharch</option>
                         <option value="savings_to_inv_outflow">Investment Savings → Investment Outflow</option>
                         <option value="inv_inflow_to_savings">Investment Inflow → Investment Savings</option>
+                        <option value="savings_to_inv_inflow">Investment Savings → Investment Inflow</option>
+                        <option value="inv_outflow_to_savings">Investment Outflow → Investment Savings</option>
                     </select>
                 </div>
                 <div id="tr-intra-family-wrap" class="grid grid-cols-2 gap-2.5">
@@ -1546,7 +1558,7 @@
             const isIntra = (dir === 'ghar_member_to_member');
             const involvesGhar = (dir === 'ghar_to_savings' || dir === 'savings_to_ghar');
             const savType = document.getElementById('tr-sav-type')?.value || 'Bank';
-            const isStockWithdraw = ((dir === 'savings_to_ghar' || dir === 'savings_to_inv_outflow') && savType === 'Stock');
+            const isStockWithdraw = ((dir === 'savings_to_ghar' || dir === 'savings_to_inv_outflow' || dir === 'savings_to_inv_inflow') && savType === 'Stock');
             document.getElementById('tr-intra-family-wrap').classList.toggle('hidden', !isIntra);
             document.getElementById('tr-ledger-wrap').classList.toggle('hidden', isIntra);
             document.getElementById('tr-party-wrap').classList.toggle('hidden', isIntra);
@@ -1649,6 +1661,32 @@
                         date, reminderDate: '', createdAt: now + 1, updatedAt: now, transferGroupId
                     });
                     showToast(`Moved ${formatINR(amount)} from Inflow to ${savType} Savings!`);
+                } else if (dir === 'savings_to_inv_inflow') {
+                    const costInp = document.getElementById('tr-stock-cost');
+                    const parsedCost = (savType === 'Stock' && costInp && costInp.value.trim() !== '') ? parseFloat(costInp.value) : NaN;
+                    const deductAmt = (!isNaN(parsedCost) && parsedCost > 0) ? parsedCost : amount;
+                    const stockPnL = (savType === 'Stock' && !isNaN(parsedCost) && parsedCost > 0) ? (amount - parsedCost) : 0;
+
+                    await addDoc(userCol('custom_entries'), {
+                        ledgerId, type: 'savings', mode, savingsType: savType, amount: -deductAmt, stockPnL, partyName: 'SELF',
+                        title: noteText || (stockPnL !== 0 ? `Stock Sold for Inflow (${partyName}, Cost ${formatINR(deductAmt)}, P&L ${stockPnL >= 0 ? '+' : ''}${formatINR(stockPnL)})` : `Used for Inflow (${partyName}) - ${savType}`),
+                        date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
+                    });
+                    await addDoc(userCol('custom_entries'), {
+                        ledgerId, type: 'inflow', mode, amount, partyName, title: noteText || `From Savings (${savType})`,
+                        date, reminderDate: '', createdAt: now + 1, updatedAt: now, transferGroupId
+                    });
+                    showToast(stockPnL !== 0 ? `Stock P&L: ${stockPnL >= 0 ? '+' : ''}${formatINR(stockPnL)} recorded!` : `Moved ${formatINR(amount)} from ${savType} Savings to Inflow!`);
+                } else if (dir === 'inv_outflow_to_savings') {
+                    await addDoc(userCol('custom_entries'), {
+                        ledgerId, type: 'outflow', mode, amount, partyName, title: noteText || `Outflow to Savings (${savType})`,
+                        date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
+                    });
+                    await addDoc(userCol('custom_entries'), {
+                        ledgerId, type: 'savings', mode, savingsType: savType, amount, partyName: 'SELF', title: noteText || `From Outflow (${partyName}) - ${savType}`,
+                        date, reminderDate: '', createdAt: now + 1, updatedAt: now, transferGroupId
+                    });
+                    showToast(`Moved ${formatINR(amount)} from Outflow to ${savType} Savings!`);
                 }
                 window.closeTransferModal(); setSyncStatus('synced');
             } catch (e) { setSyncStatus('offline'); showToast('Transfer failed', true); }
@@ -2056,6 +2094,8 @@
             document.getElementById('cust-btn-outflow').className = t === 'outflow' ? 'py-2 rounded-lg text-[11px] font-bold bg-rose-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600';
             document.getElementById('cust-btn-inflow').className = t === 'inflow' ? 'py-2 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600';
             document.getElementById('cust-btn-savings').className = t === 'savings' ? 'py-2 rounded-lg text-[11px] font-bold bg-sky-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600';
+            const savWrap = document.getElementById('cust-sav-type-wrap');
+            if (savWrap) savWrap.classList.toggle('hidden', t !== 'savings');
         };
 
         const getEntryPartyName = (e) => (e.partyName || e.title || 'Unknown').trim();
@@ -2313,6 +2353,9 @@
                 reminderDate: document.getElementById('cust-entry-reminder-date').value || '',
                 updatedAt: Date.now()
             };
+            if (customEntryType === 'savings') {
+                payload.savingsType = document.getElementById('cust-entry-sav-type')?.value || 'Bank';
+            }
             try {
                 if (editingCustomEntryId) { await updateDoc(userDoc('custom_entries', editingCustomEntryId), payload); showToast('Entry updated!'); }
                 else { payload.createdAt = Date.now(); await addDoc(userCol('custom_entries'), payload); showToast(payload.reminderDate ? 'Entry & Due Reminder saved!' : 'Entry saved!'); }
@@ -2328,6 +2371,10 @@
             document.getElementById('cust-entry-party').value = getEntryPartyName(e);
             document.getElementById('cust-entry-amount').value = e.amount || '';
             document.getElementById('cust-entry-mode').value = e.mode || 'Bank';
+            if (e.type === 'savings') {
+                const stSel = document.getElementById('cust-entry-sav-type');
+                if (stSel) stSel.value = getEntrySavingsType(e);
+            }
             document.getElementById('cust-entry-date').value = e.date || getTodayISO();
             document.getElementById('cust-entry-title').value = (e.title && e.title !== getEntryPartyName(e)) ? e.title : '';
             document.getElementById('cust-entry-reminder-date').value = e.reminderDate || '';
