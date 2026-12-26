@@ -943,12 +943,12 @@
                     <div id="settings-friends-list" class="space-y-2"></div>
                 </div>
 
-                <!-- Security PIN & App Lock Settings -->
-                <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
+                <!-- Security PIN & App Lock Settings (Owner Only) -->
+                <div id="settings-security-section" class="hidden bg-slate-50 rounded-2xl p-3.5 border border-slate-200 space-y-2.5">
                     <div class="flex items-center justify-between">
                         <div>
                             <p class="text-xs font-bold text-slate-700 uppercase tracking-wider">Security PIN &amp; App Lock</p>
-                            <p class="text-[11px] text-slate-500">Used for unlocking app &amp; deleting ledgers.</p>
+                            <p class="text-[11px] text-slate-500">Owner Only: Used for unlocking app &amp; deleting ledgers.</p>
                         </div>
                         <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer">
                             <input id="setting-applock-toggle" type="checkbox" onchange="window.saveSecuritySettings()" class="w-4 h-4 accent-emerald-600 rounded">
@@ -1268,6 +1268,8 @@
             if (addLedgerWrap) addLedgerWrap.classList.toggle('hidden', !canUseInvestment());
             const friendsSec = document.getElementById('settings-friends-section');
             if (friendsSec) friendsSec.classList.toggle('hidden', !isOwner());
+            const securitySec = document.getElementById('settings-security-section');
+            if (securitySec) securitySec.classList.toggle('hidden', !isOwner());
             if (!canUseInvestment() && isCustomModule(activeModule)) window.switchModule('ghar');
             if (!canUseOtherLedgers() && (activeModule === 'jamin' || activeModule === 'rent')) window.switchModule('ghar');
             renderDropdownMenu();
@@ -1392,28 +1394,28 @@
                     allowedFriends = snap.exists() ? normalizeFriendList(snap.data()) : [];
                     renderAllowedFriendsList();
                 }, () => {}));
-            }
 
-            unsubscribers.push(onSnapshot(userDoc('settings', 'security'), (snap) => {
-                if (snap.exists()) {
-                    const d = snap.data();
-                    securitySettings = {
-                        pin: (d.pin && String(d.pin).trim()) ? String(d.pin).trim() : '1234',
-                        appLockEnabled: Boolean(d.appLockEnabled)
-                    };
-                }
-                const tog = document.getElementById('setting-applock-toggle');
-                if (tog) tog.checked = securitySettings.appLockEnabled;
-                if (securitySettings.appLockEnabled && !isAppUnlocked) {
-                    const lockEl = document.getElementById('app-lock-screen');
-                    lockEl.classList.remove('hidden');
-                    lockEl.classList.add('flex');
-                }
-            }, () => {}));
+                unsubscribers.push(onSnapshot(userDoc('settings', 'security'), (snap) => {
+                    if (snap.exists()) {
+                        const d = snap.data();
+                        securitySettings = {
+                            pin: (d.pin && String(d.pin).trim()) ? String(d.pin).trim() : '1234',
+                            appLockEnabled: Boolean(d.appLockEnabled)
+                        };
+                    }
+                    const tog = document.getElementById('setting-applock-toggle');
+                    if (tog) tog.checked = securitySettings.appLockEnabled;
+                    if (securitySettings.appLockEnabled && !isAppUnlocked) {
+                        const lockEl = document.getElementById('app-lock-screen');
+                        lockEl.classList.remove('hidden');
+                        lockEl.classList.add('flex');
+                    }
+                }, () => {}));
+            }
         }
 
         window.saveSecuritySettings = async () => {
-            if (!currentUser) return;
+            if (!currentUser || !isOwner()) { showToast('Only owner can change PIN', true); return; }
             const pinInp = document.getElementById('setting-security-pin');
             const tog = document.getElementById('setting-applock-toggle');
             const newPin = (pinInp && pinInp.value.trim()) ? pinInp.value.trim() : securitySettings.pin;
