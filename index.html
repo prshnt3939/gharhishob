@@ -503,9 +503,9 @@
                     <div class="bg-gradient-to-br from-slate-900 to-teal-950 text-white rounded-2xl p-5 shadow-md">
                         <div class="flex items-start justify-between">
                             <div>
-                                <p id="custom-ledger-label" class="text-[11px] font-semibold text-teal-300 uppercase tracking-wider">Investment Ledger</p>
+                                <p id="custom-ledger-label" class="text-[11px] font-semibold text-teal-300 uppercase tracking-wider">Total Investment</p>
                                 <h2 id="custom-net-balance" class="text-3xl font-extrabold mt-0.5">₹0</h2>
-                                <p class="text-[10px] text-slate-400 mt-0.5">Inflow − Outflow (excludes Savings)</p>
+                                <p class="text-[10px] text-slate-400 mt-0.5">Savings + In Market (Outflow − Inflow)</p>
                             </div>
                             <div class="flex items-center gap-1.5">
                                 <button type="button" onclick="window.exportCustomLedgerPDF()" class="bg-white/15 hover:bg-white/25 text-white text-xs font-bold px-3 py-2 rounded-xl transition">PDF</button>
@@ -514,8 +514,18 @@
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-white/15">
-                            <div class="bg-white/10 rounded-xl p-2.5"><p class="text-[11px] text-teal-200">Bank Account</p><p id="custom-bank-balance" class="text-sm font-bold mt-0.5">₹0</p></div>
-                            <div class="bg-white/10 rounded-xl p-2.5"><p class="text-[11px] text-amber-200">Cash in Hand</p><p id="custom-cash-balance" class="text-sm font-bold mt-0.5">₹0</p></div>
+                            <div class="bg-white/10 rounded-xl p-2.5">
+                                <p class="text-[11px] text-teal-200">In Market (Out − In)</p>
+                                <p id="custom-inmarket-balance" class="text-sm font-bold mt-0.5">₹0</p>
+                            </div>
+                            <div class="bg-white/10 rounded-xl p-2.5">
+                                <p class="text-[11px] text-sky-200">Total Savings</p>
+                                <p id="custom-savings-summary-balance" class="text-sm font-bold mt-0.5">₹0</p>
+                            </div>
+                        </div>
+                        <div id="custom-stock-pnl-bar" class="hidden mt-2.5 bg-white/10 rounded-xl px-3 py-1.5 flex items-center justify-between text-xs">
+                            <span class="text-slate-200 font-semibold">Stock Profit / Loss (Realized)</span>
+                            <span id="custom-stock-pnl-val" class="font-extrabold text-emerald-300">₹0</span>
                         </div>
                     </div>
 
@@ -665,6 +675,10 @@
                         <h3 class="text-sm font-bold text-sky-900">Savings Breakdown by Type</h3>
                         <p class="text-[10px] text-slate-400 -mt-1">Based on selected period above (Bank, Cash, Stock, SIP, Other).</p>
                         <div id="cust-report-savings-types" class="space-y-2"></div>
+                        <div id="cust-report-stock-pnl-box" class="hidden flex items-center justify-between bg-slate-900 text-white rounded-xl px-3 py-2 text-xs mt-2">
+                            <span class="font-bold">Realized Stock Profit / Loss</span>
+                            <span id="cust-report-stock-pnl-val" class="font-extrabold text-emerald-400">₹0</span>
+                        </div>
                     </div>
                 </section>
 
@@ -795,7 +809,7 @@
                 <div class="grid grid-cols-2 gap-2.5">
                     <div id="tr-sav-type-wrap">
                         <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Savings Type</label>
-                        <select id="tr-sav-type" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl">
+                        <select id="tr-sav-type" onchange="window.onTransferDirectionChange()" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl">
                             <option value="Bank">Bank</option><option value="Cash">Cash</option><option value="Stock">Stock</option><option value="SIP">SIP</option><option value="Other">Other</option>
                         </select>
                     </div>
@@ -803,6 +817,10 @@
                         <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Date</label>
                         <input id="tr-date" type="date" class="w-full px-2.5 py-2.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl">
                     </div>
+                </div>
+                <div id="tr-stock-cost-wrap" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-2.5">
+                    <label class="block text-[10px] font-bold text-amber-900 uppercase mb-1">Original Stock Cost (₹) — Optional for Profit / Loss</label>
+                    <input id="tr-stock-cost" type="number" inputmode="decimal" placeholder="Leave blank if same as Amount" class="w-full px-3 py-2 text-xs font-bold bg-white border border-amber-300 rounded-lg">
                 </div>
                 <div id="tr-party-wrap">
                     <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Party Name (Optional)</label>
@@ -1516,9 +1534,24 @@
             document.getElementById('tr-date').value = getTodayISO();
             document.getElementById('tr-note').value = '';
             document.getElementById('tr-party').value = 'SELF';
+            const scInp = document.getElementById('tr-stock-cost');
+            if (scInp) scInp.value = '';
             window.onTransferDirectionChange();
             document.getElementById('transfer-modal').classList.remove('hidden');
             document.getElementById('transfer-modal').classList.add('flex');
+        };
+        window.closeTransferModal = () => { document.getElementById('transfer-modal').classList.add('hidden'); document.getElementById('transfer-modal').classList.remove('flex'); };
+        window.onTransferDirectionChange = () => {
+            const dir = document.getElementById('tr-direction').value;
+            const isIntra = (dir === 'ghar_member_to_member');
+            const involvesGhar = (dir === 'ghar_to_savings' || dir === 'savings_to_ghar');
+            const savType = document.getElementById('tr-sav-type')?.value || 'Bank';
+            document.getElementById('tr-intra-family-wrap').classList.toggle('hidden', !isIntra);
+            document.getElementById('tr-ledger-wrap').classList.toggle('hidden', isIntra);
+            document.getElementById('tr-party-wrap').classList.toggle('hidden', isIntra);
+            document.getElementById('tr-member-wrap').classList.toggle('hidden', isIntra || !involvesGhar);
+            document.getElementById('tr-sav-type-wrap').classList.toggle('hidden', isIntra || !involvesGhar);
+            document.getElementById('tr-stock-cost-wrap')?.classList.toggle('hidden', !(dir === 'savings_to_ghar' && savType === 'Stock'));
         };
         window.closeTransferModal = () => { document.getElementById('transfer-modal').classList.add('hidden'); document.getElementById('transfer-modal').classList.remove('flex'); };
         window.onTransferDirectionChange = () => {
@@ -1584,8 +1617,14 @@
                     });
                     showToast(`Transferred ${formatINR(amount)} to Savings!`);
                 } else if (dir === 'savings_to_ghar') {
+                    const costInp = document.getElementById('tr-stock-cost');
+                    const parsedCost = (savType === 'Stock' && costInp && costInp.value.trim() !== '') ? parseFloat(costInp.value) : NaN;
+                    const deductAmt = (!isNaN(parsedCost) && parsedCost > 0) ? parsedCost : amount;
+                    const stockPnL = (savType === 'Stock' && !isNaN(parsedCost) && parsedCost > 0) ? (amount - parsedCost) : 0;
+
                     await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'savings', mode, savingsType: savType, amount: -amount, partyName, title: noteText || `Transfer to Ghar Kharch (${savType})`,
+                        ledgerId, type: 'savings', mode, savingsType: savType, amount: -deductAmt, stockPnL, partyName,
+                        title: noteText || (stockPnL !== 0 ? `Stock Sold (Cost ${formatINR(deductAmt)}, Received ${formatINR(amount)}, P&L ${stockPnL >= 0 ? '+' : ''}${formatINR(stockPnL)})` : `Transfer to Ghar Kharch (${savType})`),
                         date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
                     });
                     await addDoc(userCol('transactions'), {
@@ -1593,7 +1632,7 @@
                         amount, date, note: noteText || `From ${partyName}`, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId,
                         addedBy: (currentUser.email || '').toLowerCase(), addedByName: 'Prashant', seenByOwner: true
                     });
-                    showToast(`Transferred ${formatINR(amount)} to Ghar Kharch!`);
+                    showToast(stockPnL !== 0 ? `Stock P&L: ${stockPnL >= 0 ? '+' : ''}${formatINR(stockPnL)} recorded!` : `Transferred ${formatINR(amount)} to Ghar Kharch!`);
                 } else if (dir === 'savings_to_inv_outflow') {
                     await addDoc(userCol('custom_entries'), {
                         ledgerId, type: 'savings', mode, amount: -amount, partyName: 'SELF', title: noteText || `Used for Outflow (${partyName})`,
@@ -2038,17 +2077,20 @@
         function renderCustomLedger() {
             const ledger = customLedgers.find(l => l.id === activeModule);
             if (!ledger) return;
-            document.getElementById('custom-ledger-label').textContent = ledger.name;
+            document.getElementById('custom-ledger-label').textContent = `${ledger.name} — Total`;
 
             const list = customEntries.filter(e => e.ledgerId === activeModule);
-            let bank = 0, cash = 0, totalIn = 0, totalOut = 0, totalSav = 0;
+            let bank = 0, cash = 0, totalIn = 0, totalOut = 0, totalSav = 0, totalStockPnL = 0;
             const partyMap = {};
             list.forEach(e => {
                 const amt = Number(e.amount) || 0;
                 const p = getEntryPartyName(e);
                 if (!partyMap[p]) partyMap[p] = { in: 0, out: 0, sav: 0, net: 0 };
-                if (e.type === 'savings') { totalSav += amt; partyMap[p].sav += amt; }
-                else {
+                if (e.type === 'savings') {
+                    totalSav += amt;
+                    partyMap[p].sav += amt;
+                    if (e.stockPnL) totalStockPnL += Number(e.stockPnL) || 0;
+                } else {
                     const s = e.type === 'inflow' ? 1 : -1;
                     if (e.mode === 'Bank') bank += amt * s; else cash += amt * s;
                     if (e.type === 'inflow') { totalIn += amt; partyMap[p].in += amt; }
@@ -2057,9 +2099,18 @@
                 }
             });
 
-            document.getElementById('custom-net-balance').textContent = formatINR(bank + cash);
-            document.getElementById('custom-bank-balance').textContent = formatINR(bank);
-            document.getElementById('custom-cash-balance').textContent = formatINR(cash);
+            const inMarket = totalOut - totalIn;
+            const totalInvestment = totalSav + inMarket;
+            document.getElementById('custom-net-balance').textContent = formatINR(totalInvestment);
+            document.getElementById('custom-inmarket-balance').textContent = formatINR(inMarket);
+            document.getElementById('custom-savings-summary-balance').textContent = formatINR(totalSav);
+            const pnlBar = document.getElementById('custom-stock-pnl-bar');
+            const pnlVal = document.getElementById('custom-stock-pnl-val');
+            if (pnlBar && pnlVal) {
+                pnlBar.classList.toggle('hidden', totalStockPnL === 0);
+                pnlVal.textContent = (totalStockPnL >= 0 ? '+' : '') + formatINR(totalStockPnL);
+                pnlVal.className = `font-extrabold ${totalStockPnL >= 0 ? 'text-emerald-300' : 'text-rose-300'}`;
+            }
             document.getElementById('cust-dash-total-in').textContent = formatINR(totalIn);
             document.getElementById('cust-dash-total-out').textContent = formatINR(totalOut);
             document.getElementById('cust-dash-total-savings').textContent = formatINR(totalSav);
@@ -2117,8 +2168,7 @@
             const fromM = document.getElementById('cust-report-from-month')?.value || '';
             const toM = document.getElementById('cust-report-to-month')?.value || '';
             const list = filterByMonthRange(customEntries.filter(e => e.ledgerId === activeModule), filter, fromM, toM);
-
-            let tIn = 0, tOut = 0, tSav = 0;
+            let tIn = 0, tOut = 0, tSav = 0, tStockPnL = 0;
             const partyMap = {};
             const savTypeMap = { Bank: 0, Cash: 0, Stock: 0, SIP: 0, Other: 0 };
             list.forEach(e => {
@@ -2130,6 +2180,7 @@
                     partyMap[p].sav += amt;
                     const st = getEntrySavingsType(e);
                     savTypeMap[st] = (savTypeMap[st] || 0) + amt;
+                    if (e.stockPnL) tStockPnL += Number(e.stockPnL) || 0;
                 } else {
                     if (e.type === 'inflow') { tIn += amt; partyMap[p].in += amt; }
                     else { tOut += amt; partyMap[p].out += amt; }
@@ -2176,6 +2227,13 @@
                             <span class="font-extrabold text-sky-900">${escapeHtml(stName)}</span>
                             <span class="font-extrabold ${stAmt >= 0 ? 'text-sky-700' : 'text-rose-600'}">${formatINR(stAmt)}</span>
                         </div>`).join('');
+            }
+            const rPnlBox = document.getElementById('cust-report-stock-pnl-box');
+            const rPnlVal = document.getElementById('cust-report-stock-pnl-val');
+            if (rPnlBox && rPnlVal) {
+                rPnlBox.classList.toggle('hidden', tStockPnL === 0);
+                rPnlVal.textContent = (tStockPnL >= 0 ? '+' : '') + formatINR(tStockPnL);
+                rPnlVal.className = `font-extrabold ${tStockPnL >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
             }
         };
 
