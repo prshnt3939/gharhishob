@@ -1546,23 +1546,13 @@
             const isIntra = (dir === 'ghar_member_to_member');
             const involvesGhar = (dir === 'ghar_to_savings' || dir === 'savings_to_ghar');
             const savType = document.getElementById('tr-sav-type')?.value || 'Bank';
+            const isStockWithdraw = ((dir === 'savings_to_ghar' || dir === 'savings_to_inv_outflow') && savType === 'Stock');
             document.getElementById('tr-intra-family-wrap').classList.toggle('hidden', !isIntra);
             document.getElementById('tr-ledger-wrap').classList.toggle('hidden', isIntra);
             document.getElementById('tr-party-wrap').classList.toggle('hidden', isIntra);
             document.getElementById('tr-member-wrap').classList.toggle('hidden', isIntra || !involvesGhar);
-            document.getElementById('tr-sav-type-wrap').classList.toggle('hidden', isIntra || !involvesGhar);
-            document.getElementById('tr-stock-cost-wrap')?.classList.toggle('hidden', !(dir === 'savings_to_ghar' && savType === 'Stock'));
-        };
-        window.closeTransferModal = () => { document.getElementById('transfer-modal').classList.add('hidden'); document.getElementById('transfer-modal').classList.remove('flex'); };
-        window.onTransferDirectionChange = () => {
-            const dir = document.getElementById('tr-direction').value;
-            const isIntra = (dir === 'ghar_member_to_member');
-            const involvesGhar = (dir === 'ghar_to_savings' || dir === 'savings_to_ghar');
-            document.getElementById('tr-intra-family-wrap').classList.toggle('hidden', !isIntra);
-            document.getElementById('tr-ledger-wrap').classList.toggle('hidden', isIntra);
-            document.getElementById('tr-party-wrap').classList.toggle('hidden', isIntra);
-            document.getElementById('tr-member-wrap').classList.toggle('hidden', isIntra || !involvesGhar);
-            document.getElementById('tr-sav-type-wrap').classList.toggle('hidden', isIntra || !involvesGhar);
+            document.getElementById('tr-sav-type-wrap').classList.toggle('hidden', isIntra);
+            document.getElementById('tr-stock-cost-wrap')?.classList.toggle('hidden', !isStockWithdraw);
         };
         window.executeTransfer = async () => {
             if (!canUseTransfer() || !currentUser) return;
@@ -1634,25 +1624,31 @@
                     });
                     showToast(stockPnL !== 0 ? `Stock P&L: ${stockPnL >= 0 ? '+' : ''}${formatINR(stockPnL)} recorded!` : `Transferred ${formatINR(amount)} to Ghar Kharch!`);
                 } else if (dir === 'savings_to_inv_outflow') {
+                    const costInp = document.getElementById('tr-stock-cost');
+                    const parsedCost = (savType === 'Stock' && costInp && costInp.value.trim() !== '') ? parseFloat(costInp.value) : NaN;
+                    const deductAmt = (!isNaN(parsedCost) && parsedCost > 0) ? parsedCost : amount;
+                    const stockPnL = (savType === 'Stock' && !isNaN(parsedCost) && parsedCost > 0) ? (amount - parsedCost) : 0;
+
                     await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'savings', mode, amount: -amount, partyName: 'SELF', title: noteText || `Used for Outflow (${partyName})`,
+                        ledgerId, type: 'savings', mode, savingsType: savType, amount: -deductAmt, stockPnL, partyName: 'SELF',
+                        title: noteText || (stockPnL !== 0 ? `Stock Sold for Outflow (${partyName}, Cost ${formatINR(deductAmt)}, P&L ${stockPnL >= 0 ? '+' : ''}${formatINR(stockPnL)})` : `Used for Outflow (${partyName}) - ${savType}`),
                         date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
                     });
                     await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'outflow', mode, amount, partyName, title: noteText || 'From Savings',
+                        ledgerId, type: 'outflow', mode, amount, partyName, title: noteText || `From Savings (${savType})`,
                         date, reminderDate: '', createdAt: now + 1, updatedAt: now, transferGroupId
                     });
-                    showToast(`Moved ${formatINR(amount)} from Savings to Outflow!`);
+                    showToast(stockPnL !== 0 ? `Stock P&L: ${stockPnL >= 0 ? '+' : ''}${formatINR(stockPnL)} recorded!` : `Moved ${formatINR(amount)} from ${savType} Savings to Outflow!`);
                 } else if (dir === 'inv_inflow_to_savings') {
                     await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'inflow', mode, amount, partyName, title: noteText || 'Received to Savings',
+                        ledgerId, type: 'inflow', mode, amount, partyName, title: noteText || `Received to Savings (${savType})`,
                         date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
                     });
                     await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'savings', mode, amount, partyName: 'SELF', title: noteText || `From Inflow (${partyName})`,
+                        ledgerId, type: 'savings', mode, savingsType: savType, amount, partyName: 'SELF', title: noteText || `From Inflow (${partyName}) - ${savType}`,
                         date, reminderDate: '', createdAt: now + 1, updatedAt: now, transferGroupId
                     });
-                    showToast(`Moved ${formatINR(amount)} from Inflow to Savings!`);
+                    showToast(`Moved ${formatINR(amount)} from Inflow to ${savType} Savings!`);
                 }
                 window.closeTransferModal(); setSyncStatus('synced');
             } catch (e) { setSyncStatus('offline'); showToast('Transfer failed', true); }
