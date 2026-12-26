@@ -824,6 +824,7 @@
                         <select id="tr-sav-type" onchange="window.onTransferDirectionChange()" class="w-full px-3 py-2.5 text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl">
                             <option value="Bank">Bank</option><option value="Cash">Cash</option><option value="Stock">Stock</option><option value="SIP">SIP</option><option value="Other">Other</option>
                         </select>
+                        <p id="tr-sav-available" class="hidden text-[10px] font-bold text-sky-700 mt-1 px-1">Available: ₹0</p>
                     </div>
                     <div>
                         <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Date</label>
@@ -1558,164 +1559,167 @@
             const isIntra = (dir === 'ghar_member_to_member');
             const involvesGhar = (dir === 'ghar_to_savings' || dir === 'savings_to_ghar');
             const savType = document.getElementById('tr-sav-type')?.value || 'Bank';
-            const isStockWithdraw = ((dir === 'savings_to_ghar' || dir === 'savings_to_inv_outflow' || dir === 'savings_to_inv_inflow') && savType === 'Stock');
+            const isWithdraw = (dir === 'savings_to_ghar' || dir === 'savings_to_inv_outflow' || dir === 'savings_to_inv_inflow');
+            const isStockWithdraw = (isWithdraw && savType === 'Stock');
             document.getElementById('tr-intra-family-wrap').classList.toggle('hidden', !isIntra);
             document.getElementById('tr-ledger-wrap').classList.toggle('hidden', isIntra);
             document.getElementById('tr-party-wrap').classList.toggle('hidden', isIntra);
             document.getElementById('tr-member-wrap').classList.toggle('hidden', isIntra || !involvesGhar);
             document.getElementById('tr-sav-type-wrap').classList.toggle('hidden', isIntra);
             document.getElementById('tr-stock-cost-wrap')?.classList.toggle('hidden', !isStockWithdraw);
-        };
-        window.executeTransfer = async () => {
-            if (!canUseTransfer() || !currentUser) return;
-            const dir = document.getElementById('tr-direction').value;
-            const amount = parseFloat(document.getElementById('tr-amount').value);
-            const mode = document.getElementById('tr-mode').value;
-            const date = document.getElementById('tr-date').value || getTodayISO();
-            const noteText = document.getElementById('tr-note').value.trim();
-            if (isNaN(amount) || amount <= 0) { showToast('Enter valid amount', true); return; }
 
-            setSyncStatus('syncing');
-            try {
-                const now = Date.now();
-                const transferGroupId = 'tr_' + now + '_' + Math.random().toString(36).slice(2, 7);
-
-                if (dir === 'ghar_member_to_member') {
-                    const fromId = document.getElementById('tr-from-member-select').value;
-                    const toId = document.getElementById('tr-to-member-select').value;
-                    if (fromId === toId) { showToast('Select two different members', true); setSyncStatus('synced'); return; }
-                    const fromName = getMemberName(fromId), toName = getMemberName(toId);
-                    await addDoc(userCol('transactions'), {
-                        type: 'outflow', mode, memberId: fromId, category: `Transfer to ${toName}`,
-                        amount, date, note: noteText || `Intra-family transfer to ${toName}`,
-                        reminderDate: '', createdAt: now, updatedAt: now, transferGroupId,
-                        addedBy: (currentUser.email || '').toLowerCase(), addedByName: 'Prashant', seenByOwner: true
+            const availEl = document.getElementById('tr-sav-available');
+            if (availEl) {
+                if (isIntra) {
+                    availEl.classList.add('hidden');
+                } else {
+                    const ledgerId = document.getElementById('tr-ledger-select').value;
+                    let avail = 0;
+                    customEntries.filter(e => e.ledgerId === ledgerId && e.type === 'savings').forEach(e => {
+                        if (getEntrySavingsType(e) === savType) avail += Number(e.amount) || 0;
                     });
-                    await addDoc(userCol('transactions'), {
-                        type: 'inflow', mode, memberId: toId, category: `Transfer from ${fromName}`,
-                        amount, date, note: noteText || `Intra-family transfer from ${fromName}`,
-                        reminderDate: '', createdAt: now + 1, updatedAt: now, transferGroupId,
-                        addedBy: (currentUser.email || '').toLowerCase(), addedByName: 'Prashant', seenByOwner: true
-                    });
-                    showToast(`Transferred ${formatINR(amount)} from ${fromName} to ${toName}!`);
-                    window.closeTransferModal(); setSyncStatus('synced'); return;
+                    availEl.textContent = `Available ${savType}: ${formatINR(avail)}`;
+                    availEl.className = `text-[10px] font-bold mt-1 px-1 ${avail < 0 ? 'text-rose-600' : 'text-sky-700'}`;
+                    availEl.classList.remove('hidden');
                 }
-
-                const ledgerId = document.getElementById('tr-ledger-select').value;
-                const savType = document.getElementById('tr-sav-type').value;
-                const partyName = document.getElementById('tr-party').value.trim() || 'SELF';
-                const memberId = document.getElementById('tr-member-select').value || (members[0]?.id || 'm1');
-                if (!ledgerId) { showToast('Create an Investment ledger first', true); setSyncStatus('synced'); return; }
-
-                if (dir === 'ghar_to_savings') {
-                    await addDoc(userCol('transactions'), {
-                        type: 'outflow', mode, memberId, category: `Transfer to Savings - ${savType}`,
-                        amount, date, note: noteText || `To ${partyName}`, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId,
-                        addedBy: (currentUser.email || '').toLowerCase(), addedByName: 'Prashant', seenByOwner: true
-                    });
-                    await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'savings', mode, savingsType: savType, amount, partyName, title: noteText || `From Ghar Kharch (${savType})`,
-                        date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
-                    });
-                    showToast(`Transferred ${formatINR(amount)} to Savings!`);
-                } else if (dir === 'savings_to_ghar') {
-                    const costInp = document.getElementById('tr-stock-cost');
-                    const parsedCost = (savType === 'Stock' && costInp && costInp.value.trim() !== '') ? parseFloat(costInp.value) : NaN;
-                    const deductAmt = (!isNaN(parsedCost) && parsedCost > 0) ? parsedCost : amount;
-                    const stockPnL = (savType === 'Stock' && !isNaN(parsedCost) && parsedCost > 0) ? (amount - parsedCost) : 0;
-
-                    await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'savings', mode, savingsType: savType, amount: -deductAmt, stockPnL, partyName,
-                        title: noteText || (stockPnL !== 0 ? `Stock Sold (Cost ${formatINR(deductAmt)}, Received ${formatINR(amount)}, P&L ${stockPnL >= 0 ? '+' : ''}${formatINR(stockPnL)})` : `Transfer to Ghar Kharch (${savType})`),
-                        date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
-                    });
-                    await addDoc(userCol('transactions'), {
-                        type: 'inflow', mode, memberId, category: `Transfer from Savings - ${savType}`,
-                        amount, date, note: noteText || `From ${partyName}`, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId,
-                        addedBy: (currentUser.email || '').toLowerCase(), addedByName: 'Prashant', seenByOwner: true
-                    });
-                    showToast(stockPnL !== 0 ? `Stock P&L: ${stockPnL >= 0 ? '+' : ''}${formatINR(stockPnL)} recorded!` : `Transferred ${formatINR(amount)} to Ghar Kharch!`);
-                } else if (dir === 'savings_to_inv_outflow') {
-                    const costInp = document.getElementById('tr-stock-cost');
-                    const parsedCost = (savType === 'Stock' && costInp && costInp.value.trim() !== '') ? parseFloat(costInp.value) : NaN;
-                    const deductAmt = (!isNaN(parsedCost) && parsedCost > 0) ? parsedCost : amount;
-                    const stockPnL = (savType === 'Stock' && !isNaN(parsedCost) && parsedCost > 0) ? (amount - parsedCost) : 0;
-
-                    await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'savings', mode, savingsType: savType, amount: -deductAmt, stockPnL, partyName: 'SELF',
-                        title: noteText || (stockPnL !== 0 ? `Stock Sold for Outflow (${partyName}, Cost ${formatINR(deductAmt)}, P&L ${stockPnL >= 0 ? '+' : ''}${formatINR(stockPnL)})` : `Used for Outflow (${partyName}) - ${savType}`),
-                        date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
-                    });
-                    await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'outflow', mode, amount, partyName, title: noteText || `From Savings (${savType})`,
-                        date, reminderDate: '', createdAt: now + 1, updatedAt: now, transferGroupId
-                    });
-                    showToast(stockPnL !== 0 ? `Stock P&L: ${stockPnL >= 0 ? '+' : ''}${formatINR(stockPnL)} recorded!` : `Moved ${formatINR(amount)} from ${savType} Savings to Outflow!`);
-                } else if (dir === 'inv_inflow_to_savings') {
-                    await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'inflow', mode, amount, partyName, title: noteText || `Received to Savings (${savType})`,
-                        date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
-                    });
-                    await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'savings', mode, savingsType: savType, amount, partyName: 'SELF', title: noteText || `From Inflow (${partyName}) - ${savType}`,
-                        date, reminderDate: '', createdAt: now + 1, updatedAt: now, transferGroupId
-                    });
-                    showToast(`Moved ${formatINR(amount)} from Inflow to ${savType} Savings!`);
-                } else if (dir === 'savings_to_inv_inflow') {
-                    const costInp = document.getElementById('tr-stock-cost');
-                    const parsedCost = (savType === 'Stock' && costInp && costInp.value.trim() !== '') ? parseFloat(costInp.value) : NaN;
-                    const deductAmt = (!isNaN(parsedCost) && parsedCost > 0) ? parsedCost : amount;
-                    const stockPnL = (savType === 'Stock' && !isNaN(parsedCost) && parsedCost > 0) ? (amount - parsedCost) : 0;
-
-                    await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'savings', mode, savingsType: savType, amount: -deductAmt, stockPnL, partyName: 'SELF',
-                        title: noteText || (stockPnL !== 0 ? `Stock Sold for Inflow (${partyName}, Cost ${formatINR(deductAmt)}, P&L ${stockPnL >= 0 ? '+' : ''}${formatINR(stockPnL)})` : `Used for Inflow (${partyName}) - ${savType}`),
-                        date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
-                    });
-                    await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'inflow', mode, amount, partyName, title: noteText || `From Savings (${savType})`,
-                        date, reminderDate: '', createdAt: now + 1, updatedAt: now, transferGroupId
-                    });
-                    showToast(stockPnL !== 0 ? `Stock P&L: ${stockPnL >= 0 ? '+' : ''}${formatINR(stockPnL)} recorded!` : `Moved ${formatINR(amount)} from ${savType} Savings to Inflow!`);
-                } else if (dir === 'inv_outflow_to_savings') {
-                    await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'outflow', mode, amount, partyName, title: noteText || `Outflow to Savings (${savType})`,
-                        date, reminderDate: '', createdAt: now, updatedAt: now, transferGroupId
-                    });
-                    await addDoc(userCol('custom_entries'), {
-                        ledgerId, type: 'savings', mode, savingsType: savType, amount, partyName: 'SELF', title: noteText || `From Outflow (${partyName}) - ${savType}`,
-                        date, reminderDate: '', createdAt: now + 1, updatedAt: now, transferGroupId
-                    });
-                    showToast(`Moved ${formatINR(amount)} from Outflow to ${savType} Savings!`);
-                }
-                window.closeTransferModal(); setSyncStatus('synced');
-            } catch (e) { setSyncStatus('offline'); showToast('Transfer failed', true); }
+            }
         };
 
         async function deleteLinkedTransferPair(groupId) {
             if (!groupId) return;
-            for (const t of transactions.filter(t => t.transferGroupId === groupId)) await deleteDoc(userDoc('transactions', t.id));
-            for (const e of customEntries.filter(e => e.transferGroupId === groupId)) await deleteDoc(userDoc('custom_entries', e.id));
+            const txMatches = transactions.filter(t => t.transferGroupId === groupId);
+            for (const t of txMatches) await deleteDoc(userDoc('transactions', t.id));
+            const ceMatches = customEntries.filter(e => e.transferGroupId === groupId);
+            for (const e of ceMatches) await deleteDoc(userDoc('custom_entries', e.id));
         }
 
-        // ================= GHAR KHARCH FUNCTIONS =================
-        window.saveTransaction = async () => {
-            if (!currentUser) return;
-            const amount = parseFloat(document.getElementById('entry-amount').value);
+        window.executeTransfer = async () => {
+            if (!canUseTransfer() || !currentUser) return;
+            const dir = document.getElementById('tr-direction').value;
+            const amount = parseFloat(document.getElementById('tr-amount').value);
             if (isNaN(amount) || amount <= 0) { showToast('Enter valid amount', true); return; }
-            const payload = {
-                type: entryState.type, mode: entryState.mode,
-                memberId: entryState.memberId || (members[0] ? members[0].id : 'm1'),
-                category: entryState.category || 'Other', amount,
-                date: document.getElementById('entry-date').value || getTodayISO(),
-                note: document.getElementById('entry-note').value.trim(),
-                reminderDate: document.getElementById('entry-reminder-date').value || '',
-                updatedAt: Date.now()
-            };
+            const mode = document.getElementById('tr-mode').value;
+            const date = document.getElementById('tr-date').value || getTodayISO();
+            const note = document.getElementById('tr-note').value.trim();
+            const groupId = 'tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+
             setSyncStatus('syncing');
             try {
+                if (dir === 'ghar_member_to_member') {
+                    const fromId = document.getElementById('tr-from-member-select').value;
+                    const toId = document.getElementById('tr-to-member-select').value;
+                    if (fromId === toId) { showToast('Select two different members', true); setSyncStatus('synced'); return; }
+                    const fromName = getMemberName(fromId);
+                    const toName = getMemberName(toId);
+                    await addDoc(userCol('transactions'), {
+                        type: 'outflow', mode, memberId: fromId, category: 'Transfer',
+                        amount, date, note: note ? `${note} (To ${toName})` : `Transfer to ${toName}`,
+                        transferGroupId: groupId, createdAt: Date.now(), addedBy: (currentUser.email || '').toLowerCase(), seenByOwner: isOwner()
+                    });
+                    await addDoc(userCol('transactions'), {
+                        type: 'inflow', mode, memberId: toId, category: 'Transfer',
+                        amount, date, note: note ? `${note} (From ${fromName})` : `Transfer from ${fromName}`,
+                        transferGroupId: groupId, createdAt: Date.now() + 1, addedBy: (currentUser.email || '').toLowerCase(), seenByOwner: isOwner()
+                    });
+                } else {
+                    const ledgerId = document.getElementById('tr-ledger-select').value;
+                    if (!ledgerId) { showToast('Create an Investment ledger first', true); setSyncStatus('synced'); return; }
+                    const savType = document.getElementById('tr-sav-type').value || 'Bank';
+                    const partyName = (document.getElementById('tr-party').value || 'SELF').trim();
+                    const memberId = document.getElementById('tr-member-select').value || (members[0] ? members[0].id : 'm1');
+                    const stockCostVal = parseFloat(document.getElementById('tr-stock-cost')?.value);
+                    const hasStockCost = (savType === 'Stock' && !isNaN(stockCostVal) && stockCostVal > 0);
+                    const deductAmt = hasStockCost ? stockCostVal : amount;
+                    const stockPnL = hasStockCost ? (amount - stockCostVal) : 0;
+
+                    if (dir === 'ghar_to_savings') {
+                        await addDoc(userCol('transactions'), {
+                            type: 'outflow', mode, memberId, category: 'Savings Transfer',
+                            amount, date, note: note || `To Savings (${savType})`, transferGroupId: groupId,
+                            createdAt: Date.now(), addedBy: (currentUser.email || '').toLowerCase(), seenByOwner: isOwner()
+                        });
+                        await addDoc(userCol('custom_entries'), {
+                            ledgerId, type: 'savings', savingsType: savType, mode, amount, partyName,
+                            title: note || `From Ghar Kharch (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() + 1
+                        });
+                    } else if (dir === 'savings_to_ghar') {
+                        await addDoc(userCol('custom_entries'), {
+                            ledgerId, type: 'savings', savingsType: savType, mode, amount: -deductAmt, partyName,
+                            stockPnL: stockPnL || 0, title: note || `To Ghar Kharch (${savType})`, date, transferGroupId: groupId, createdAt: Date.now()
+                        });
+                        await addDoc(userCol('transactions'), {
+                            type: 'inflow', mode, memberId, category: 'Savings Return',
+                            amount, date, note: note || `From Savings (${savType})`, transferGroupId: groupId,
+                            createdAt: Date.now() + 1, addedBy: (currentUser.email || '').toLowerCase(), seenByOwner: isOwner()
+                        });
+                    } else if (dir === 'savings_to_inv_outflow') {
+                        await addDoc(userCol('custom_entries'), {
+                            ledgerId, type: 'savings', savingsType: savType, mode, amount: -deductAmt, partyName,
+                            stockPnL: stockPnL || 0, title: note || `To Outflow (${savType})`, date, transferGroupId: groupId, createdAt: Date.now()
+                        });
+                        await addDoc(userCol('custom_entries'), {
+                            ledgerId, type: 'outflow', mode, amount, partyName,
+                            title: note || `From Savings (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() + 1
+                        });
+                    } else if (dir === 'inv_inflow_to_savings') {
+                        await addDoc(userCol('custom_entries'), {
+                            ledgerId, type: 'inflow', mode, amount, partyName,
+                            title: note || `To Savings (${savType})`, date, transferGroupId: groupId, createdAt: Date.now()
+                        });
+                        await addDoc(userCol('custom_entries'), {
+                            ledgerId, type: 'savings', savingsType: savType, mode, amount, partyName,
+                            title: note || `From Inflow (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() + 1
+                        });
+                    } else if (dir === 'savings_to_inv_inflow') {
+                        await addDoc(userCol('custom_entries'), {
+                            ledgerId, type: 'savings', savingsType: savType, mode, amount: -deductAmt, partyName,
+                            stockPnL: stockPnL || 0, title: note || `To Inflow (${savType})`, date, transferGroupId: groupId, createdAt: Date.now()
+                        });
+                        await addDoc(userCol('custom_entries'), {
+                            ledgerId, type: 'inflow', mode, amount, partyName,
+                            title: note || `From Savings (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() + 1
+                        });
+                    } else if (dir === 'inv_outflow_to_savings') {
+                        await addDoc(userCol('custom_entries'), {
+                            ledgerId, type: 'outflow', mode, amount: -amount, partyName,
+                            title: note || `Moved to Savings (${savType})`, date, transferGroupId: groupId, createdAt: Date.now()
+                        });
+                        await addDoc(userCol('custom_entries'), {
+                            ledgerId, type: 'savings', savingsType: savType, mode, amount, partyName,
+                            title: note || `From Outflow (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() + 1
+                        });
+                    }
+                }
+                window.closeTransferModal();
+                setSyncStatus('synced');
+                showToast('Transfer completed!');
+            } catch (e) {
+                console.error(e);
+                setSyncStatus('offline');
+                showToast('Transfer failed', true);
+            }
+        };
+
+        // ================= GHAR KHARCH: SAVE, EDIT, DELETE & REPORTS =================
+        window.saveTransaction = async () => {
+            if (!currentUser) { showToast('Please sign in first', true); return; }
+            const amount = parseFloat(document.getElementById('entry-amount').value);
+            if (isNaN(amount) || amount <= 0) { showToast('Enter valid amount', true); return; }
+            const date = document.getElementById('entry-date').value || getTodayISO();
+            const note = document.getElementById('entry-note').value.trim();
+            const reminderDate = document.getElementById('entry-reminder-date').value || '';
+
+            setSyncStatus('syncing');
+            try {
+                const payload = {
+                    type: entryState.type,
+                    mode: entryState.mode,
+                    memberId: entryState.memberId || (members[0] ? members[0].id : 'm1'),
+                    category: entryState.category || 'Other',
+                    amount, date, note, reminderDate, updatedAt: Date.now()
+                };
                 if (editingTxId) {
-                    if (isSharedEditor()) { showToast('No edit permission', true); return; }
+                    if (isSharedEditor()) { showToast('You do not have edit permission', true); setSyncStatus('synced'); return; }
                     await updateDoc(userDoc('transactions', editingTxId), payload);
                     showToast('Entry updated!');
                 } else {
@@ -1724,19 +1728,25 @@
                     payload.addedByName = isSharedEditor() ? 'Anita' : 'Prashant';
                     payload.seenByOwner = isOwner();
                     await addDoc(userCol('transactions'), payload);
-                    showToast('Entry saved!');
+                    showToast(reminderDate ? 'Entry & Reminder saved!' : 'Entry saved!');
                 }
-                window.cancelEditTransaction(); setSyncStatus('synced'); window.switchTab('home');
-            } catch (e) { setSyncStatus('offline'); showToast('Failed to save', true); }
+                window.cancelEditTransaction();
+                setSyncStatus('synced');
+                window.switchTab('home');
+            } catch (e) {
+                setSyncStatus('offline');
+                showToast('Failed to save entry', true);
+            }
         };
 
         window.startEditTransaction = (id) => {
-            if (isSharedEditor()) return;
+            if (isSharedEditor()) { showToast('You do not have edit permission', true); return; }
             const tx = transactions.find(t => t.id === id);
             if (!tx) return;
             editingTxId = tx.id;
-            entryState = { type: tx.type || 'outflow', mode: tx.mode || 'Bank', memberId: tx.memberId || 'm1', category: tx.category || 'Other' };
-            window.setEntryType(entryState.type); window.setEntryMode(entryState.mode);
+            entryState = { type: tx.type || 'outflow', mode: tx.mode || 'Bank', memberId: tx.memberId || (members[0] ? members[0].id : 'm1'), category: tx.category || 'Other' };
+            window.setEntryType(entryState.type);
+            window.setEntryMode(entryState.mode);
             entryState.category = tx.category || 'Other';
             document.getElementById('entry-amount').value = tx.amount || '';
             document.getElementById('entry-date').value = tx.date || getTodayISO();
@@ -1746,6 +1756,7 @@
             document.getElementById('btn-cancel-edit').classList.remove('hidden');
             window.switchTab('add');
         };
+
         window.cancelEditTransaction = () => {
             editingTxId = null;
             document.getElementById('entry-amount').value = '';
@@ -1755,16 +1766,33 @@
             document.getElementById('btn-save-entry').textContent = 'Save Entry';
             document.getElementById('btn-cancel-edit').classList.add('hidden');
         };
-        window.clearTxReminder = async (id) => { try { await updateDoc(userDoc('transactions', id), { reminderDate: '' }); showToast('Reminder dismissed'); window.openAlertsModal(); } catch (e) {} };
-        window.clearCustomReminder = async (id) => { try { await updateDoc(userDoc('custom_entries', id), { reminderDate: '' }); showToast('Reminder dismissed'); window.openAlertsModal(); } catch (e) {} };
+
+        window.clearTxReminder = async (id) => {
+            if (!currentUser) return;
+            try {
+                await updateDoc(userDoc('transactions', id), { reminderDate: '' });
+                showToast('Reminder dismissed');
+                if (!document.getElementById('alerts-modal').classList.contains('hidden')) window.openAlertsModal();
+            } catch (e) { showToast('Failed to dismiss', true); }
+        };
+
+        window.clearCustomReminder = async (id) => {
+            if (!currentUser) return;
+            try {
+                await updateDoc(userDoc('custom_entries', id), { reminderDate: '' });
+                showToast('Reminder dismissed');
+                if (!document.getElementById('alerts-modal').classList.contains('hidden')) window.openAlertsModal();
+            } catch (e) { showToast('Failed to dismiss', true); }
+        };
 
         window.requestDeleteTransaction = (id) => {
-            if (isSharedEditor()) return;
+            if (isSharedEditor()) { showToast('You do not have delete permission', true); return; }
             const tx = transactions.find(t => t.id === id);
             const isLinked = tx && tx.transferGroupId;
-            openConfirm(isLinked ? 'Delete Linked Transfer?' : 'Delete Entry?', isLinked ? 'This will delete BOTH linked transfer entries.' : 'Remove this transaction?', async () => {
-                if (isLinked) { await deleteLinkedTransferPair(tx.transferGroupId); showToast('Linked transfer deleted'); }
-                else { await deleteDoc(userDoc('transactions', id)); showToast('Entry deleted'); }
+            openConfirm(isLinked ? 'Delete Linked Transfer?' : 'Delete Entry?', isLinked ? 'This will delete BOTH linked entries.' : 'Remove this transaction from cloud backup?', async () => {
+                if (isLinked) await deleteLinkedTransferPair(tx.transferGroupId);
+                else await deleteDoc(userDoc('transactions', id));
+                showToast('Entry deleted');
             });
         };
 
@@ -1772,16 +1800,20 @@
             msAvailableOptions['ghar-members'] = members.map(m => ({ value: m.id, label: m.name }));
             renderMultiSelectOptions('ghar-members');
         }
+
         function populateHistoryCategoryFilter() {
-            const set = new Set([...getAllOutflowCategories(), ...getAllInflowCategories()]);
-            transactions.forEach(t => { if (t.category) set.add(t.category); });
-            msAvailableOptions['ghar-cats'] = Array.from(set).sort().map(c => ({ value: c, label: c }));
+            const catSet = new Set([...getAllOutflowCategories(), ...getAllInflowCategories()]);
+            transactions.forEach(t => { if (t.category) catSet.add(t.category); });
+            msAvailableOptions['ghar-cats'] = [...catSet].sort().map(c => ({ value: c, label: c }));
             renderMultiSelectOptions('ghar-cats');
         }
 
         function filterByMonthRange(list, mode, fromMonth, toMonth) {
             if (mode === 'all') return list;
-            if (mode === 'month') { const cm = getCurrentMonthKey(); return list.filter(t => t.date && t.date.startsWith(cm)); }
+            if (mode === 'month') {
+                const cm = getCurrentMonthKey();
+                return list.filter(t => t.date && t.date.startsWith(cm));
+            }
             if (mode === 'custom') {
                 return list.filter(t => {
                     if (!t.date) return false;
@@ -1793,11 +1825,14 @@
             }
             return list;
         }
+
         function getPeriodLabel(mode, fromMonth, toMonth) {
             if (mode === 'all') return 'All Time';
             if (mode === 'month') return `This Month (${getCurrentMonthKey()})`;
             if (fromMonth && toMonth) return `${fromMonth} → ${toMonth}`;
-            return fromMonth ? `From ${fromMonth}` : (toMonth ? `Up to ${toMonth}` : 'Custom Range');
+            if (fromMonth) return `From ${fromMonth}`;
+            if (toMonth) return `Up to ${toMonth}`;
+            return 'Custom Range';
         }
 
         window.onReportFilterChange = () => {
@@ -1810,6 +1845,7 @@
             }
             window.renderReports();
         };
+
         window.onHistoryMonthFilterChange = () => {
             const mode = document.getElementById('history-month-filter').value;
             document.getElementById('history-custom-range').classList.toggle('hidden', mode !== 'custom');
@@ -1827,6 +1863,7 @@
             document.getElementById('toggle-member-to-mode').className = mode === 'member' ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition' : 'px-2.5 py-1 rounded-md text-slate-500 transition';
             window.renderReports();
         };
+
         window.setExpenseToggle = (mode) => {
             reportExpenseToggle = mode;
             document.getElementById('toggle-cat-to-member').className = mode === 'cat' ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition' : 'px-2.5 py-1 rounded-md text-slate-500 transition';
@@ -1839,11 +1876,9 @@
             const fromM = document.getElementById('report-from-month')?.value || '';
             const toM = document.getElementById('report-to-month')?.value || '';
             const list = filterByMonthRange(transactions, filter, fromM, toM);
-
             let totalIn = 0, totalOut = 0;
             const memberSpend = {}, memberCatSpend = {}, catSpend = {}, catMemberSpend = {};
             members.forEach(m => { memberSpend[m.id] = 0; memberCatSpend[m.id] = {}; });
-
             list.forEach(t => {
                 const amt = Number(t.amount) || 0;
                 if (t.type === 'inflow') totalIn += amt;
@@ -1858,7 +1893,6 @@
                     catMemberSpend[t.category][t.memberId] = (catMemberSpend[t.category][t.memberId] || 0) + amt;
                 }
             });
-
             const net = totalIn - totalOut;
             document.getElementById('report-total-inflow').textContent = formatINR(totalIn);
             document.getElementById('report-total-outflow').textContent = formatINR(totalOut);
@@ -1871,73 +1905,45 @@
             members.forEach(m => { memberCash[m.id] = 0; memberBank[m.id] = 0; });
             let totalCashAll = 0, totalBankAll = 0;
             transactions.forEach(t => {
-                const s = (t.type === 'inflow' ? 1 : -1) * (Number(t.amount) || 0);
-                if (t.mode === 'Cash') { totalCashAll += s; if (memberCash[t.memberId] !== undefined) memberCash[t.memberId] += s; }
-                else if (t.mode === 'Bank') { totalBankAll += s; if (memberBank[t.memberId] !== undefined) memberBank[t.memberId] += s; }
+                const amt = Number(t.amount) || 0;
+                const signed = t.type === 'inflow' ? amt : -amt;
+                if (t.mode === 'Cash') { totalCashAll += signed; if (memberCash[t.memberId] !== undefined) memberCash[t.memberId] += signed; }
+                else if (t.mode === 'Bank') { totalBankAll += signed; if (memberBank[t.memberId] !== undefined) memberBank[t.memberId] += signed; }
             });
 
             const balAcc = document.getElementById('report-balance-accordion');
             if (balAcc) {
-                if (reportBalanceToggle === 'mode') {
-                    balAcc.innerHTML = [
-                        { label: 'Cash in Hand', total: totalCashAll, map: memberCash, bg: 'bg-amber-50/60 border-amber-200', titleCls: 'text-amber-900' },
-                        { label: 'Bank Account', total: totalBankAll, map: memberBank, bg: 'bg-emerald-50/60 border-emerald-200', titleCls: 'text-emerald-900' }
-                    ].map(r => `<details class="group ${r.bg} border rounded-xl overflow-hidden">
-                        <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer list-none">
-                            <span class="text-xs font-extrabold ${r.titleCls}">${r.label}</span>
-                            <span class="flex items-center gap-1.5 text-xs font-extrabold ${r.total >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatINR(r.total)} <span class="text-[10px] text-slate-400">▼</span></span>
-                        </summary>
-                        <div class="px-3 pb-2.5 pt-1 space-y-1.5 border-t border-white/60">
-                            ${members.map((m, idx) => `<div class="flex items-center justify-between text-xs py-1"><span class="flex items-center gap-2 font-semibold text-slate-700"><span class="w-2 h-2 rounded-full ${MEMBER_COLORS[idx % MEMBER_COLORS.length]}"></span>${escapeHtml(m.name)}</span><span class="font-bold ${(r.map[m.id]||0)>=0?'text-emerald-700':'text-rose-600'}">${formatINR(r.map[m.id]||0)}</span></div>`).join('')}
-                        </div>
-                    </details>`).join('');
-                } else {
-                    balAcc.innerHTML = members.map((m, idx) => {
+                balAcc.innerHTML = reportBalanceToggle === 'mode'
+                    ? [{ label: 'Cash in Hand', total: totalCashAll, map: memberCash, bg: 'bg-amber-50/60 border-amber-200' }, { label: 'Bank Account', total: totalBankAll, map: memberBank, bg: 'bg-emerald-50/60 border-emerald-200' }].map(r => `
+                        <details class="group ${r.bg} border rounded-xl overflow-hidden">
+                            <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer list-none">
+                                <span class="text-xs font-extrabold text-slate-800">${r.label}</span>
+                                <span class="text-xs font-extrabold ${r.total >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatINR(r.total)} ▼</span>
+                            </summary>
+                            <div class="px-3 pb-2.5 pt-1 space-y-1 border-t border-white/60">
+                                ${members.map(m => `<div class="flex justify-between text-xs py-0.5"><span>${escapeHtml(m.name)}</span><span class="font-bold">${formatINR(r.map[m.id] || 0)}</span></div>`).join('')}
+                            </div>
+                        </details>`).join('')
+                    : members.map(m => {
                         const c = memberCash[m.id] || 0, b = memberBank[m.id] || 0;
                         return `<details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
                             <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer list-none">
-                                <span class="flex items-center gap-2 text-xs font-extrabold text-slate-800"><span class="w-2.5 h-2.5 rounded-full ${MEMBER_COLORS[idx % MEMBER_COLORS.length]}"></span>${escapeHtml(m.name)}</span>
-                                <span class="flex items-center gap-1.5 text-xs font-extrabold ${(c+b)>=0?'text-emerald-700':'text-rose-600'}">${formatINR(c+b)} <span class="text-[10px] text-slate-400">▼</span></span>
+                                <span class="text-xs font-extrabold text-slate-800">${escapeHtml(m.name)}</span>
+                                <span class="text-xs font-extrabold">${formatINR(c + b)} ▼</span>
                             </summary>
-                            <div class="px-3 pb-2.5 pt-1 space-y-1.5 border-t border-slate-200/70 bg-white">
-                                <div class="flex justify-between text-xs py-1"><span class="font-semibold text-amber-800">Cash in Hand</span><span class="font-bold ${c>=0?'text-emerald-700':'text-rose-600'}">${formatINR(c)}</span></div>
-                                <div class="flex justify-between text-xs py-1"><span class="font-semibold text-emerald-800">Bank Account</span><span class="font-bold ${b>=0?'text-emerald-700':'text-rose-600'}">${formatINR(b)}</span></div>
+                            <div class="px-3 pb-2 pt-1 space-y-1 border-t bg-white text-xs">
+                                <div class="flex justify-between"><span>Cash</span><span class="font-bold">${formatINR(c)}</span></div>
+                                <div class="flex justify-between"><span>Bank</span><span class="font-bold">${formatINR(b)}</span></div>
                             </div>
                         </details>`;
                     }).join('');
-                }
             }
 
             const expAcc = document.getElementById('report-expense-accordion');
             if (expAcc) {
-                if (reportExpenseToggle === 'cat') {
-                    const entries = Object.entries(catSpend).sort((a, b) => b[1] - a[1]);
-                    expAcc.innerHTML = entries.length === 0 ? `<p class="text-xs text-slate-400 text-center py-2">No expense data.</p>` : entries.map(([cat, amt]) => {
-                        const pct = totalOut > 0 ? Math.round((amt / totalOut) * 100) : 0;
-                        const mRows = Object.entries(catMemberSpend[cat] || {}).sort((a, b) => b[1] - a[1]);
-                        return `<details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
-                            <summary class="px-3 py-2.5 cursor-pointer list-none">
-                                <div class="flex justify-between text-xs mb-1"><span class="font-bold text-slate-800">${escapeHtml(cat)}</span><span class="font-extrabold text-slate-900">${formatINR(amt)} <span class="text-slate-400 font-semibold">(${pct}%)</span> ▼</span></div>
-                                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="bg-rose-500 h-full rounded-full" style="width:${pct}%"></div></div>
-                            </summary>
-                            <div class="px-3 pb-2.5 pt-1.5 space-y-1 border-t border-slate-200/70 bg-white">${mRows.map(([mid, mAmt]) => `<div class="flex justify-between text-xs py-0.5"><span class="text-slate-600">${escapeHtml(getMemberName(mid))}</span><span class="font-bold">${formatINR(mAmt)}</span></div>`).join('')}</div>
-                        </details>`;
-                    }).join('');
-                } else {
-                    const mSorted = [...members].sort((a, b) => (memberSpend[b.id] || 0) - (memberSpend[a.id] || 0));
-                    expAcc.innerHTML = mSorted.map((m, idx) => {
-                        const spent = memberSpend[m.id] || 0;
-                        const pct = totalOut > 0 ? Math.round((spent / totalOut) * 100) : 0;
-                        const cRows = Object.entries(memberCatSpend[m.id] || {}).sort((a, b) => b[1] - a[1]);
-                        return `<details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
-                            <summary class="px-3 py-2.5 cursor-pointer list-none">
-                                <div class="flex justify-between text-xs mb-1"><span class="flex items-center gap-2 font-bold text-slate-800"><span class="w-2.5 h-2.5 rounded-full ${MEMBER_COLORS[idx % MEMBER_COLORS.length]}"></span>${escapeHtml(m.name)}</span><span class="font-extrabold text-slate-900">${formatINR(spent)} (${pct}%) ▼</span></div>
-                                <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="${MEMBER_COLORS[idx % MEMBER_COLORS.length]} h-full rounded-full" style="width:${pct}%"></div></div>
-                            </summary>
-                            <div class="px-3 pb-2.5 pt-1.5 space-y-1 border-t border-slate-200/70 bg-white">${cRows.length===0?`<p class="text-[11px] text-slate-400">No expenses.</p>`:cRows.map(([cat, cAmt]) => `<div class="flex justify-between text-xs py-0.5"><span class="text-slate-600">${escapeHtml(cat)}</span><span class="font-bold">${formatINR(cAmt)}</span></div>`).join('')}</div>
-                        </details>`;
-                    }).join('');
-                }
+                expAcc.innerHTML = reportExpenseToggle === 'cat'
+                    ? Object.entries(catSpend).sort((a, b) => b[1] - a[1]).map(([cat, amt]) => `<details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden"><summary class="flex justify-between px-3 py-2 text-xs font-bold cursor-pointer"><span>${escapeHtml(cat)}</span><span>${formatINR(amt)} ▼</span></summary><div class="px-3 pb-2 pt-1 border-t bg-white text-xs">${Object.entries(catMemberSpend[cat] || {}).map(([mid, ma]) => `<div class="flex justify-between"><span>${escapeHtml(getMemberName(mid))}</span><b>${formatINR(ma)}</b></div>`).join('')}</div></details>`).join('')
+                    : [...members].sort((a, b) => (memberSpend[b.id] || 0) - (memberSpend[a.id] || 0)).map(m => `<details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden"><summary class="flex justify-between px-3 py-2 text-xs font-bold cursor-pointer"><span>${escapeHtml(m.name)}</span><span>${formatINR(memberSpend[m.id] || 0)} ▼</span></summary><div class="px-3 pb-2 pt-1 border-t bg-white text-xs">${Object.entries(memberCatSpend[m.id] || {}).map(([c, ca]) => `<div class="flex justify-between"><span>${escapeHtml(c)}</span><b>${formatINR(ca)}</b></div>`).join('')}</div></details>`).join('');
             }
         };
 
