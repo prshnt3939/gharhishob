@@ -2216,12 +2216,13 @@
             list.forEach(e => {
                 const amt = Number(e.amount) || 0;
                 const p = getEntryPartyName(e);
-                if (!partyMap[p]) partyMap[p] = { in: 0, out: 0, sav: 0, bank: 0, cash: 0 };
+                if (!partyMap[p]) partyMap[p] = { in: 0, out: 0, sav: 0, savTypes: {}, bank: 0, cash: 0 };
                 if (e.type === 'savings') {
                     tSav += amt;
                     partyMap[p].sav += amt;
                     const st = getEntrySavingsType(e);
                     savTypeMap[st] = (savTypeMap[st] || 0) + amt;
+                    partyMap[p].savTypes[st] = (partyMap[p].savTypes[st] || 0) + amt;
                     if (e.stockPnL) tStockPnL += Number(e.stockPnL) || 0;
                 } else {
                     if (e.type === 'inflow') { tIn += amt; partyMap[p].in += amt; }
@@ -2244,6 +2245,8 @@
             const rows = Object.entries(partyMap).sort((a, b) => (Math.abs(b[1].in - b[1].out) + Math.abs(b[1].sav)) - (Math.abs(a[1].in - a[1].out) + Math.abs(a[1].sav)));
             acc.innerHTML = rows.length === 0 ? `<p class="text-xs text-slate-400 text-center py-2">No data for this period.</p>` : rows.map(([p, info]) => {
                 const pNet = info.in - info.out;
+                const savSubRows = Object.entries(info.savTypes || {}).filter(([_, v]) => v !== 0)
+                    .map(([stName, stAmt]) => `<div class="flex justify-between pl-3 text-[11px] text-sky-700/90"><span>└ ${escapeHtml(stName)}</span><span class="font-semibold">${formatINR(stAmt)}</span></div>`).join('');
                 return `<details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
                     <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer list-none">
                         <span class="text-xs font-extrabold text-slate-800">${escapeHtml(p)}</span>
@@ -2253,6 +2256,7 @@
                         <div class="flex justify-between"><span class="text-slate-500">Inflow</span><span class="font-bold text-emerald-600">${formatINR(info.in)}</span></div>
                         <div class="flex justify-between"><span class="text-slate-500">Outflow</span><span class="font-bold text-rose-600">${formatINR(info.out)}</span></div>
                         <div class="flex justify-between"><span class="text-sky-700 font-semibold">Savings (Separate)</span><span class="font-bold text-sky-700">${formatINR(info.sav)}</span></div>
+                        ${savSubRows}
                         <div class="flex justify-between pt-1 border-t border-slate-100"><span class="text-slate-500">Bank Net</span><span class="font-bold">${formatINR(info.bank)}</span></div>
                         <div class="flex justify-between"><span class="text-slate-500">Cash Net</span><span class="font-bold">${formatINR(info.cash)}</span></div>
                     </div>
