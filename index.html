@@ -144,7 +144,6 @@
 
             <!-- ================= MODULE 1: GHAR KHARCH ================= -->
             <main id="module-ghar" class="flex-1 overflow-y-auto px-4 pt-4 pb-24">
-                <!-- VIEW: HOME -->
                 <section id="view-home" class="view-section space-y-4">
                     <div class="bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-900 text-white rounded-2xl p-5 shadow-md">
                         <div class="flex items-start justify-between gap-2">
@@ -201,7 +200,6 @@
                     </div>
                 </section>
 
-                <!-- VIEW: ADD -->
                 <section id="view-add" class="view-section hidden">
                     <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-2.5">
                         <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl">
@@ -258,7 +256,6 @@
                     </div>
                 </section>
 
-                <!-- VIEW: REPORTS -->
                 <section id="view-reports" class="view-section hidden space-y-4">
                     <div class="space-y-2">
                         <div class="flex items-center justify-between gap-2">
@@ -326,7 +323,6 @@
                     </div>
                 </section>
 
-                <!-- VIEW: HISTORY (WITH MULTI-SELECT CHECKBOX DROPDOWNS) -->
                 <section id="view-history" class="view-section hidden space-y-3">
                     <input id="history-search" type="text" oninput="window.renderHistory()" placeholder="Search note or category..." class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                     <div class="grid grid-cols-2 gap-2">
@@ -497,8 +493,6 @@
 
             <!-- ================= MODULE 4: CUSTOM / INVESTMENT LEDGER ================= -->
             <main id="module-custom" class="hidden flex-1 overflow-y-auto px-4 pt-4 pb-24">
-
-                <!-- CUSTOM VIEW: HOME -->
                 <section id="cust-view-home" class="view-section space-y-4">
                     <div class="bg-gradient-to-br from-slate-900 to-teal-950 text-white rounded-2xl p-5 shadow-md">
                         <div class="flex items-start justify-between">
@@ -574,7 +568,6 @@
                     </div>
                 </section>
 
-                <!-- CUSTOM VIEW: ADD FORM -->
                 <section id="cust-view-add" class="view-section hidden">
                     <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
                         <div class="grid grid-cols-3 bg-slate-100 p-1 rounded-xl gap-1">
@@ -631,7 +624,6 @@
                     </div>
                 </section>
 
-                <!-- CUSTOM VIEW: REPORTS -->
                 <section id="cust-view-reports" class="view-section hidden space-y-4">
                     <div class="space-y-2">
                         <div class="flex items-center justify-between gap-2">
@@ -692,7 +684,6 @@
                     </div>
                 </section>
 
-                <!-- CUSTOM VIEW: HISTORY (WITH MULTI-SELECT CHECKBOX DROPDOWNS) -->
                 <section id="cust-view-history" class="view-section hidden space-y-3">
                     <input id="cust-history-search" type="text" oninput="window.renderCustomHistory()" placeholder="Search party name or note..." class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
                     <div class="grid grid-cols-2 gap-2">
@@ -966,7 +957,7 @@
                     <button type="button" onclick="window.handleSignOut()" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-bold border border-rose-200 shrink-0">Sign Out</button>
                 </div>
 
-                <!-- Owner Only: Allowed Friends (Independent Accounts + Feature Permissions) -->
+                <!-- Owner Only: Allowed Friends -->
                 <div id="settings-friends-section" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
                     <div>
                         <p class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">Allowed Friends (Independent Data)</p>
@@ -977,6 +968,15 @@
                         <button type="button" onclick="window.addAllowedFriend()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shrink-0">Add</button>
                     </div>
                     <div id="settings-friends-list" class="space-y-2"></div>
+                </div>
+
+                <!-- Owner Only: Active Users (Last Seen) -->
+                <div id="settings-active-users-section" class="hidden bg-sky-50 border border-sky-200 rounded-2xl p-3.5 space-y-2">
+                    <div>
+                        <p class="text-xs font-extrabold text-sky-900 uppercase tracking-wider">Active Users (Last Seen)</p>
+                        <p class="text-[11px] text-sky-700 mt-0.5">Shows who opened the app (including Anita &amp; Allowed Friends) and when they were last active.</p>
+                    </div>
+                    <div id="settings-active-users-list" class="space-y-1.5"></div>
                 </div>
 
                 <!-- Security PIN & App Lock Settings (Owner Only) -->
@@ -1016,7 +1016,6 @@
             </div>
         </div>
 
-        <!-- Safe Delete / Clear Modal (PIN Required) -->
         <div id="safe-delete-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
             <div class="bg-white w-full max-w-xs rounded-2xl p-5 shadow-2xl space-y-3.5">
                 <div class="text-center">
@@ -1034,7 +1033,6 @@
             </div>
         </div>
 
-        <!-- App Lock Screen Overlay (PIN) -->
         <div id="app-lock-screen" class="fixed inset-0 bg-slate-950 text-white z-[100] hidden flex-col items-center justify-center p-6 text-center">
             <div class="w-16 h-16 rounded-2xl bg-emerald-600 flex items-center justify-center shadow-lg mb-4">
                 <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -1111,6 +1109,7 @@
         let customLedgers = [];
         let customEntries = [];
         let allowedFriends = [];
+        let activeUsersMap = {};
         let currentFriendPerms = { transfer: false, investment: false, otherLedgers: false };
         let securitySettings = { pin: '1234', appLockEnabled: false };
         let isAppUnlocked = false;
@@ -1128,13 +1127,7 @@
         let reportBalanceToggle = 'mode';
         let reportExpenseToggle = 'cat';
 
-        // Multi-Select Filter State (empty array = ALL)
-        const msState = {
-            'ghar-members': [],
-            'ghar-cats': [],
-            'cust-parties': [],
-            'cust-types': []
-        };
+        const msState = { 'ghar-members': [], 'ghar-cats': [], 'cust-parties': [], 'cust-types': [] };
         const msConfig = {
             'ghar-members': { defaultLabel: 'All Members', renderFn: () => window.renderHistory() },
             'ghar-cats': { defaultLabel: 'All Categories', renderFn: () => window.renderHistory() },
@@ -1145,19 +1138,13 @@
             'ghar-members': [],
             'ghar-cats': [],
             'cust-parties': [],
-            'cust-types': [
-                { value: 'inflow', label: 'Inflow' },
-                { value: 'outflow', label: 'Outflow' },
-                { value: 'savings', label: 'Savings' }
-            ]
+            'cust-types': [{ value: 'inflow', label: 'Inflow' }, { value: 'outflow', label: 'Outflow' }, { value: 'savings', label: 'Savings' }]
         };
 
         window.toggleMultiSelect = (key) => {
             const targetMenu = document.getElementById(`ms-${key}-menu`);
             const willOpen = targetMenu.classList.contains('hidden');
-            Object.keys(msConfig).forEach(k => {
-                document.getElementById(`ms-${k}-menu`)?.classList.add('hidden');
-            });
+            Object.keys(msConfig).forEach(k => document.getElementById(`ms-${k}-menu`)?.classList.add('hidden'));
             if (willOpen) targetMenu.classList.remove('hidden');
         };
 
@@ -1168,13 +1155,7 @@
             const selected = msState[key] || [];
             optsEl.innerHTML = opts.length === 0
                 ? `<p class="text-[11px] text-slate-400 text-center py-2">No options</p>`
-                : opts.map(o => {
-                    const checked = selected.includes(o.value);
-                    return `<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-xs font-semibold text-slate-700">
-                        <input type="checkbox" value="${escapeHtml(o.value)}" ${checked ? 'checked' : ''} onchange="window.msToggleOption('${key}', this.value, this.checked)" class="w-4 h-4 rounded accent-emerald-600">
-                        <span class="truncate">${escapeHtml(o.label)}</span>
-                    </label>`;
-                }).join('');
+                : opts.map(o => `<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer text-xs font-semibold text-slate-700"><input type="checkbox" value="${escapeHtml(o.value)}" ${selected.includes(o.value) ? 'checked' : ''} onchange="window.msToggleOption('${key}', this.value, this.checked)" class="w-4 h-4 rounded accent-emerald-600"><span class="truncate">${escapeHtml(o.label)}</span></label>`).join('');
             updateMultiSelectLabel(key);
         }
 
@@ -1183,77 +1164,37 @@
             if (!labelEl) return;
             const selected = msState[key] || [];
             const opts = msAvailableOptions[key] || [];
-            if (selected.length === 0 || (opts.length > 0 && selected.length === opts.length)) {
-                labelEl.textContent = msConfig[key].defaultLabel;
-            } else if (selected.length === 1) {
-                const found = opts.find(o => o.value === selected[0]);
-                labelEl.textContent = found ? found.label : msConfig[key].defaultLabel;
-            } else {
-                labelEl.textContent = `${selected.length} Selected`;
-            }
+            if (selected.length === 0 || (opts.length > 0 && selected.length === opts.length)) labelEl.textContent = msConfig[key].defaultLabel;
+            else if (selected.length === 1) { const found = opts.find(o => o.value === selected[0]); labelEl.textContent = found ? found.label : msConfig[key].defaultLabel; }
+            else labelEl.textContent = `${selected.length} Selected`;
         }
 
         window.msToggleOption = (key, val, isChecked) => {
-            const arr = msState[key];
-            const idx = arr.indexOf(val);
+            const arr = msState[key]; const idx = arr.indexOf(val);
             if (isChecked && idx === -1) arr.push(val);
             if (!isChecked && idx !== -1) arr.splice(idx, 1);
-            updateMultiSelectLabel(key);
-            msConfig[key].renderFn();
+            updateMultiSelectLabel(key); msConfig[key].renderFn();
         };
-
-        window.msSelectAll = (key) => {
-            msState[key] = (msAvailableOptions[key] || []).map(o => o.value);
-            renderMultiSelectOptions(key);
-            msConfig[key].renderFn();
-        };
-
-        window.msClear = (key) => {
-            msState[key] = [];
-            renderMultiSelectOptions(key);
-            msConfig[key].renderFn();
-        };
+        window.msSelectAll = (key) => { msState[key] = (msAvailableOptions[key] || []).map(o => o.value); renderMultiSelectOptions(key); msConfig[key].renderFn(); };
+        window.msClear = (key) => { msState[key] = []; renderMultiSelectOptions(key); msConfig[key].renderFn(); };
 
         document.addEventListener('click', (e) => {
-            if (!e.target.closest('.ms-wrap')) {
-                Object.keys(msConfig).forEach(k => {
-                    document.getElementById(`ms-${k}-menu`)?.classList.add('hidden');
-                });
-            }
+            if (!e.target.closest('.ms-wrap')) Object.keys(msConfig).forEach(k => document.getElementById(`ms-${k}-menu`)?.classList.add('hidden'));
         });
 
-        const getTodayISO = () => {
-            const d = new Date();
-            return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
-        };
+        const getTodayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0]; };
         const getCurrentMonthKey = () => getTodayISO().slice(0, 7);
         const formatINR = (num) => '₹' + (Number(num) || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 });
-        const formatDateShort = (iso) => {
-            if (!iso) return '';
-            const [y, m, d] = iso.split('-');
-            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-            return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1]} ${y}`;
-        };
-        const daysUntil = (isoDate) => {
-            if (!isoDate) return 9999;
-            const today = new Date(getTodayISO() + 'T00:00:00');
-            const target = new Date(isoDate + 'T00:00:00');
-            return Math.round((target - today) / (1000 * 60 * 60 * 24));
-        };
-        const formatDueDaysText = (d) => {
-            if (d === 9999) return '';
-            if (d < 0) return `Overdue by ${Math.abs(d)} day${Math.abs(d) === 1 ? '' : 's'}`;
-            if (d === 0) return 'Due Today';
-            return `In ${d} day${d === 1 ? '' : 's'}`;
-        };
+        const formatDateShort = (iso) => { if (!iso) return ''; const [y, m, d] = iso.split('-'); const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']; return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1]} ${y}`; };
+        const daysUntil = (isoDate) => { if (!isoDate) return 9999; const today = new Date(getTodayISO() + 'T00:00:00'); const target = new Date(isoDate + 'T00:00:00'); return Math.round((target - today) / (1000 * 60 * 60 * 24)); };
+        const formatDueDaysText = (d) => { if (d === 9999) return ''; if (d < 0) return `Overdue by ${Math.abs(d)} day${Math.abs(d) === 1 ? '' : 's'}`; if (d === 0) return 'Due Today'; return `In ${d} day${d === 1 ? '' : 's'}`; };
         const escapeHtml = (str) => String(str || '').replace(/[&<>"']/g, s => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[s]));
         const getMemberName = (id) => (members.find(m => m.id === id) || {}).name || 'Unknown';
         const getAllOutflowCategories = () => [...DEFAULT_OUTFLOW_CATEGORIES, ...customOutflowCategories];
         const getAllInflowCategories = () => [...INFLOW_CATEGORIES, ...customInflowCategories];
 
         function setSyncStatus(state) {
-            const dot = document.getElementById('sync-dot');
-            const txt = document.getElementById('sync-text');
+            const dot = document.getElementById('sync-dot'); const txt = document.getElementById('sync-text');
             if (!dot || !txt) return;
             if (state === 'syncing') { dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-pulse'; txt.textContent = 'Syncing...'; }
             else if (state === 'offline') { dot.className = 'w-2 h-2 rounded-full bg-rose-500'; txt.textContent = 'Offline'; }
@@ -1264,12 +1205,9 @@
 
         let toastTimer = null;
         function showToast(msg, isError = false) {
-            const el = document.getElementById('toast');
-            el.textContent = msg;
+            const el = document.getElementById('toast'); el.textContent = msg;
             el.className = `fixed top-20 left-1/2 -translate-x-1/2 z-50 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg ${isError ? 'bg-rose-600' : 'bg-slate-900'}`;
-            el.classList.remove('hidden');
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+            el.classList.remove('hidden'); if (toastTimer) clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
         }
 
         const OWNER_EMAIL = 'prshnt.c@gmail.com';
@@ -1286,6 +1224,41 @@
         const userCol = (colName) => collection(db, 'artifacts', appId, 'users', getWorkspaceUid(), colName);
         const userDoc = (colName, docId) => doc(db, 'artifacts', appId, 'users', getWorkspaceUid(), colName, docId);
         const friendsDocRef = () => doc(db, 'artifacts', appId, 'users', OWNER_WORKSPACE_UID, 'settings', 'allowed_friends');
+        const activeUsersDocRef = () => doc(db, 'artifacts', appId, 'users', OWNER_WORKSPACE_UID, 'settings', 'active_users');
+
+        function formatLastSeen(ts) {
+            if (!ts) return 'Never';
+            const d = new Date(ts);
+            return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + ' • ' + d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        }
+
+        async function recordUserActivity(user) {
+            if (!user || !user.email) return;
+            const emailKey = user.email.toLowerCase().replace(/\./g, '_');
+            const payload = {};
+            payload[emailKey] = {
+                email: user.email.toLowerCase(),
+                name: user.displayName || user.email.split('@')[0],
+                lastSeen: Date.now()
+            };
+            try { await setDoc(activeUsersDocRef(), payload, { merge: true }); } catch (e) {}
+        }
+
+        function renderActiveUsersList() {
+            const listEl = document.getElementById('settings-active-users-list');
+            if (!listEl) return;
+            const users = Object.values(activeUsersMap || {}).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+            listEl.innerHTML = users.length === 0
+                ? `<p class="text-[11px] text-sky-700/70 italic">No activity recorded yet.</p>`
+                : users.map(u => `
+                    <div class="bg-white px-3 py-2 rounded-xl border border-sky-200 flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-800 truncate">${escapeHtml(u.name || u.email)}</p>
+                            <p class="text-[10px] text-slate-500 truncate">${escapeHtml(u.email)}</p>
+                        </div>
+                        <span class="text-[10px] font-bold text-sky-700 shrink-0">${formatLastSeen(u.lastSeen)}</span>
+                    </div>`).join('');
+        }
 
         function normalizeFriendList(data) {
             const rawEmails = (data && Array.isArray(data.emails)) ? data.emails : [];
@@ -1304,6 +1277,8 @@
             if (addLedgerWrap) addLedgerWrap.classList.toggle('hidden', !canUseInvestment());
             const friendsSec = document.getElementById('settings-friends-section');
             if (friendsSec) friendsSec.classList.toggle('hidden', !isOwner());
+            const activeUsersSec = document.getElementById('settings-active-users-section');
+            if (activeUsersSec) activeUsersSec.classList.toggle('hidden', !isOwner());
             const securitySec = document.getElementById('settings-security-section');
             if (securitySec) securitySec.classList.toggle('hidden', !isOwner());
             if (!canUseInvestment() && isCustomModule(activeModule)) window.switchModule('ghar');
@@ -1312,9 +1287,7 @@
         }
 
         onAuthStateChanged(auth, async (user) => {
-            unsubscribers.forEach(u => u());
-            unsubscribers = [];
-            currentUser = user;
+            unsubscribers.forEach(u => u()); unsubscribers = []; currentUser = user;
             if (!user) {
                 document.getElementById('auth-screen').classList.remove('hidden');
                 document.getElementById('app-shell').classList.add('hidden');
@@ -1331,20 +1304,16 @@
                         errEl.classList.remove('hidden');
                         document.getElementById('auth-screen').classList.remove('hidden');
                         document.getElementById('app-shell').classList.add('hidden');
-                        await signOut(auth);
-                        return;
+                        await signOut(auth); return;
                     }
                     currentFriendPerms = { transfer: match.transfer, investment: match.investment, otherLedgers: match.otherLedgers };
                 } catch (e) {
                     const errEl = document.getElementById('auth-error-msg');
                     errEl.textContent = 'Access Denied: Unable to verify access permission.';
                     errEl.classList.remove('hidden');
-                    await signOut(auth);
-                    return;
+                    await signOut(auth); return;
                 }
-            } else {
-                currentFriendPerms = { transfer: false, investment: false, otherLedgers: false };
-            }
+            } else { currentFriendPerms = { transfer: false, investment: false, otherLedgers: false }; }
 
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-shell').classList.remove('hidden');
@@ -1354,204 +1323,87 @@
 
             applyPermissionUI();
             renderMultiSelectOptions('cust-types');
+            recordUserActivity(user);
             startListeners();
         });
 
         window.handleGoogleSignIn = async () => {
-            const errEl = document.getElementById('auth-error-msg');
-            errEl.classList.add('hidden');
+            const errEl = document.getElementById('auth-error-msg'); errEl.classList.add('hidden');
             try { await signInWithPopup(auth, googleProvider); }
             catch (err) { errEl.textContent = err.message || 'Sign-in failed.'; errEl.classList.remove('hidden'); }
         };
         window.handleSignOut = async () => { window.closeSettingsModal(); try { await signOut(auth); } catch (e) { showToast('Sign out failed', true); } };
 
         function startListeners() {
-            if (!currentUser) return;
-            setSyncStatus('syncing');
-
-            unsubscribers.push(onSnapshot(userDoc('settings', 'members'), (snap) => {
-                members = (snap.exists() && Array.isArray(snap.data().list)) ? snap.data().list : [...DEFAULT_MEMBERS];
-                populateHistoryMemberFilter();
-                renderDashboard(); renderAddForm(); renderReports(); setSyncStatus('synced');
-            }, () => { setSyncStatus('synced'); }));
-
-            unsubscribers.push(onSnapshot(userDoc('settings', 'categories'), (snap) => {
-                const data = snap.exists() ? snap.data() : {};
-                customOutflowCategories = Array.isArray(data.outflow) ? data.outflow : [];
-                customInflowCategories = Array.isArray(data.inflow) ? data.inflow : [];
-                renderCategoryPills();
-                populateHistoryCategoryFilter();
-            }, () => {}));
-
-            unsubscribers.push(onSnapshot(userDoc('settings', 'ledger_names'), (snap) => {
-                const data = snap.exists() ? snap.data() : {};
-                defaultLedgerNames = {
-                    ghar: (data.ghar && data.ghar.trim()) ? data.ghar.trim() : 'Ghar Kharch',
-                    jamin: (data.jamin && data.jamin.trim()) ? data.jamin.trim() : 'Jamin Hishob',
-                    rent: (data.rent && data.rent.trim()) ? data.rent.trim() : 'Rent Agreements'
-                };
-                renderDropdownMenu(); updateHeaderTitle();
-            }, () => {}));
-
-            unsubscribers.push(onSnapshot(userCol('transactions'), (snap) => {
-                transactions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                populateHistoryCategoryFilter();
-                renderDashboard(); renderReports(); renderHistory(); updateGlobalRentAlerts(); setSyncStatus('synced');
-            }, () => {}));
-
-            unsubscribers.push(onSnapshot(userCol('land_deals'), (snap) => {
-                landDeals = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                renderJaminList(); if (activePlotId) renderPlotDetail();
-            }, () => {}));
-
-            unsubscribers.push(onSnapshot(userCol('land_entries'), (snap) => {
-                landEntries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                renderJaminList(); if (activePlotId) renderPlotDetail();
-            }, () => {}));
-
-            unsubscribers.push(onSnapshot(userCol('rent_agreements'), (snap) => {
-                rentAgreements = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                renderRentAgreements(); updateGlobalRentAlerts();
-            }, () => {}));
-
-            unsubscribers.push(onSnapshot(userCol('custom_ledgers'), (snap) => {
-                customLedgers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                renderDropdownMenu(); updateHeaderTitle();
-            }, () => {}));
-
-            unsubscribers.push(onSnapshot(userCol('custom_entries'), (snap) => {
-                customEntries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-                if (isCustomModule(activeModule)) renderCustomLedger();
-                updateGlobalRentAlerts();
-            }, () => {}));
-
+            if (!currentUser) return; setSyncStatus('syncing');
+            unsubscribers.push(onSnapshot(userDoc('settings', 'members'), (snap) => { members = (snap.exists() && Array.isArray(snap.data().list)) ? snap.data().list : [...DEFAULT_MEMBERS]; populateHistoryMemberFilter(); renderDashboard(); renderAddForm(); renderReports(); setSyncStatus('synced'); }, () => { setSyncStatus('synced'); }));
+            unsubscribers.push(onSnapshot(userDoc('settings', 'categories'), (snap) => { const data = snap.exists() ? snap.data() : {}; customOutflowCategories = Array.isArray(data.outflow) ? data.outflow : []; customInflowCategories = Array.isArray(data.inflow) ? data.inflow : []; renderCategoryPills(); populateHistoryCategoryFilter(); }, () => {}));
+            unsubscribers.push(onSnapshot(userDoc('settings', 'ledger_names'), (snap) => { const data = snap.exists() ? snap.data() : {}; defaultLedgerNames = { ghar: (data.ghar && data.ghar.trim()) ? data.ghar.trim() : 'Ghar Kharch', jamin: (data.jamin && data.jamin.trim()) ? data.jamin.trim() : 'Jamin Hishob', rent: (data.rent && data.rent.trim()) ? data.rent.trim() : 'Rent Agreements' }; renderDropdownMenu(); updateHeaderTitle(); }, () => {}));
+            unsubscribers.push(onSnapshot(userCol('transactions'), (snap) => { transactions = snap.docs.map(d => ({ id: d.id, ...d.data() })); populateHistoryCategoryFilter(); renderDashboard(); renderReports(); renderHistory(); updateGlobalRentAlerts(); setSyncStatus('synced'); }, () => {}));
+            unsubscribers.push(onSnapshot(userCol('land_deals'), (snap) => { landDeals = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderJaminList(); if (activePlotId) renderPlotDetail(); }, () => {}));
+            unsubscribers.push(onSnapshot(userCol('land_entries'), (snap) => { landEntries = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderJaminList(); if (activePlotId) renderPlotDetail(); }, () => {}));
+            unsubscribers.push(onSnapshot(userCol('rent_agreements'), (snap) => { rentAgreements = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderRentAgreements(); updateGlobalRentAlerts(); }, () => {}));
+            unsubscribers.push(onSnapshot(userCol('custom_ledgers'), (snap) => { customLedgers = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderDropdownMenu(); updateHeaderTitle(); }, () => {}));
+            unsubscribers.push(onSnapshot(userCol('custom_entries'), (snap) => { customEntries = snap.docs.map(d => ({ id: d.id, ...d.data() })); if (isCustomModule(activeModule)) renderCustomLedger(); updateGlobalRentAlerts(); }, () => {}));
             if (isOwner()) {
-                unsubscribers.push(onSnapshot(friendsDocRef(), (snap) => {
-                    allowedFriends = snap.exists() ? normalizeFriendList(snap.data()) : [];
-                    renderAllowedFriendsList();
-                }, () => {}));
-
+                unsubscribers.push(onSnapshot(friendsDocRef(), (snap) => { allowedFriends = snap.exists() ? normalizeFriendList(snap.data()) : []; renderAllowedFriendsList(); }, () => {}));
+                unsubscribers.push(onSnapshot(activeUsersDocRef(), (snap) => { activeUsersMap = snap.exists() ? snap.data() : {}; renderActiveUsersList(); }, () => {}));
                 unsubscribers.push(onSnapshot(userDoc('settings', 'security'), (snap) => {
-                    if (snap.exists()) {
-                        const d = snap.data();
-                        securitySettings = {
-                            pin: (d.pin && String(d.pin).trim()) ? String(d.pin).trim() : '1234',
-                            appLockEnabled: Boolean(d.appLockEnabled)
-                        };
-                    }
-                    const tog = document.getElementById('setting-applock-toggle');
-                    if (tog) tog.checked = securitySettings.appLockEnabled;
-                    if (securitySettings.appLockEnabled && !isAppUnlocked) {
-                        const lockEl = document.getElementById('app-lock-screen');
-                        lockEl.classList.remove('hidden');
-                        lockEl.classList.add('flex');
-                    }
+                    if (snap.exists()) { const d = snap.data(); securitySettings = { pin: (d.pin && String(d.pin).trim()) ? String(d.pin).trim() : '1234', appLockEnabled: Boolean(d.appLockEnabled) }; }
+                    const tog = document.getElementById('setting-applock-toggle'); if (tog) tog.checked = securitySettings.appLockEnabled;
+                    if (securitySettings.appLockEnabled && !isAppUnlocked) { const lockEl = document.getElementById('app-lock-screen'); lockEl.classList.remove('hidden'); lockEl.classList.add('flex'); }
                 }, () => {}));
             }
         }
 
         window.saveSecuritySettings = async () => {
             if (!currentUser || !isOwner()) { showToast('Only owner can change PIN', true); return; }
-            const pinInp = document.getElementById('setting-security-pin');
-            const tog = document.getElementById('setting-applock-toggle');
+            const pinInp = document.getElementById('setting-security-pin'); const tog = document.getElementById('setting-applock-toggle');
             const newPin = (pinInp && pinInp.value.trim()) ? pinInp.value.trim() : securitySettings.pin;
             const enabled = tog ? tog.checked : securitySettings.appLockEnabled;
             if (newPin.length < 4) { showToast('PIN must be at least 4 digits', true); return; }
-            try {
-                await setDoc(userDoc('settings', 'security'), { pin: newPin, appLockEnabled: enabled });
-                securitySettings = { pin: newPin, appLockEnabled: enabled };
-                if (pinInp) pinInp.value = '';
-                isAppUnlocked = true;
-                showToast('Security PIN & App Lock saved!');
-            } catch (e) { showToast('Failed to save security settings', true); }
+            try { await setDoc(userDoc('settings', 'security'), { pin: newPin, appLockEnabled: enabled }); securitySettings = { pin: newPin, appLockEnabled: enabled }; if (pinInp) pinInp.value = ''; isAppUnlocked = true; showToast('Security PIN & App Lock saved!'); } catch (e) { showToast('Failed to save security settings', true); }
         };
 
         window.verifyAppLockPin = () => {
-            const inp = document.getElementById('app-lock-input');
-            const err = document.getElementById('app-lock-error');
-            if ((inp.value || '').trim() === securitySettings.pin) {
-                isAppUnlocked = true;
-                err.classList.add('hidden');
-                inp.value = '';
-                const lockEl = document.getElementById('app-lock-screen');
-                lockEl.classList.add('hidden');
-                lockEl.classList.remove('flex');
-            } else {
-                err.classList.remove('hidden');
-                inp.value = '';
-            }
+            const inp = document.getElementById('app-lock-input'); const err = document.getElementById('app-lock-error');
+            if ((inp.value || '').trim() === securitySettings.pin) { isAppUnlocked = true; err.classList.add('hidden'); inp.value = ''; const lockEl = document.getElementById('app-lock-screen'); lockEl.classList.add('hidden'); lockEl.classList.remove('flex'); }
+            else { err.classList.remove('hidden'); inp.value = ''; }
         };
 
         function renderAllowedFriendsList() {
-            const listEl = document.getElementById('settings-friends-list');
-            if (!listEl) return;
-            listEl.innerHTML = allowedFriends.length === 0
-                ? `<p class="text-[11px] text-emerald-700/70 italic">No friends added yet.</p>`
-                : allowedFriends.map(f => `
-                    <div class="bg-white px-3 py-2.5 rounded-xl border border-emerald-200 text-xs space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="font-bold text-slate-800 truncate">${escapeHtml(f.email)}</span>
-                            <button type="button" onclick="window.removeAllowedFriend('${escapeHtml(f.email)}')" class="text-rose-600 font-bold text-[11px] shrink-0">Remove</button>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-3 pt-1.5 border-t border-slate-100 text-[11px] font-semibold text-slate-600">
-                            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${f.transfer ? 'checked' : ''} onchange="window.toggleFriendPerm('${escapeHtml(f.email)}','transfer',this.checked)" class="w-3.5 h-3.5 accent-emerald-600 rounded"> Transfer</label>
-                            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${f.investment ? 'checked' : ''} onchange="window.toggleFriendPerm('${escapeHtml(f.email)}','investment',this.checked)" class="w-3.5 h-3.5 accent-teal-600 rounded"> Investment</label>
-                            <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${f.otherLedgers ? 'checked' : ''} onchange="window.toggleFriendPerm('${escapeHtml(f.email)}','otherLedgers',this.checked)" class="w-3.5 h-3.5 accent-indigo-600 rounded"> Other Ledgers</label>
-                        </div>
-                    </div>`).join('');
+            const listEl = document.getElementById('settings-friends-list'); if (!listEl) return;
+            listEl.innerHTML = allowedFriends.length === 0 ? `<p class="text-[11px] text-emerald-700/70 italic">No friends added yet.</p>` : allowedFriends.map(f => `
+                <div class="bg-white px-3 py-2.5 rounded-xl border border-emerald-200 text-xs space-y-2">
+                    <div class="flex items-center justify-between gap-2"><span class="font-bold text-slate-800 truncate">${escapeHtml(f.email)}</span><button type="button" onclick="window.removeAllowedFriend('${escapeHtml(f.email)}')" class="text-rose-600 font-bold text-[11px] shrink-0">Remove</button></div>
+                    <div class="flex flex-wrap items-center gap-3 pt-1.5 border-t border-slate-100 text-[11px] font-semibold text-slate-600">
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${f.transfer ? 'checked' : ''} onchange="window.toggleFriendPerm('${escapeHtml(f.email)}','transfer',this.checked)" class="w-3.5 h-3.5 accent-emerald-600 rounded"> Transfer</label>
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${f.investment ? 'checked' : ''} onchange="window.toggleFriendPerm('${escapeHtml(f.email)}','investment',this.checked)" class="w-3.5 h-3.5 accent-teal-600 rounded"> Investment</label>
+                        <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" ${f.otherLedgers ? 'checked' : ''} onchange="window.toggleFriendPerm('${escapeHtml(f.email)}','otherLedgers',this.checked)" class="w-3.5 h-3.5 accent-indigo-600 rounded"> Other Ledgers</label>
+                    </div>
+                </div>`).join('');
         }
+        async function saveAllowedFriendsList(updatedList) { const emails = updatedList.map(f => f.email); const perms = {}; updatedList.forEach(f => { perms[f.email] = { transfer: Boolean(f.transfer), investment: Boolean(f.investment), otherLedgers: Boolean(f.otherLedgers) }; }); await setDoc(friendsDocRef(), { emails, perms }); }
+        window.addAllowedFriend = async () => { if (!isOwner()) return; const inp = document.getElementById('new-friend-email'); const email = (inp.value || '').trim().toLowerCase(); if (!email || !email.includes('@')) { showToast('Enter valid Gmail', true); return; } if (allowedFriends.some(f => f.email === email)) { showToast('Already added'); return; } try { await saveAllowedFriendsList([...allowedFriends, { email, transfer: false, investment: false, otherLedgers: false }]); inp.value = ''; showToast(`${email} added!`); } catch (e) { showToast('Failed', true); } };
+        window.toggleFriendPerm = async (email, key, val) => { if (!isOwner()) return; try { await saveAllowedFriendsList(allowedFriends.map(f => f.email === email ? { ...f, [key]: Boolean(val) } : f)); showToast('Permission updated!'); } catch (e) { showToast('Failed', true); } };
+        window.removeAllowedFriend = async (email) => { if (!isOwner()) return; try { await saveAllowedFriendsList(allowedFriends.filter(f => f.email !== email)); showToast('Removed!'); } catch (e) { showToast('Failed', true); } };
 
-        async function saveAllowedFriendsList(updatedList) {
-            const emails = updatedList.map(f => f.email);
-            const perms = {};
-            updatedList.forEach(f => { perms[f.email] = { transfer: Boolean(f.transfer), investment: Boolean(f.investment), otherLedgers: Boolean(f.otherLedgers) }; });
-            await setDoc(friendsDocRef(), { emails, perms });
-        }
-
-        window.addAllowedFriend = async () => {
-            if (!isOwner()) return;
-            const inp = document.getElementById('new-friend-email');
-            const email = (inp.value || '').trim().toLowerCase();
-            if (!email || !email.includes('@')) { showToast('Enter valid Gmail', true); return; }
-            if (allowedFriends.some(f => f.email === email)) { showToast('Already added'); return; }
-            try { await saveAllowedFriendsList([...allowedFriends, { email, transfer: false, investment: false, otherLedgers: false }]); inp.value = ''; showToast(`${email} added!`); } catch (e) { showToast('Failed', true); }
-        };
-
-        window.toggleFriendPerm = async (email, key, val) => {
-            if (!isOwner()) return;
-            try { await saveAllowedFriendsList(allowedFriends.map(f => f.email === email ? { ...f, [key]: Boolean(val) } : f)); showToast('Permission updated!'); } catch (e) { showToast('Failed', true); }
-        };
-
-        window.removeAllowedFriend = async (email) => {
-            if (!isOwner()) return;
-            try { await saveAllowedFriendsList(allowedFriends.filter(f => f.email !== email)); showToast('Removed!'); } catch (e) { showToast('Failed', true); }
-        };
-
-        // ================= TRANSFER FUNDS (OWNER OR PERMITTED FRIEND) =================
         window.openTransferModal = (defaultDir = 'ghar_member_to_member') => {
             if (!canUseTransfer()) { showToast('Not authorized', true); return; }
             document.getElementById('tr-direction').value = defaultDir;
             const lSel = document.getElementById('tr-ledger-select');
             lSel.innerHTML = customLedgers.map(l => `<option value="${l.id}">${escapeHtml(l.name)}</option>`).join('');
             if (isCustomModule(activeModule)) lSel.value = activeModule;
-
             const mOpts = members.map(m => `<option value="${m.id}">${escapeHtml(m.name)}</option>`).join('');
             document.getElementById('tr-member-select').innerHTML = mOpts;
             document.getElementById('tr-from-member-select').innerHTML = mOpts;
             document.getElementById('tr-to-member-select').innerHTML = mOpts;
-            if (members.length > 1) {
-                document.getElementById('tr-from-member-select').value = members[0].id;
-                document.getElementById('tr-to-member-select').value = members[1].id;
-            }
-            document.getElementById('tr-amount').value = '';
-            document.getElementById('tr-date').value = getTodayISO();
-            document.getElementById('tr-note').value = '';
-            document.getElementById('tr-party').value = 'SELF';
-            const scInp = document.getElementById('tr-stock-cost');
-            if (scInp) scInp.value = '';
+            if (members.length > 1) { document.getElementById('tr-from-member-select').value = members[0].id; document.getElementById('tr-to-member-select').value = members[1].id; }
+            document.getElementById('tr-amount').value = ''; document.getElementById('tr-date').value = getTodayISO();
+            document.getElementById('tr-note').value = ''; document.getElementById('tr-party').value = 'SELF';
+            const scInp = document.getElementById('tr-stock-cost'); if (scInp) scInp.value = '';
             window.onTransferDirectionChange();
-            document.getElementById('transfer-modal').classList.remove('hidden');
-            document.getElementById('transfer-modal').classList.add('flex');
+            document.getElementById('transfer-modal').classList.remove('hidden'); document.getElementById('transfer-modal').classList.add('flex');
         };
         window.closeTransferModal = () => { document.getElementById('transfer-modal').classList.add('hidden'); document.getElementById('transfer-modal').classList.remove('flex'); };
         window.onTransferDirectionChange = () => {
@@ -1567,17 +1419,12 @@
             document.getElementById('tr-member-wrap').classList.toggle('hidden', isIntra || !involvesGhar);
             document.getElementById('tr-sav-type-wrap').classList.toggle('hidden', isIntra);
             document.getElementById('tr-stock-cost-wrap')?.classList.toggle('hidden', !isStockWithdraw);
-
             const availEl = document.getElementById('tr-sav-available');
             if (availEl) {
-                if (isIntra) {
-                    availEl.classList.add('hidden');
-                } else {
+                if (isIntra) availEl.classList.add('hidden');
+                else {
                     const ledgerId = document.getElementById('tr-ledger-select').value;
-                    let avail = 0;
-                    customEntries.filter(e => e.ledgerId === ledgerId && e.type === 'savings').forEach(e => {
-                        if (getEntrySavingsType(e) === savType) avail += Number(e.amount) || 0;
-                    });
+                    let avail = 0; customEntries.filter(e => e.ledgerId === ledgerId && e.type === 'savings').forEach(e => { if (getEntrySavingsType(e) === savType) avail += Number(e.amount) || 0; });
                     availEl.textContent = `Available ${savType}: ${formatINR(avail)}`;
                     availEl.className = `text-[10px] font-bold mt-1 px-1 ${avail < 0 ? 'text-rose-600' : 'text-sky-700'}`;
                     availEl.classList.remove('hidden');
@@ -1587,10 +1434,8 @@
 
         async function deleteLinkedTransferPair(groupId) {
             if (!groupId) return;
-            const txMatches = transactions.filter(t => t.transferGroupId === groupId);
-            for (const t of txMatches) await deleteDoc(userDoc('transactions', t.id));
-            const ceMatches = customEntries.filter(e => e.transferGroupId === groupId);
-            for (const e of ceMatches) await deleteDoc(userDoc('custom_entries', e.id));
+            for (const t of transactions.filter(t => t.transferGroupId === groupId)) await deleteDoc(userDoc('transactions', t.id));
+            for (const e of customEntries.filter(e => e.transferGroupId === groupId)) await deleteDoc(userDoc('custom_entries', e.id));
         }
 
         window.executeTransfer = async () => {
@@ -1602,25 +1447,13 @@
             const date = document.getElementById('tr-date').value || getTodayISO();
             const note = document.getElementById('tr-note').value.trim();
             const groupId = 'tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-
             setSyncStatus('syncing');
             try {
                 if (dir === 'ghar_member_to_member') {
-                    const fromId = document.getElementById('tr-from-member-select').value;
-                    const toId = document.getElementById('tr-to-member-select').value;
+                    const fromId = document.getElementById('tr-from-member-select').value; const toId = document.getElementById('tr-to-member-select').value;
                     if (fromId === toId) { showToast('Select two different members', true); setSyncStatus('synced'); return; }
-                    const fromName = getMemberName(fromId);
-                    const toName = getMemberName(toId);
-                    await addDoc(userCol('transactions'), {
-                        type: 'outflow', mode, memberId: fromId, category: 'Transfer',
-                        amount, date, note: note ? `${note} (To ${toName})` : `Transfer to ${toName}`,
-                        transferGroupId: groupId, createdAt: Date.now(), addedBy: (currentUser.email || '').toLowerCase(), seenByOwner: isOwner()
-                    });
-                    await addDoc(userCol('transactions'), {
-                        type: 'inflow', mode, memberId: toId, category: 'Transfer',
-                        amount, date, note: note ? `${note} (From ${fromName})` : `Transfer from ${fromName}`,
-                        transferGroupId: groupId, createdAt: Date.now() + 1, addedBy: (currentUser.email || '').toLowerCase(), seenByOwner: isOwner()
-                    });
+                    await addDoc(userCol('transactions'), { type: 'outflow', mode, memberId: fromId, category: 'Transfer', amount, date, note: note ? `${note} (To ${getMemberName(toId)})` : `Transfer to ${getMemberName(toId)}`, transferGroupId: groupId, createdAt: Date.now(), addedBy: (currentUser.email || '').toLowerCase(), seenByOwner: isOwner() });
+                    await addDoc(userCol('transactions'), { type: 'inflow', mode, memberId: toId, category: 'Transfer', amount, date, note: note ? `${note} (From ${getMemberName(fromId)})` : `Transfer from ${getMemberName(fromId)}`, transferGroupId: groupId, createdAt: Date.now() + 1, addedBy: (currentUser.email || '').toLowerCase(), seenByOwner: isOwner() });
                 } else {
                     const ledgerId = document.getElementById('tr-ledger-select').value;
                     if (!ledgerId) { showToast('Create an Investment ledger first', true); setSyncStatus('synced'); return; }
@@ -1631,76 +1464,30 @@
                     const hasStockCost = (savType === 'Stock' && !isNaN(stockCostVal) && stockCostVal > 0);
                     const deductAmt = hasStockCost ? stockCostVal : amount;
                     const stockPnL = hasStockCost ? (amount - stockCostVal) : 0;
-
                     if (dir === 'ghar_to_savings') {
-                        await addDoc(userCol('transactions'), {
-                            type: 'outflow', mode, memberId, category: 'Savings Transfer',
-                            amount, date, note: note || `To Savings (${savType})`, transferGroupId: groupId,
-                            createdAt: Date.now(), addedBy: (currentUser.email || '').toLowerCase(), seenByOwner: isOwner()
-                        });
-                        await addDoc(userCol('custom_entries'), {
-                            ledgerId, type: 'savings', savingsType: savType, mode, amount, partyName,
-                            title: note || `From Ghar Kharch (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() + 1
-                        });
+                        await addDoc(userCol('transactions'), { type: 'outflow', mode, memberId, category: 'Savings Transfer', amount, date, note: note || `To Savings (${savType})`, transferGroupId: groupId, createdAt: Date.now(), addedBy: (currentUser.email || '').toLowerCase(), seenByOwner: isOwner() });
+                        await addDoc(userCol('custom_entries'), { ledgerId, type: 'savings', savingsType: savType, mode, amount, partyName, title: note || `From Ghar Kharch (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() + 1 });
                     } else if (dir === 'savings_to_ghar') {
-                        await addDoc(userCol('custom_entries'), {
-                            ledgerId, type: 'savings', savingsType: savType, mode, amount: -deductAmt, partyName,
-                            stockPnL: stockPnL || 0, title: note || `To Ghar Kharch (${savType})`, date, transferGroupId: groupId, createdAt: Date.now()
-                        });
-                        await addDoc(userCol('transactions'), {
-                            type: 'inflow', mode, memberId, category: 'Savings Return',
-                            amount, date, note: note || `From Savings (${savType})`, transferGroupId: groupId,
-                            createdAt: Date.now() + 1, addedBy: (currentUser.email || '').toLowerCase(), seenByOwner: isOwner()
-                        });
+                        await addDoc(userCol('custom_entries'), { ledgerId, type: 'savings', savingsType: savType, mode, amount: -deductAmt, partyName, stockPnL: stockPnL || 0, title: note || `To Ghar Kharch (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() });
+                        await addDoc(userCol('transactions'), { type: 'inflow', mode, memberId, category: 'Savings Return', amount, date, note: note || `From Savings (${savType})`, transferGroupId: groupId, createdAt: Date.now() + 1, addedBy: (currentUser.email || '').toLowerCase(), seenByOwner: isOwner() });
                     } else if (dir === 'savings_to_inv_outflow') {
-                        await addDoc(userCol('custom_entries'), {
-                            ledgerId, type: 'savings', savingsType: savType, mode, amount: -deductAmt, partyName,
-                            stockPnL: stockPnL || 0, title: note || `To Outflow (${savType})`, date, transferGroupId: groupId, createdAt: Date.now()
-                        });
-                        await addDoc(userCol('custom_entries'), {
-                            ledgerId, type: 'outflow', mode, amount, partyName,
-                            title: note || `From Savings (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() + 1
-                        });
+                        await addDoc(userCol('custom_entries'), { ledgerId, type: 'savings', savingsType: savType, mode, amount: -deductAmt, partyName, stockPnL: stockPnL || 0, title: note || `To Outflow (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() });
+                        await addDoc(userCol('custom_entries'), { ledgerId, type: 'outflow', mode, amount, partyName, title: note || `From Savings (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() + 1 });
                     } else if (dir === 'inv_inflow_to_savings') {
-                        await addDoc(userCol('custom_entries'), {
-                            ledgerId, type: 'inflow', mode, amount, partyName,
-                            title: note || `To Savings (${savType})`, date, transferGroupId: groupId, createdAt: Date.now()
-                        });
-                        await addDoc(userCol('custom_entries'), {
-                            ledgerId, type: 'savings', savingsType: savType, mode, amount, partyName,
-                            title: note || `From Inflow (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() + 1
-                        });
+                        await addDoc(userCol('custom_entries'), { ledgerId, type: 'inflow', mode, amount, partyName, title: note || `To Savings (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() });
+                        await addDoc(userCol('custom_entries'), { ledgerId, type: 'savings', savingsType: savType, mode, amount, partyName, title: note || `From Inflow (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() + 1 });
                     } else if (dir === 'savings_to_inv_inflow') {
-                        await addDoc(userCol('custom_entries'), {
-                            ledgerId, type: 'savings', savingsType: savType, mode, amount: -deductAmt, partyName,
-                            stockPnL: stockPnL || 0, title: note || `To Inflow (${savType})`, date, transferGroupId: groupId, createdAt: Date.now()
-                        });
-                        await addDoc(userCol('custom_entries'), {
-                            ledgerId, type: 'inflow', mode, amount, partyName,
-                            title: note || `From Savings (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() + 1
-                        });
+                        await addDoc(userCol('custom_entries'), { ledgerId, type: 'savings', savingsType: savType, mode, amount: -deductAmt, partyName, stockPnL: stockPnL || 0, title: note || `To Inflow (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() });
+                        await addDoc(userCol('custom_entries'), { ledgerId, type: 'inflow', mode, amount, partyName, title: note || `From Savings (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() + 1 });
                     } else if (dir === 'inv_outflow_to_savings') {
-                        await addDoc(userCol('custom_entries'), {
-                            ledgerId, type: 'outflow', mode, amount: -amount, partyName,
-                            title: note || `Moved to Savings (${savType})`, date, transferGroupId: groupId, createdAt: Date.now()
-                        });
-                        await addDoc(userCol('custom_entries'), {
-                            ledgerId, type: 'savings', savingsType: savType, mode, amount, partyName,
-                            title: note || `From Outflow (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() + 1
-                        });
+                        await addDoc(userCol('custom_entries'), { ledgerId, type: 'outflow', mode, amount: -amount, partyName, title: note || `Moved to Savings (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() });
+                        await addDoc(userCol('custom_entries'), { ledgerId, type: 'savings', savingsType: savType, mode, amount, partyName, title: note || `From Outflow (${savType})`, date, transferGroupId: groupId, createdAt: Date.now() + 1 });
                     }
                 }
-                window.closeTransferModal();
-                setSyncStatus('synced');
-                showToast('Transfer completed!');
-            } catch (e) {
-                console.error(e);
-                setSyncStatus('offline');
-                showToast('Transfer failed', true);
-            }
+                window.closeTransferModal(); setSyncStatus('synced'); showToast('Transfer completed!');
+            } catch (e) { setSyncStatus('offline'); showToast('Transfer failed', true); }
         };
 
-        // ================= GHAR KHARCH: SAVE, EDIT, DELETE & REPORTS =================
         window.saveTransaction = async () => {
             if (!currentUser) { showToast('Please sign in first', true); return; }
             const amount = parseFloat(document.getElementById('entry-amount').value);
@@ -1708,237 +1495,75 @@
             const date = document.getElementById('entry-date').value || getTodayISO();
             const note = document.getElementById('entry-note').value.trim();
             const reminderDate = document.getElementById('entry-reminder-date').value || '';
-
             setSyncStatus('syncing');
             try {
-                const payload = {
-                    type: entryState.type,
-                    mode: entryState.mode,
-                    memberId: entryState.memberId || (members[0] ? members[0].id : 'm1'),
-                    category: entryState.category || 'Other',
-                    amount, date, note, reminderDate, updatedAt: Date.now()
-                };
-                if (editingTxId) {
-                    if (isSharedEditor()) { showToast('You do not have edit permission', true); setSyncStatus('synced'); return; }
-                    await updateDoc(userDoc('transactions', editingTxId), payload);
-                    showToast('Entry updated!');
-                } else {
-                    payload.createdAt = Date.now();
-                    payload.addedBy = (currentUser.email || '').toLowerCase();
-                    payload.addedByName = isSharedEditor() ? 'Anita' : 'Prashant';
-                    payload.seenByOwner = isOwner();
-                    await addDoc(userCol('transactions'), payload);
-                    showToast(reminderDate ? 'Entry & Reminder saved!' : 'Entry saved!');
-                }
-                window.cancelEditTransaction();
-                setSyncStatus('synced');
-                window.switchTab('home');
-            } catch (e) {
-                setSyncStatus('offline');
-                showToast('Failed to save entry', true);
-            }
+                const payload = { type: entryState.type, mode: entryState.mode, memberId: entryState.memberId || (members[0] ? members[0].id : 'm1'), category: entryState.category || 'Other', amount, date, note, reminderDate, updatedAt: Date.now() };
+                if (editingTxId) { if (isSharedEditor()) { showToast('No edit permission', true); setSyncStatus('synced'); return; } await updateDoc(userDoc('transactions', editingTxId), payload); showToast('Entry updated!'); }
+                else { payload.createdAt = Date.now(); payload.addedBy = (currentUser.email || '').toLowerCase(); payload.addedByName = isSharedEditor() ? 'Anita' : 'Prashant'; payload.seenByOwner = isOwner(); await addDoc(userCol('transactions'), payload); showToast('Entry saved!'); }
+                window.cancelEditTransaction(); setSyncStatus('synced'); window.switchTab('home');
+            } catch (e) { setSyncStatus('offline'); showToast('Failed to save entry', true); }
         };
 
         window.startEditTransaction = (id) => {
-            if (isSharedEditor()) { showToast('You do not have edit permission', true); return; }
-            const tx = transactions.find(t => t.id === id);
-            if (!tx) return;
-            editingTxId = tx.id;
-            entryState = { type: tx.type || 'outflow', mode: tx.mode || 'Bank', memberId: tx.memberId || (members[0] ? members[0].id : 'm1'), category: tx.category || 'Other' };
-            window.setEntryType(entryState.type);
-            window.setEntryMode(entryState.mode);
-            entryState.category = tx.category || 'Other';
-            document.getElementById('entry-amount').value = tx.amount || '';
-            document.getElementById('entry-date').value = tx.date || getTodayISO();
-            document.getElementById('entry-note').value = tx.note || '';
-            document.getElementById('entry-reminder-date').value = tx.reminderDate || '';
-            document.getElementById('btn-save-entry').textContent = 'Update Entry';
-            document.getElementById('btn-cancel-edit').classList.remove('hidden');
-            window.switchTab('add');
+            if (isSharedEditor()) { showToast('No edit permission', true); return; }
+            const tx = transactions.find(t => t.id === id); if (!tx) return;
+            editingTxId = tx.id; entryState = { type: tx.type || 'outflow', mode: tx.mode || 'Bank', memberId: tx.memberId || (members[0] ? members[0].id : 'm1'), category: tx.category || 'Other' };
+            window.setEntryType(entryState.type); window.setEntryMode(entryState.mode); entryState.category = tx.category || 'Other';
+            document.getElementById('entry-amount').value = tx.amount || ''; document.getElementById('entry-date').value = tx.date || getTodayISO();
+            document.getElementById('entry-note').value = tx.note || ''; document.getElementById('entry-reminder-date').value = tx.reminderDate || '';
+            document.getElementById('btn-save-entry').textContent = 'Update Entry'; document.getElementById('btn-cancel-edit').classList.remove('hidden'); window.switchTab('add');
         };
-
-        window.cancelEditTransaction = () => {
-            editingTxId = null;
-            document.getElementById('entry-amount').value = '';
-            document.getElementById('entry-note').value = '';
-            document.getElementById('entry-reminder-date').value = '';
-            document.getElementById('entry-date').value = getTodayISO();
-            document.getElementById('btn-save-entry').textContent = 'Save Entry';
-            document.getElementById('btn-cancel-edit').classList.add('hidden');
-        };
-
-        window.clearTxReminder = async (id) => {
-            if (!currentUser) return;
-            try {
-                await updateDoc(userDoc('transactions', id), { reminderDate: '' });
-                showToast('Reminder dismissed');
-                if (!document.getElementById('alerts-modal').classList.contains('hidden')) window.openAlertsModal();
-            } catch (e) { showToast('Failed to dismiss', true); }
-        };
-
-        window.clearCustomReminder = async (id) => {
-            if (!currentUser) return;
-            try {
-                await updateDoc(userDoc('custom_entries', id), { reminderDate: '' });
-                showToast('Reminder dismissed');
-                if (!document.getElementById('alerts-modal').classList.contains('hidden')) window.openAlertsModal();
-            } catch (e) { showToast('Failed to dismiss', true); }
-        };
-
+        window.cancelEditTransaction = () => { editingTxId = null; document.getElementById('entry-amount').value = ''; document.getElementById('entry-note').value = ''; document.getElementById('entry-reminder-date').value = ''; document.getElementById('entry-date').value = getTodayISO(); document.getElementById('btn-save-entry').textContent = 'Save Entry'; document.getElementById('btn-cancel-edit').classList.add('hidden'); };
+        window.clearTxReminder = async (id) => { if (!currentUser) return; try { await updateDoc(userDoc('transactions', id), { reminderDate: '' }); showToast('Reminder dismissed'); if (!document.getElementById('alerts-modal').classList.contains('hidden')) window.openAlertsModal(); } catch (e) {} };
+        window.clearCustomReminder = async (id) => { if (!currentUser) return; try { await updateDoc(userDoc('custom_entries', id), { reminderDate: '' }); showToast('Reminder dismissed'); if (!document.getElementById('alerts-modal').classList.contains('hidden')) window.openAlertsModal(); } catch (e) {} };
         window.requestDeleteTransaction = (id) => {
-            if (isSharedEditor()) { showToast('You do not have delete permission', true); return; }
-            const tx = transactions.find(t => t.id === id);
-            const isLinked = tx && tx.transferGroupId;
-            openConfirm(isLinked ? 'Delete Linked Transfer?' : 'Delete Entry?', isLinked ? 'This will delete BOTH linked entries.' : 'Remove this transaction from cloud backup?', async () => {
-                if (isLinked) await deleteLinkedTransferPair(tx.transferGroupId);
-                else await deleteDoc(userDoc('transactions', id));
-                showToast('Entry deleted');
-            });
+            if (isSharedEditor()) { showToast('No delete permission', true); return; }
+            const tx = transactions.find(t => t.id === id); const isLinked = tx && tx.transferGroupId;
+            openConfirm(isLinked ? 'Delete Linked Transfer?' : 'Delete Entry?', isLinked ? 'This will delete BOTH linked entries.' : 'Remove this transaction?', async () => { if (isLinked) await deleteLinkedTransferPair(tx.transferGroupId); else await deleteDoc(userDoc('transactions', id)); showToast('Entry deleted'); });
         };
 
-        function populateHistoryMemberFilter() {
-            msAvailableOptions['ghar-members'] = members.map(m => ({ value: m.id, label: m.name }));
-            renderMultiSelectOptions('ghar-members');
-        }
-
-        function populateHistoryCategoryFilter() {
-            const catSet = new Set([...getAllOutflowCategories(), ...getAllInflowCategories()]);
-            transactions.forEach(t => { if (t.category) catSet.add(t.category); });
-            msAvailableOptions['ghar-cats'] = [...catSet].sort().map(c => ({ value: c, label: c }));
-            renderMultiSelectOptions('ghar-cats');
-        }
-
+        function populateHistoryMemberFilter() { msAvailableOptions['ghar-members'] = members.map(m => ({ value: m.id, label: m.name })); renderMultiSelectOptions('ghar-members'); }
+        function populateHistoryCategoryFilter() { const catSet = new Set([...getAllOutflowCategories(), ...getAllInflowCategories()]); transactions.forEach(t => { if (t.category) catSet.add(t.category); }); msAvailableOptions['ghar-cats'] = [...catSet].sort().map(c => ({ value: c, label: c })); renderMultiSelectOptions('ghar-cats'); }
         function filterByMonthRange(list, mode, fromMonth, toMonth) {
             if (mode === 'all') return list;
-            if (mode === 'month') {
-                const cm = getCurrentMonthKey();
-                return list.filter(t => t.date && t.date.startsWith(cm));
-            }
-            if (mode === 'custom') {
-                return list.filter(t => {
-                    if (!t.date) return false;
-                    const mk = t.date.slice(0, 7);
-                    if (fromMonth && mk < fromMonth) return false;
-                    if (toMonth && mk > toMonth) return false;
-                    return true;
-                });
-            }
+            if (mode === 'month') { const cm = getCurrentMonthKey(); return list.filter(t => t.date && t.date.startsWith(cm)); }
+            if (mode === 'custom') return list.filter(t => { if (!t.date) return false; const mk = t.date.slice(0, 7); if (fromMonth && mk < fromMonth) return false; if (toMonth && mk > toMonth) return false; return true; });
             return list;
         }
+        function getPeriodLabel(mode, fromMonth, toMonth) { if (mode === 'all') return 'All Time'; if (mode === 'month') return `This Month (${getCurrentMonthKey()})`; if (fromMonth && toMonth) return `${fromMonth} → ${toMonth}`; if (fromMonth) return `From ${fromMonth}`; if (toMonth) return `Up to ${toMonth}`; return 'Custom Range'; }
 
-        function getPeriodLabel(mode, fromMonth, toMonth) {
-            if (mode === 'all') return 'All Time';
-            if (mode === 'month') return `This Month (${getCurrentMonthKey()})`;
-            if (fromMonth && toMonth) return `${fromMonth} → ${toMonth}`;
-            if (fromMonth) return `From ${fromMonth}`;
-            if (toMonth) return `Up to ${toMonth}`;
-            return 'Custom Range';
-        }
-
-        window.onReportFilterChange = () => {
-            const mode = document.getElementById('report-month-filter').value;
-            document.getElementById('report-custom-range').classList.toggle('hidden', mode !== 'custom');
-            if (mode === 'custom') {
-                const cm = getCurrentMonthKey();
-                if (!document.getElementById('report-from-month').value) document.getElementById('report-from-month').value = cm;
-                if (!document.getElementById('report-to-month').value) document.getElementById('report-to-month').value = cm;
-            }
-            window.renderReports();
-        };
-
-        window.onHistoryMonthFilterChange = () => {
-            const mode = document.getElementById('history-month-filter').value;
-            document.getElementById('history-custom-range').classList.toggle('hidden', mode !== 'custom');
-            if (mode === 'custom') {
-                const cm = getCurrentMonthKey();
-                if (!document.getElementById('history-from-month').value) document.getElementById('history-from-month').value = cm;
-                if (!document.getElementById('history-to-month').value) document.getElementById('history-to-month').value = cm;
-            }
-            window.renderHistory();
-        };
-
-        window.setBalanceToggle = (mode) => {
-            reportBalanceToggle = mode;
-            document.getElementById('toggle-mode-to-member').className = mode === 'mode' ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition' : 'px-2.5 py-1 rounded-md text-slate-500 transition';
-            document.getElementById('toggle-member-to-mode').className = mode === 'member' ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition' : 'px-2.5 py-1 rounded-md text-slate-500 transition';
-            window.renderReports();
-        };
-
-        window.setExpenseToggle = (mode) => {
-            reportExpenseToggle = mode;
-            document.getElementById('toggle-cat-to-member').className = mode === 'cat' ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition' : 'px-2.5 py-1 rounded-md text-slate-500 transition';
-            document.getElementById('toggle-member-to-cat').className = mode === 'member' ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition' : 'px-2.5 py-1 rounded-md text-slate-500 transition';
-            window.renderReports();
-        };
+        window.onReportFilterChange = () => { const mode = document.getElementById('report-month-filter').value; document.getElementById('report-custom-range').classList.toggle('hidden', mode !== 'custom'); if (mode === 'custom') { const cm = getCurrentMonthKey(); if (!document.getElementById('report-from-month').value) document.getElementById('report-from-month').value = cm; if (!document.getElementById('report-to-month').value) document.getElementById('report-to-month').value = cm; } window.renderReports(); };
+        window.onHistoryMonthFilterChange = () => { const mode = document.getElementById('history-month-filter').value; document.getElementById('history-custom-range').classList.toggle('hidden', mode !== 'custom'); if (mode === 'custom') { const cm = getCurrentMonthKey(); if (!document.getElementById('history-from-month').value) document.getElementById('history-from-month').value = cm; if (!document.getElementById('history-to-month').value) document.getElementById('history-to-month').value = cm; } window.renderHistory(); };
+        window.setBalanceToggle = (mode) => { reportBalanceToggle = mode; document.getElementById('toggle-mode-to-member').className = mode === 'mode' ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition' : 'px-2.5 py-1 rounded-md text-slate-500 transition'; document.getElementById('toggle-member-to-mode').className = mode === 'member' ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition' : 'px-2.5 py-1 rounded-md text-slate-500 transition'; window.renderReports(); };
+        window.setExpenseToggle = (mode) => { reportExpenseToggle = mode; document.getElementById('toggle-cat-to-member').className = mode === 'cat' ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition' : 'px-2.5 py-1 rounded-md text-slate-500 transition'; document.getElementById('toggle-member-to-cat').className = mode === 'member' ? 'px-2.5 py-1 rounded-md bg-white text-slate-900 shadow-sm transition' : 'px-2.5 py-1 rounded-md text-slate-500 transition'; window.renderReports(); };
 
         window.renderReports = () => {
             const filter = document.getElementById('report-month-filter')?.value || 'month';
-            const fromM = document.getElementById('report-from-month')?.value || '';
-            const toM = document.getElementById('report-to-month')?.value || '';
+            const fromM = document.getElementById('report-from-month')?.value || ''; const toM = document.getElementById('report-to-month')?.value || '';
             const list = filterByMonthRange(transactions, filter, fromM, toM);
-            let totalIn = 0, totalOut = 0;
-            const memberSpend = {}, memberCatSpend = {}, catSpend = {}, catMemberSpend = {};
+            let totalIn = 0, totalOut = 0; const memberSpend = {}, memberCatSpend = {}, catSpend = {}, catMemberSpend = {};
             members.forEach(m => { memberSpend[m.id] = 0; memberCatSpend[m.id] = {}; });
             list.forEach(t => {
                 const amt = Number(t.amount) || 0;
                 if (t.type === 'inflow') totalIn += amt;
-                else {
-                    totalOut += amt;
-                    if (memberSpend[t.memberId] !== undefined) {
-                        memberSpend[t.memberId] += amt;
-                        memberCatSpend[t.memberId][t.category] = (memberCatSpend[t.memberId][t.category] || 0) + amt;
-                    }
-                    catSpend[t.category] = (catSpend[t.category] || 0) + amt;
-                    if (!catMemberSpend[t.category]) catMemberSpend[t.category] = {};
-                    catMemberSpend[t.category][t.memberId] = (catMemberSpend[t.category][t.memberId] || 0) + amt;
-                }
+                else { totalOut += amt; if (memberSpend[t.memberId] !== undefined) { memberSpend[t.memberId] += amt; memberCatSpend[t.memberId][t.category] = (memberCatSpend[t.memberId][t.category] || 0) + amt; } catSpend[t.category] = (catSpend[t.category] || 0) + amt; if (!catMemberSpend[t.category]) catMemberSpend[t.category] = {}; catMemberSpend[t.category][t.memberId] = (catMemberSpend[t.category][t.memberId] || 0) + amt; }
             });
             const net = totalIn - totalOut;
             document.getElementById('report-total-inflow').textContent = formatINR(totalIn);
             document.getElementById('report-total-outflow').textContent = formatINR(totalOut);
             document.getElementById('report-period-label').textContent = getPeriodLabel(filter, fromM, toM);
-            const netEl = document.getElementById('report-net-balance');
-            netEl.textContent = (net >= 0 ? '+' : '') + formatINR(net);
-            netEl.className = `text-lg font-extrabold ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+            const netEl = document.getElementById('report-net-balance'); netEl.textContent = (net >= 0 ? '+' : '') + formatINR(net); netEl.className = `text-lg font-extrabold ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
 
-            const memberCash = {}, memberBank = {};
-            members.forEach(m => { memberCash[m.id] = 0; memberBank[m.id] = 0; });
+            const memberCash = {}, memberBank = {}; members.forEach(m => { memberCash[m.id] = 0; memberBank[m.id] = 0; });
             let totalCashAll = 0, totalBankAll = 0;
-            transactions.forEach(t => {
-                const amt = Number(t.amount) || 0;
-                const signed = t.type === 'inflow' ? amt : -amt;
-                if (t.mode === 'Cash') { totalCashAll += signed; if (memberCash[t.memberId] !== undefined) memberCash[t.memberId] += signed; }
-                else if (t.mode === 'Bank') { totalBankAll += signed; if (memberBank[t.memberId] !== undefined) memberBank[t.memberId] += signed; }
-            });
+            transactions.forEach(t => { const amt = Number(t.amount) || 0; const signed = t.type === 'inflow' ? amt : -amt; if (t.mode === 'Cash') { totalCashAll += signed; if (memberCash[t.memberId] !== undefined) memberCash[t.memberId] += signed; } else if (t.mode === 'Bank') { totalBankAll += signed; if (memberBank[t.memberId] !== undefined) memberBank[t.memberId] += signed; } });
 
             const balAcc = document.getElementById('report-balance-accordion');
             if (balAcc) {
                 balAcc.innerHTML = reportBalanceToggle === 'mode'
-                    ? [{ label: 'Cash in Hand', total: totalCashAll, map: memberCash, bg: 'bg-amber-50/60 border-amber-200' }, { label: 'Bank Account', total: totalBankAll, map: memberBank, bg: 'bg-emerald-50/60 border-emerald-200' }].map(r => `
-                        <details class="group ${r.bg} border rounded-xl overflow-hidden">
-                            <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer list-none">
-                                <span class="text-xs font-extrabold text-slate-800">${r.label}</span>
-                                <span class="text-xs font-extrabold ${r.total >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatINR(r.total)} ▼</span>
-                            </summary>
-                            <div class="px-3 pb-2.5 pt-1 space-y-1 border-t border-white/60">
-                                ${members.map(m => `<div class="flex justify-between text-xs py-0.5"><span>${escapeHtml(m.name)}</span><span class="font-bold">${formatINR(r.map[m.id] || 0)}</span></div>`).join('')}
-                            </div>
-                        </details>`).join('')
-                    : members.map(m => {
-                        const c = memberCash[m.id] || 0, b = memberBank[m.id] || 0;
-                        return `<details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
-                            <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer list-none">
-                                <span class="text-xs font-extrabold text-slate-800">${escapeHtml(m.name)}</span>
-                                <span class="text-xs font-extrabold">${formatINR(c + b)} ▼</span>
-                            </summary>
-                            <div class="px-3 pb-2 pt-1 space-y-1 border-t bg-white text-xs">
-                                <div class="flex justify-between"><span>Cash</span><span class="font-bold">${formatINR(c)}</span></div>
-                                <div class="flex justify-between"><span>Bank</span><span class="font-bold">${formatINR(b)}</span></div>
-                            </div>
-                        </details>`;
-                    }).join('');
+                    ? [{ label: 'Cash in Hand', total: totalCashAll, map: memberCash, bg: 'bg-amber-50/60 border-amber-200' }, { label: 'Bank Account', total: totalBankAll, map: memberBank, bg: 'bg-emerald-50/60 border-emerald-200' }].map(r => `<details class="group ${r.bg} border rounded-xl overflow-hidden"><summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer list-none"><span class="text-xs font-extrabold text-slate-800">${r.label}</span><span class="text-xs font-extrabold ${r.total >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatINR(r.total)} ▼</span></summary><div class="px-3 pb-2.5 pt-1 space-y-1 border-t border-white/60">${members.map(m => `<div class="flex justify-between text-xs py-0.5"><span>${escapeHtml(m.name)}</span><span class="font-bold">${formatINR(r.map[m.id] || 0)}</span></div>`).join('')}</div></details>`).join('')
+                    : members.map(m => { const c = memberCash[m.id] || 0, b = memberBank[m.id] || 0; return `<details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden"><summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer list-none"><span class="text-xs font-extrabold text-slate-800">${escapeHtml(m.name)}</span><span class="text-xs font-extrabold">${formatINR(c + b)} ▼</span></summary><div class="px-3 pb-2 pt-1 space-y-1 border-t bg-white text-xs"><div class="flex justify-between"><span>Cash</span><span class="font-bold">${formatINR(c)}</span></div><div class="flex justify-between"><span>Bank</span><span class="font-bold">${formatINR(b)}</span></div></div></details>`; }).join('');
             }
-
             const expAcc = document.getElementById('report-expense-accordion');
             if (expAcc) {
                 expAcc.innerHTML = reportExpenseToggle === 'cat'
@@ -1948,565 +1573,186 @@
         };
 
         window.renderHistory = () => {
-            const listEl = document.getElementById('history-list');
-            if (!listEl) return;
+            const listEl = document.getElementById('history-list'); if (!listEl) return;
             const q = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
             const fPeriod = document.getElementById('history-month-filter')?.value || 'all';
-            const fFrom = document.getElementById('history-from-month')?.value || '';
-            const fTo = document.getElementById('history-to-month')?.value || '';
-            const selMembers = msState['ghar-members'];
-            const selCats = msState['ghar-cats'];
-            const fMode = document.getElementById('history-filter-mode')?.value || 'all';
-            const fType = document.getElementById('history-filter-type')?.value || 'all';
-
-            const filtered = filterByMonthRange(transactions, fPeriod, fFrom, fTo)
-                .filter(t => selMembers.length === 0 || selMembers.includes(t.memberId))
-                .filter(t => selCats.length === 0 || selCats.includes(t.category))
-                .filter(t => fMode === 'all' || t.mode === fMode)
-                .filter(t => fType === 'all' || t.type === fType)
-                .filter(t => !q || (t.category || '').toLowerCase().includes(q) || (t.note || '').toLowerCase().includes(q))
-                .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
-
-            let fIn = 0, fOut = 0;
-            filtered.forEach(t => { if (t.type === 'inflow') fIn += Number(t.amount)||0; else fOut += Number(t.amount)||0; });
+            const fFrom = document.getElementById('history-from-month')?.value || ''; const fTo = document.getElementById('history-to-month')?.value || '';
+            const selMembers = msState['ghar-members']; const selCats = msState['ghar-cats'];
+            const fMode = document.getElementById('history-filter-mode')?.value || 'all'; const fType = document.getElementById('history-filter-type')?.value || 'all';
+            const filtered = filterByMonthRange(transactions, fPeriod, fFrom, fTo).filter(t => selMembers.length === 0 || selMembers.includes(t.memberId)).filter(t => selCats.length === 0 || selCats.includes(t.category)).filter(t => fMode === 'all' || t.mode === fMode).filter(t => fType === 'all' || t.type === fType).filter(t => !q || (t.category || '').toLowerCase().includes(q) || (t.note || '').toLowerCase().includes(q)).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+            let fIn = 0, fOut = 0; filtered.forEach(t => { if (t.type === 'inflow') fIn += Number(t.amount)||0; else fOut += Number(t.amount)||0; });
             const fNet = fIn - fOut;
-            document.getElementById('history-total-inflow').textContent = formatINR(fIn);
-            document.getElementById('history-total-outflow').textContent = formatINR(fOut);
-            const hNet = document.getElementById('history-total-net');
-            hNet.textContent = (fNet >= 0 ? '+' : '') + formatINR(fNet);
-            hNet.className = `text-xs font-extrabold ${fNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-
+            document.getElementById('history-total-inflow').textContent = formatINR(fIn); document.getElementById('history-total-outflow').textContent = formatINR(fOut);
+            const hNet = document.getElementById('history-total-net'); hNet.textContent = (fNet >= 0 ? '+' : '') + formatINR(fNet); hNet.className = `text-xs font-extrabold ${fNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
             listEl.innerHTML = filtered.length === 0 ? `<div class="bg-white rounded-2xl p-6 text-center border border-slate-200 text-xs text-slate-400">No matching entries found.</div>` : filtered.map(tx => {
                 const isAnita = (tx.addedBy || '').toLowerCase() === 'bodkeanita501@gmail.com';
-                return `<div class="${isAnita ? 'bg-purple-50/70 border-purple-300 border-l-4 border-l-purple-600' : 'bg-white border-slate-200'} rounded-2xl p-3.5 border shadow-sm flex items-center justify-between gap-2">
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(tx.category)}</p>
-                            ${isAnita ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-purple-600 text-white shrink-0">By Anita</span>` : ''}
-                            ${tx.transferGroupId ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">⇄ Linked</span>` : ''}
-                            ${tx.reminderDate ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 shrink-0">🔔 ${formatDateShort(tx.reminderDate)}</span>` : ''}
-                        </div>
-                        <p class="text-[11px] text-slate-500 truncate">${escapeHtml(getMemberName(tx.memberId))} • ${tx.mode} • ${formatDateShort(tx.date)}${tx.note ? ' • ' + escapeHtml(tx.note) : ''}</p>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="text-sm font-extrabold ${tx.type === 'inflow' ? 'text-emerald-600' : 'text-rose-600'}">${tx.type === 'inflow' ? '+' : '-'}${formatINR(tx.amount)}</span>
-                        ${!isSharedEditor() ? `<button type="button" onclick="window.startEditTransaction('${tx.id}')" class="text-slate-400 hover:text-emerald-600 p-1 text-sm">✎</button><button type="button" onclick="window.requestDeleteTransaction('${tx.id}')" class="text-slate-300 hover:text-rose-600 p-1">✕</button>` : ''}
-                    </div>
-                </div>`;
+                return `<div class="${isAnita ? 'bg-purple-50/70 border-purple-300 border-l-4 border-l-purple-600' : 'bg-white border-slate-200'} rounded-2xl p-3.5 border shadow-sm flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-1.5"><p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(tx.category)}</p>${isAnita ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-purple-600 text-white shrink-0">By Anita</span>` : ''}${tx.transferGroupId ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">⇄ Linked</span>` : ''}${tx.reminderDate ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 shrink-0">🔔 ${formatDateShort(tx.reminderDate)}</span>` : ''}</div><p class="text-[11px] text-slate-500 truncate">${escapeHtml(getMemberName(tx.memberId))} • ${tx.mode} • ${formatDateShort(tx.date)}${tx.note ? ' • ' + escapeHtml(tx.note) : ''}</p></div><div class="flex items-center gap-1.5 shrink-0"><span class="text-sm font-extrabold ${tx.type === 'inflow' ? 'text-emerald-600' : 'text-rose-600'}">${tx.type === 'inflow' ? '+' : '-'}${formatINR(tx.amount)}</span>${!isSharedEditor() ? `<button type="button" onclick="window.startEditTransaction('${tx.id}')" class="text-slate-400 hover:text-emerald-600 p-1 text-sm">✎</button><button type="button" onclick="window.requestDeleteTransaction('${tx.id}')" class="text-slate-300 hover:text-rose-600 p-1">✕</button>` : ''}</div></div>`;
             }).join('');
         };
 
-        window.exportGharCSV = () => {
-            const list = filterByMonthRange(transactions, document.getElementById('report-month-filter')?.value||'month', document.getElementById('report-from-month')?.value||'', document.getElementById('report-to-month')?.value||'');
-            if (!list.length) { showToast('No data', true); return; }
-            const rows = list.map(t => [t.date, t.type, t.mode, `"${getMemberName(t.memberId)}"`, `"${t.category}"`, `"${(t.note||'').replace(/"/g,'""')}"`, t.amount].join(','));
-            downloadCSV(`${defaultLedgerNames.ghar.replace(/\s+/g,'_')}.csv`, 'Date,Type,Mode,Member,Category,Note,Amount\n' + rows.join('\n'));
-        };
+        window.exportGharCSV = () => { const list = filterByMonthRange(transactions, document.getElementById('report-month-filter')?.value||'month', document.getElementById('report-from-month')?.value||'', document.getElementById('report-to-month')?.value||''); if (!list.length) { showToast('No data', true); return; } downloadCSV(`${defaultLedgerNames.ghar.replace(/\s+/g,'_')}.csv`, 'Date,Type,Mode,Member,Category,Note,Amount\n' + list.map(t => [t.date, t.type, t.mode, `"${getMemberName(t.memberId)}"`, `"${t.category}"`, `"${(t.note||'').replace(/"/g,'""')}"`, t.amount].join(',')).join('\n')); };
 
-        // ================= DYNAMIC MODULE SWITCHER =================
         const isCustomModule = (id) => id !== 'ghar' && id !== 'jamin' && id !== 'rent';
-        window.toggleModuleDropdown = () => {
-            const menu = document.getElementById('module-dropdown-menu');
-            menu.classList.toggle('hidden');
-            if (!menu.classList.contains('hidden')) renderDropdownMenu();
-        };
-        document.addEventListener('click', (e) => {
-            const btn = document.getElementById('module-dropdown-btn');
-            const menu = document.getElementById('module-dropdown-menu');
-            if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) menu.classList.add('hidden');
-        });
+        window.toggleModuleDropdown = () => { const menu = document.getElementById('module-dropdown-menu'); menu.classList.toggle('hidden'); if (!menu.classList.contains('hidden')) renderDropdownMenu(); };
+        document.addEventListener('click', (e) => { const btn = document.getElementById('module-dropdown-btn'); const menu = document.getElementById('module-dropdown-menu'); if (btn && menu && !btn.contains(e.target) && !menu.contains(e.target)) menu.classList.add('hidden'); });
 
         function renderDropdownMenu() {
-            const builtIn = [
-                { id: 'ghar', title: defaultLedgerNames.ghar, sub: 'Family Inflow & Expenses', color: 'bg-emerald-600' }
-            ];
-            if (canUseOtherLedgers()) {
-                builtIn.push(
-                    { id: 'jamin', title: defaultLedgerNames.jamin, sub: 'Land Kharedi & Vikri', color: 'bg-slate-800' },
-                    { id: 'rent', title: defaultLedgerNames.rent, sub: 'Flats & Due Alerts', color: 'bg-indigo-600', badge: getDueRentAlerts().length }
-                );
-            }
+            const builtIn = [{ id: 'ghar', title: defaultLedgerNames.ghar, sub: 'Family Inflow & Expenses', color: 'bg-emerald-600' }];
+            if (canUseOtherLedgers()) builtIn.push({ id: 'jamin', title: defaultLedgerNames.jamin, sub: 'Land Kharedi & Vikri', color: 'bg-slate-800' }, { id: 'rent', title: defaultLedgerNames.rent, sub: 'Flats & Due Alerts', color: 'bg-indigo-600', badge: getDueRentAlerts().length });
             const customItems = canUseInvestment() ? customLedgers.map(l => ({ id: l.id, title: l.name, sub: 'Party / Investment Ledger', color: 'bg-teal-600' })) : [];
-            document.getElementById('module-dropdown-items').innerHTML = [...builtIn, ...customItems].map(item => `
-                <button type="button" onclick="window.switchModule('${item.id}')" class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left transition ${activeModule===item.id?'bg-emerald-50':'hover:bg-slate-50'}">
-                    <span class="w-2.5 h-2.5 rounded-full ${item.color} shrink-0"></span>
-                    <div class="flex-1 min-w-0">
-                        <p class="text-xs font-extrabold ${activeModule===item.id?'text-emerald-700':'text-slate-800'} truncate">${escapeHtml(item.title)}</p>
-                        <p class="text-[10px] text-slate-400 truncate">${escapeHtml(item.sub)}</p>
-                    </div>
-                    ${item.badge ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">${item.badge}</span>` : ''}
-                    ${activeModule===item.id ? `<span class="text-emerald-600 text-xs font-bold">✓</span>` : ''}
-                </button>`).join('');
+            document.getElementById('module-dropdown-items').innerHTML = [...builtIn, ...customItems].map(item => `<button type="button" onclick="window.switchModule('${item.id}')" class="w-full px-3.5 py-2.5 flex items-center gap-3 text-left transition ${activeModule===item.id?'bg-emerald-50':'hover:bg-slate-50'}"><span class="w-2.5 h-2.5 rounded-full ${item.color} shrink-0"></span><div class="flex-1 min-w-0"><p class="text-xs font-extrabold ${activeModule===item.id?'text-emerald-700':'text-slate-800'} truncate">${escapeHtml(item.title)}</p><p class="text-[10px] text-slate-400 truncate">${escapeHtml(item.sub)}</p></div>${item.badge ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">${item.badge}</span>` : ''}${activeModule===item.id ? `<span class="text-emerald-600 text-xs font-bold">✓</span>` : ''}</button>`).join('');
         }
 
         function updateHeaderTitle() {
-            const titleEl = document.getElementById('active-module-title');
-            const iconBox = document.getElementById('active-module-icon');
+            const titleEl = document.getElementById('active-module-title'); const iconBox = document.getElementById('active-module-icon');
             if (activeModule === 'ghar') { titleEl.textContent = defaultLedgerNames.ghar; iconBox.className = 'w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0'; }
             else if (activeModule === 'jamin') { titleEl.textContent = defaultLedgerNames.jamin; iconBox.className = 'w-9 h-9 rounded-xl bg-slate-800 text-white flex items-center justify-center shadow-sm shrink-0'; }
             else if (activeModule === 'rent') { titleEl.textContent = defaultLedgerNames.rent; iconBox.className = 'w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0'; }
-            else {
-                const l = customLedgers.find(x => x.id === activeModule);
-                titleEl.textContent = l ? l.name : 'Custom Ledger';
-                iconBox.className = 'w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm shrink-0';
-            }
+            else { const l = customLedgers.find(x => x.id === activeModule); titleEl.textContent = l ? l.name : 'Custom Ledger'; iconBox.className = 'w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shadow-sm shrink-0'; }
         }
 
         window.switchModule = (modId) => {
             if (!canUseInvestment() && isCustomModule(modId)) { showToast('Not authorized', true); return; }
             if (!canUseOtherLedgers() && (modId === 'jamin' || modId === 'rent')) { showToast('Not authorized', true); return; }
-            activeModule = modId;
-            document.getElementById('module-dropdown-menu').classList.add('hidden');
-            updateHeaderTitle();
-            document.getElementById('module-ghar').classList.toggle('hidden', modId !== 'ghar');
-            document.getElementById('ghar-bottom-nav').classList.toggle('hidden', modId !== 'ghar');
-            document.getElementById('module-jamin').classList.toggle('hidden', modId !== 'jamin');
-            document.getElementById('module-rent').classList.toggle('hidden', modId !== 'rent');
-            document.getElementById('module-custom').classList.toggle('hidden', !isCustomModule(modId));
-            document.getElementById('custom-bottom-nav').classList.toggle('hidden', !isCustomModule(modId));
-            if (modId === 'jamin') renderJaminList();
-            if (modId === 'rent') renderRentAgreements();
-            if (isCustomModule(modId)) {
-                document.getElementById('cust-entry-date').value = getTodayISO();
-                window.switchCustomTab('home');
-                renderCustomLedger();
-            }
+            activeModule = modId; document.getElementById('module-dropdown-menu').classList.add('hidden'); updateHeaderTitle();
+            document.getElementById('module-ghar').classList.toggle('hidden', modId !== 'ghar'); document.getElementById('ghar-bottom-nav').classList.toggle('hidden', modId !== 'ghar');
+            document.getElementById('module-jamin').classList.toggle('hidden', modId !== 'jamin'); document.getElementById('module-rent').classList.toggle('hidden', modId !== 'rent');
+            document.getElementById('module-custom').classList.toggle('hidden', !isCustomModule(modId)); document.getElementById('custom-bottom-nav').classList.toggle('hidden', !isCustomModule(modId));
+            if (modId === 'jamin') renderJaminList(); if (modId === 'rent') renderRentAgreements();
+            if (isCustomModule(modId)) { document.getElementById('cust-entry-date').value = getTodayISO(); window.switchCustomTab('home'); renderCustomLedger(); }
         };
 
-        window.switchTab = (tabName) => {
-            ['home', 'add', 'reports', 'history'].forEach(v => {
-                document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== tabName);
-                const nav = document.getElementById(`nav-${v}`);
-                if (nav) { nav.classList.toggle('text-emerald-600', v === tabName); nav.classList.toggle('text-slate-400', v !== tabName); }
-            });
-            if (tabName === 'add') renderAddForm();
-            if (tabName === 'reports') renderReports();
-            if (tabName === 'history') renderHistory();
-        };
-
-        // ================= CUSTOM / INVESTMENT LEDGER =================
-        window.switchCustomTab = (tabName) => {
-            ['home', 'add', 'reports', 'history'].forEach(v => {
-                document.getElementById(`cust-view-${v}`)?.classList.toggle('hidden', v !== tabName);
-                const nav = document.getElementById(`cust-nav-${v}`);
-                if (nav) { nav.classList.toggle('text-teal-600', v === tabName); nav.classList.toggle('text-slate-400', v !== tabName); }
-            });
-            if (tabName === 'reports') window.renderCustomReports();
-            if (tabName === 'history') window.renderCustomHistory();
-        };
+        window.switchTab = (tabName) => { ['home', 'add', 'reports', 'history'].forEach(v => { document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== tabName); const nav = document.getElementById(`nav-${v}`); if (nav) { nav.classList.toggle('text-emerald-600', v === tabName); nav.classList.toggle('text-slate-400', v !== tabName); } }); if (tabName === 'add') renderAddForm(); if (tabName === 'reports') renderReports(); if (tabName === 'history') renderHistory(); };
+        window.switchCustomTab = (tabName) => { ['home', 'add', 'reports', 'history'].forEach(v => { document.getElementById(`cust-view-${v}`)?.classList.toggle('hidden', v !== tabName); const nav = document.getElementById(`cust-nav-${v}`); if (nav) { nav.classList.toggle('text-teal-600', v === tabName); nav.classList.toggle('text-slate-400', v !== tabName); } }); if (tabName === 'reports') window.renderCustomReports(); if (tabName === 'history') window.renderCustomHistory(); };
         window.custQuickAdd = (type) => { window.setCustomEntryType(type); window.switchCustomTab('add'); setTimeout(() => document.getElementById('cust-entry-party').focus(), 120); };
-        window.setCustomEntryType = (t) => {
-            customEntryType = t;
-            document.getElementById('cust-btn-outflow').className = t === 'outflow' ? 'py-2 rounded-lg text-[11px] font-bold bg-rose-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600';
-            document.getElementById('cust-btn-inflow').className = t === 'inflow' ? 'py-2 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600';
-            document.getElementById('cust-btn-savings').className = t === 'savings' ? 'py-2 rounded-lg text-[11px] font-bold bg-sky-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600';
-            const savWrap = document.getElementById('cust-sav-type-wrap');
-            if (savWrap) savWrap.classList.toggle('hidden', t !== 'savings');
-        };
+        window.setCustomEntryType = (t) => { customEntryType = t; document.getElementById('cust-btn-outflow').className = t === 'outflow' ? 'py-2 rounded-lg text-[11px] font-bold bg-rose-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600'; document.getElementById('cust-btn-inflow').className = t === 'inflow' ? 'py-2 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600'; document.getElementById('cust-btn-savings').className = t === 'savings' ? 'py-2 rounded-lg text-[11px] font-bold bg-sky-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600'; document.getElementById('cust-sav-type-wrap')?.classList.toggle('hidden', t !== 'savings'); };
 
         const getEntryPartyName = (e) => (e.partyName || e.title || 'Unknown').trim();
-        const getEntrySavingsType = (e) => {
-            if (e.savingsType && String(e.savingsType).trim()) return String(e.savingsType).trim();
-            const titleStr = String(e.title || '');
-            const m = titleStr.match(/\((Bank|Cash|Stock|SIP|Other)\)/i);
-            if (m) return m[1];
-            return e.mode || 'Other';
-        };
+        const getEntrySavingsType = (e) => { if (e.savingsType && String(e.savingsType).trim()) return String(e.savingsType).trim(); const m = String(e.title || '').match(/\((Bank|Cash|Stock|SIP|Other)\)/i); return m ? m[1] : (e.mode || 'Other'); };
         const getCustTypeLabel = (t) => t === 'inflow' ? 'Inflow' : (t === 'savings' ? 'Savings' : 'Outflow');
         const getCustAmountClass = (t, amt = 1) => t === 'inflow' ? 'text-emerald-600' : (t === 'savings' ? (amt < 0 ? 'text-rose-600' : 'text-sky-600') : 'text-rose-600');
         const getCustAmountPrefix = (t, amt = 1) => t === 'inflow' ? '+' : (t === 'savings' ? (amt < 0 ? '★ ' : '★ +') : '-');
 
         function renderCustomLedger() {
-            const ledger = customLedgers.find(l => l.id === activeModule);
-            if (!ledger) return;
+            const ledger = customLedgers.find(l => l.id === activeModule); if (!ledger) return;
             document.getElementById('custom-ledger-label').textContent = `${ledger.name} — Total`;
-
             const list = customEntries.filter(e => e.ledgerId === activeModule);
-            let bank = 0, cash = 0, totalIn = 0, totalOut = 0, totalSav = 0, totalStockPnL = 0;
-            const partyMap = {};
+            let totalIn = 0, totalOut = 0, totalSav = 0, totalStockPnL = 0; const partyMap = {};
             list.forEach(e => {
-                const amt = Number(e.amount) || 0;
-                const p = getEntryPartyName(e);
+                const amt = Number(e.amount) || 0; const p = getEntryPartyName(e);
                 if (!partyMap[p]) partyMap[p] = { in: 0, out: 0, sav: 0, net: 0 };
-                if (e.type === 'savings') {
-                    totalSav += amt;
-                    partyMap[p].sav += amt;
-                    if (e.stockPnL) totalStockPnL += Number(e.stockPnL) || 0;
-                } else {
-                    const s = e.type === 'inflow' ? 1 : -1;
-                    if (e.mode === 'Bank') bank += amt * s; else cash += amt * s;
-                    if (e.type === 'inflow') { totalIn += amt; partyMap[p].in += amt; }
-                    else { totalOut += amt; partyMap[p].out += amt; }
-                    partyMap[p].net += amt * s;
-                }
+                if (e.type === 'savings') { totalSav += amt; partyMap[p].sav += amt; if (e.stockPnL) totalStockPnL += Number(e.stockPnL) || 0; }
+                else { const s = e.type === 'inflow' ? 1 : -1; if (e.type === 'inflow') { totalIn += amt; partyMap[p].in += amt; } else { totalOut += amt; partyMap[p].out += amt; } partyMap[p].net += amt * s; }
             });
-
             const inMarket = totalOut - totalIn;
-            const totalInvestment = totalSav + inMarket;
-            document.getElementById('custom-net-balance').textContent = formatINR(totalInvestment);
+            document.getElementById('custom-net-balance').textContent = formatINR(totalSav + inMarket);
             document.getElementById('custom-inmarket-balance').textContent = formatINR(inMarket);
             document.getElementById('custom-savings-summary-balance').textContent = formatINR(totalSav);
-            const pnlBar = document.getElementById('custom-stock-pnl-bar');
-            const pnlVal = document.getElementById('custom-stock-pnl-val');
-            if (pnlBar && pnlVal) {
-                pnlBar.classList.toggle('hidden', totalStockPnL === 0);
-                pnlVal.textContent = (totalStockPnL >= 0 ? '+' : '') + formatINR(totalStockPnL);
-                pnlVal.className = `font-extrabold ${totalStockPnL >= 0 ? 'text-emerald-300' : 'text-rose-300'}`;
-            }
-            document.getElementById('cust-dash-total-in').textContent = formatINR(totalIn);
-            document.getElementById('cust-dash-total-out').textContent = formatINR(totalOut);
-            document.getElementById('cust-dash-total-savings').textContent = formatINR(totalSav);
-
-            const partyNames = Object.keys(partyMap).sort();
-            const dl = document.getElementById('cust-party-datalist');
-            if (dl) dl.innerHTML = partyNames.map(p => `<option value="${escapeHtml(p)}">`).join('');
-
-            msAvailableOptions['cust-parties'] = partyNames.map(p => ({ value: p, label: p }));
-            renderMultiSelectOptions('cust-parties');
-            renderMultiSelectOptions('cust-types');
-
+            const pnlBar = document.getElementById('custom-stock-pnl-bar'); const pnlVal = document.getElementById('custom-stock-pnl-val');
+            if (pnlBar && pnlVal) { pnlBar.classList.toggle('hidden', totalStockPnL === 0); pnlVal.textContent = (totalStockPnL >= 0 ? '+' : '') + formatINR(totalStockPnL); pnlVal.className = `font-extrabold ${totalStockPnL >= 0 ? 'text-emerald-300' : 'text-rose-300'}`; }
+            document.getElementById('cust-dash-total-in').textContent = formatINR(totalIn); document.getElementById('cust-dash-total-out').textContent = formatINR(totalOut); document.getElementById('cust-dash-total-savings').textContent = formatINR(totalSav);
+            const partyNames = Object.keys(partyMap).sort(); const dl = document.getElementById('cust-party-datalist'); if (dl) dl.innerHTML = partyNames.map(p => `<option value="${escapeHtml(p)}">`).join('');
+            msAvailableOptions['cust-parties'] = partyNames.map(p => ({ value: p, label: p })); renderMultiSelectOptions('cust-parties'); renderMultiSelectOptions('cust-types');
             const pEntries = Object.entries(partyMap).sort((a, b) => (Math.abs(b[1].net) + Math.abs(b[1].sav)) - (Math.abs(a[1].net) + Math.abs(a[1].sav))).slice(0, 5);
-            document.getElementById('cust-dash-party-bars').innerHTML = pEntries.length === 0
-                ? `<p class="text-xs text-slate-400 text-center py-2">No parties yet.</p>`
-                : pEntries.map(([name, info]) => `
-                    <div class="flex items-center justify-between text-xs py-1 border-b border-slate-100 last:border-0">
-                        <div>
-                            <p class="font-bold text-slate-800">${escapeHtml(name)}</p>
-                            <p class="text-[10px] text-slate-400">In: ${formatINR(info.in)} • Out: ${formatINR(info.out)}${info.sav !== 0 ? ' • Savings: ' + formatINR(info.sav) : ''}</p>
-                        </div>
-                        <span class="font-extrabold ${info.net >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${info.net >= 0 ? '+' : ''}${formatINR(info.net)}</span>
-                    </div>`).join('');
-
+            document.getElementById('cust-dash-party-bars').innerHTML = pEntries.length === 0 ? `<p class="text-xs text-slate-400 text-center py-2">No parties yet.</p>` : pEntries.map(([name, info]) => `<div class="flex items-center justify-between text-xs py-1 border-b border-slate-100 last:border-0"><div><p class="font-bold text-slate-800">${escapeHtml(name)}</p><p class="text-[10px] text-slate-400">In: ${formatINR(info.in)} • Out: ${formatINR(info.out)}${info.sav !== 0 ? ' • Savings: ' + formatINR(info.sav) : ''}</p></div><span class="font-extrabold ${info.net >= 0 ? 'text-emerald-600' : 'text-rose-600'}">${info.net >= 0 ? '+' : ''}${formatINR(info.net)}</span></div>`).join('');
             const recent = [...list].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 3);
-            document.getElementById('cust-dash-recent-list').innerHTML = recent.length === 0
-                ? `<p class="text-xs text-slate-400 text-center py-3">No entries yet.</p>`
-                : recent.map(e => `
-                    <div class="py-2.5 flex items-center justify-between">
-                        <div class="min-w-0 pr-2">
-                            <p class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(getEntryPartyName(e))}</p>
-                            <p class="text-[11px] text-slate-500 truncate">${getCustTypeLabel(e.type)} • ${e.mode} • ${formatDateShort(e.date)}${e.reminderDate ? ' • 🔔 ' + formatDateShort(e.reminderDate) : ''}</p>
-                        </div>
-                        <span class="text-sm font-bold shrink-0 ${getCustAmountClass(e.type, e.amount)}">${getCustAmountPrefix(e.type, e.amount)}${formatINR(e.amount)}</span>
-                    </div>`).join('');
-
-            window.renderCustomReports();
-            window.renderCustomHistory();
+            document.getElementById('cust-dash-recent-list').innerHTML = recent.length === 0 ? `<p class="text-xs text-slate-400 text-center py-3">No entries yet.</p>` : recent.map(e => `<div class="py-2.5 flex items-center justify-between"><div class="min-w-0 pr-2"><p class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(getEntryPartyName(e))}</p><p class="text-[11px] text-slate-500 truncate">${getCustTypeLabel(e.type)} • ${e.mode} • ${formatDateShort(e.date)}${e.reminderDate ? ' • 🔔 ' + formatDateShort(e.reminderDate) : ''}</p></div><span class="text-sm font-bold shrink-0 ${getCustAmountClass(e.type, e.amount)}">${getCustAmountPrefix(e.type, e.amount)}${formatINR(e.amount)}</span></div>`).join('');
+            window.renderCustomReports(); window.renderCustomHistory();
         }
 
-        window.onCustReportFilterChange = () => {
-            const mode = document.getElementById('cust-report-month-filter').value;
-            document.getElementById('cust-report-custom-range').classList.toggle('hidden', mode !== 'custom');
-            if (mode === 'custom') {
-                const cm = getCurrentMonthKey();
-                if (!document.getElementById('cust-report-from-month').value) document.getElementById('cust-report-from-month').value = cm;
-                if (!document.getElementById('cust-report-to-month').value) document.getElementById('cust-report-to-month').value = cm;
-            }
-            window.renderCustomReports();
-        };
-
+        window.onCustReportFilterChange = () => { const mode = document.getElementById('cust-report-month-filter').value; document.getElementById('cust-report-custom-range').classList.toggle('hidden', mode !== 'custom'); if (mode === 'custom') { const cm = getCurrentMonthKey(); if (!document.getElementById('cust-report-from-month').value) document.getElementById('cust-report-from-month').value = cm; if (!document.getElementById('cust-report-to-month').value) document.getElementById('cust-report-to-month').value = cm; } window.renderCustomReports(); };
         window.renderCustomReports = () => {
             if (!isCustomModule(activeModule)) return;
-            const filter = document.getElementById('cust-report-month-filter')?.value || 'all';
-            const fromM = document.getElementById('cust-report-from-month')?.value || '';
-            const toM = document.getElementById('cust-report-to-month')?.value || '';
+            const filter = document.getElementById('cust-report-month-filter')?.value || 'all'; const fromM = document.getElementById('cust-report-from-month')?.value || ''; const toM = document.getElementById('cust-report-to-month')?.value || '';
             const list = filterByMonthRange(customEntries.filter(e => e.ledgerId === activeModule), filter, fromM, toM);
-            let tIn = 0, tOut = 0, tSav = 0, tStockPnL = 0;
-            const partyMap = {};
-            const savTypeMap = { Bank: 0, Cash: 0, Stock: 0, SIP: 0, Other: 0 };
+            let tIn = 0, tOut = 0, tSav = 0, tStockPnL = 0; const partyMap = {}; const savTypeMap = { Bank: 0, Cash: 0, Stock: 0, SIP: 0, Other: 0 };
             list.forEach(e => {
-                const amt = Number(e.amount) || 0;
-                const p = getEntryPartyName(e);
+                const amt = Number(e.amount) || 0; const p = getEntryPartyName(e);
                 if (!partyMap[p]) partyMap[p] = { in: 0, out: 0, sav: 0, savTypes: {}, bank: 0, cash: 0 };
-                if (e.type === 'savings') {
-                    tSav += amt;
-                    partyMap[p].sav += amt;
-                    const st = getEntrySavingsType(e);
-                    savTypeMap[st] = (savTypeMap[st] || 0) + amt;
-                    partyMap[p].savTypes[st] = (partyMap[p].savTypes[st] || 0) + amt;
-                    if (e.stockPnL) tStockPnL += Number(e.stockPnL) || 0;
-                } else {
-                    if (e.type === 'inflow') { tIn += amt; partyMap[p].in += amt; }
-                    else { tOut += amt; partyMap[p].out += amt; }
-                    const s = e.type === 'inflow' ? amt : -amt;
-                    if (e.mode === 'Bank') partyMap[p].bank += s; else partyMap[p].cash += s;
-                }
+                if (e.type === 'savings') { tSav += amt; partyMap[p].sav += amt; const st = getEntrySavingsType(e); savTypeMap[st] = (savTypeMap[st] || 0) + amt; partyMap[p].savTypes[st] = (partyMap[p].savTypes[st] || 0) + amt; if (e.stockPnL) tStockPnL += Number(e.stockPnL) || 0; }
+                else { if (e.type === 'inflow') { tIn += amt; partyMap[p].in += amt; } else { tOut += amt; partyMap[p].out += amt; } const s = e.type === 'inflow' ? amt : -amt; if (e.mode === 'Bank') partyMap[p].bank += s; else partyMap[p].cash += s; }
             });
-
-            document.getElementById('cust-report-inflow').textContent = formatINR(tIn);
-            document.getElementById('cust-report-outflow').textContent = formatINR(tOut);
-            document.getElementById('cust-report-savings').textContent = formatINR(tSav);
-            document.getElementById('cust-report-period-label').textContent = getPeriodLabel(filter, fromM, toM);
-            const net = tIn - tOut;
-            const netEl = document.getElementById('cust-report-net');
-            netEl.textContent = (net >= 0 ? '+' : '') + formatINR(net);
-            netEl.className = `text-lg font-extrabold ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
-
-            const acc = document.getElementById('cust-report-party-accordion');
+            document.getElementById('cust-report-inflow').textContent = formatINR(tIn); document.getElementById('cust-report-outflow').textContent = formatINR(tOut); document.getElementById('cust-report-savings').textContent = formatINR(tSav); document.getElementById('cust-report-period-label').textContent = getPeriodLabel(filter, fromM, toM);
+            const net = tIn - tOut; const netEl = document.getElementById('cust-report-net'); netEl.textContent = (net >= 0 ? '+' : '') + formatINR(net); netEl.className = `text-lg font-extrabold ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
             const rows = Object.entries(partyMap).sort((a, b) => (Math.abs(b[1].in - b[1].out) + Math.abs(b[1].sav)) - (Math.abs(a[1].in - a[1].out) + Math.abs(a[1].sav)));
-            acc.innerHTML = rows.length === 0 ? `<p class="text-xs text-slate-400 text-center py-2">No data for this period.</p>` : rows.map(([p, info]) => {
+            document.getElementById('cust-report-party-accordion').innerHTML = rows.length === 0 ? `<p class="text-xs text-slate-400 text-center py-2">No data for this period.</p>` : rows.map(([p, info]) => {
                 const pNet = info.in - info.out;
-                const savSubRows = Object.entries(info.savTypes || {}).filter(([_, v]) => v !== 0)
-                    .map(([stName, stAmt]) => `<div class="flex justify-between pl-3 text-[11px] text-sky-700/90"><span>└ ${escapeHtml(stName)}</span><span class="font-semibold">${formatINR(stAmt)}</span></div>`).join('');
-                return `<details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden">
-                    <summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer list-none">
-                        <span class="text-xs font-extrabold text-slate-800">${escapeHtml(p)}</span>
-                        <span class="text-xs font-extrabold ${pNet>=0?'text-emerald-700':'text-rose-600'}">${pNet>=0?'+':''}${formatINR(pNet)} <span class="text-[10px] text-slate-400">▼</span></span>
-                    </summary>
-                    <div class="px-3 pb-2.5 pt-1.5 space-y-1 border-t border-slate-200/70 bg-white text-xs">
-                        <div class="flex justify-between"><span class="text-slate-500">Inflow</span><span class="font-bold text-emerald-600">${formatINR(info.in)}</span></div>
-                        <div class="flex justify-between"><span class="text-slate-500">Outflow</span><span class="font-bold text-rose-600">${formatINR(info.out)}</span></div>
-                        <div class="flex justify-between"><span class="text-sky-700 font-semibold">Savings (Separate)</span><span class="font-bold text-sky-700">${formatINR(info.sav)}</span></div>
-                        ${savSubRows}
-                        <div class="flex justify-between pt-1 border-t border-slate-100"><span class="text-slate-500">Bank Net</span><span class="font-bold">${formatINR(info.bank)}</span></div>
-                        <div class="flex justify-between"><span class="text-slate-500">Cash Net</span><span class="font-bold">${formatINR(info.cash)}</span></div>
-                    </div>
-                </details>`;
+                const savSubRows = Object.entries(info.savTypes || {}).filter(([_, v]) => v !== 0).map(([stName, stAmt]) => `<div class="flex justify-between pl-3 text-[11px] text-sky-700/90"><span>└ ${escapeHtml(stName)}</span><span class="font-semibold">${formatINR(stAmt)}</span></div>`).join('');
+                return `<details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden"><summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer list-none"><span class="text-xs font-extrabold text-slate-800">${escapeHtml(p)}</span><span class="text-xs font-extrabold ${pNet>=0?'text-emerald-700':'text-rose-600'}">${pNet>=0?'+':''}${formatINR(pNet)} <span class="text-[10px] text-slate-400">▼</span></span></summary><div class="px-3 pb-2.5 pt-1.5 space-y-1 border-t border-slate-200/70 bg-white text-xs"><div class="flex justify-between"><span class="text-slate-500">Inflow</span><span class="font-bold text-emerald-600">${formatINR(info.in)}</span></div><div class="flex justify-between"><span class="text-slate-500">Outflow</span><span class="font-bold text-rose-600">${formatINR(info.out)}</span></div><div class="flex justify-between"><span class="text-sky-700 font-semibold">Savings (Separate)</span><span class="font-bold text-sky-700">${formatINR(info.sav)}</span></div>${savSubRows}<div class="flex justify-between pt-1 border-t border-slate-100"><span class="text-slate-500">Bank Net</span><span class="font-bold">${formatINR(info.bank)}</span></div><div class="flex justify-between"><span class="text-slate-500">Cash Net</span><span class="font-bold">${formatINR(info.cash)}</span></div></div></details>`;
             }).join('');
-
             const savTypesEl = document.getElementById('cust-report-savings-types');
-            if (savTypesEl) {
-                const stEntries = Object.entries(savTypeMap).filter(([_, val]) => val !== 0);
-                savTypesEl.innerHTML = stEntries.length === 0
-                    ? `<p class="text-xs text-slate-400 text-center py-2">No savings entries for this period.</p>`
-                    : stEntries.map(([stName, stAmt]) => `
-                        <div class="flex items-center justify-between bg-sky-50/70 border border-sky-200 rounded-xl px-3 py-2 text-xs">
-                            <span class="font-extrabold text-sky-900">${escapeHtml(stName)}</span>
-                            <span class="font-extrabold ${stAmt >= 0 ? 'text-sky-700' : 'text-rose-600'}">${formatINR(stAmt)}</span>
-                        </div>`).join('');
-            }
-            const rPnlBox = document.getElementById('cust-report-stock-pnl-box');
-            const rPnlVal = document.getElementById('cust-report-stock-pnl-val');
-            if (rPnlBox && rPnlVal) {
-                rPnlBox.classList.toggle('hidden', tStockPnL === 0);
-                rPnlVal.textContent = (tStockPnL >= 0 ? '+' : '') + formatINR(tStockPnL);
-                rPnlVal.className = `font-extrabold ${tStockPnL >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-            }
+            if (savTypesEl) { const stEntries = Object.entries(savTypeMap).filter(([_, val]) => val !== 0); savTypesEl.innerHTML = stEntries.length === 0 ? `<p class="text-xs text-slate-400 text-center py-2">No savings entries for this period.</p>` : stEntries.map(([stName, stAmt]) => `<div class="flex items-center justify-between bg-sky-50/70 border border-sky-200 rounded-xl px-3 py-2 text-xs"><span class="font-extrabold text-sky-900">${escapeHtml(stName)}</span><span class="font-extrabold ${stAmt >= 0 ? 'text-sky-700' : 'text-rose-600'}">${formatINR(stAmt)}</span></div>`).join(''); }
+            const rPnlBox = document.getElementById('cust-report-stock-pnl-box'); const rPnlVal = document.getElementById('cust-report-stock-pnl-val');
+            if (rPnlBox && rPnlVal) { rPnlBox.classList.toggle('hidden', tStockPnL === 0); rPnlVal.textContent = (tStockPnL >= 0 ? '+' : '') + formatINR(tStockPnL); rPnlVal.className = `font-extrabold ${tStockPnL >= 0 ? 'text-emerald-400' : 'text-rose-400'}`; }
         };
 
-        window.onCustHistoryFilterChange = () => {
-            const mode = document.getElementById('cust-history-month-filter').value;
-            document.getElementById('cust-history-custom-range').classList.toggle('hidden', mode !== 'custom');
-            if (mode === 'custom') {
-                const cm = getCurrentMonthKey();
-                if (!document.getElementById('cust-history-from-month').value) document.getElementById('cust-history-from-month').value = cm;
-                if (!document.getElementById('cust-history-to-month').value) document.getElementById('cust-history-to-month').value = cm;
-            }
-            window.renderCustomHistory();
-        };
-
+        window.onCustHistoryFilterChange = () => { const mode = document.getElementById('cust-history-month-filter').value; document.getElementById('cust-history-custom-range').classList.toggle('hidden', mode !== 'custom'); if (mode === 'custom') { const cm = getCurrentMonthKey(); if (!document.getElementById('cust-history-from-month').value) document.getElementById('cust-history-from-month').value = cm; if (!document.getElementById('cust-history-to-month').value) document.getElementById('cust-history-to-month').value = cm; } window.renderCustomHistory(); };
         window.renderCustomHistory = () => {
-            const listEl = document.getElementById('custom-entries-list');
-            if (!listEl || !isCustomModule(activeModule)) return;
+            const listEl = document.getElementById('custom-entries-list'); if (!listEl || !isCustomModule(activeModule)) return;
             const q = (document.getElementById('cust-history-search')?.value || '').trim().toLowerCase();
-            const fPeriod = document.getElementById('cust-history-month-filter')?.value || 'all';
-            const fFrom = document.getElementById('cust-history-from-month')?.value || '';
-            const fTo = document.getElementById('cust-history-to-month')?.value || '';
-            const selParties = msState['cust-parties'];
-            const selTypes = msState['cust-types'];
-            const fMode = document.getElementById('cust-history-filter-mode')?.value || 'all';
-
-            const filtered = filterByMonthRange(customEntries.filter(e => e.ledgerId === activeModule), fPeriod, fFrom, fTo)
-                .filter(e => selParties.length === 0 || selParties.includes(getEntryPartyName(e)))
-                .filter(e => selTypes.length === 0 || selTypes.includes(e.type))
-                .filter(e => fMode === 'all' || e.mode === fMode)
-                .filter(e => !q || getEntryPartyName(e).toLowerCase().includes(q) || (e.title || '').toLowerCase().includes(q))
-                .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
-
-            let fIn = 0, fOut = 0, fSav = 0;
-            filtered.forEach(e => {
-                const amt = Number(e.amount) || 0;
-                if (e.type === 'inflow') fIn += amt;
-                else if (e.type === 'savings') fSav += amt;
-                else fOut += amt;
-            });
+            const fPeriod = document.getElementById('cust-history-month-filter')?.value || 'all'; const fFrom = document.getElementById('cust-history-from-month')?.value || ''; const fTo = document.getElementById('cust-history-to-month')?.value || '';
+            const selParties = msState['cust-parties']; const selTypes = msState['cust-types']; const fMode = document.getElementById('cust-history-filter-mode')?.value || 'all';
+            const filtered = filterByMonthRange(customEntries.filter(e => e.ledgerId === activeModule), fPeriod, fFrom, fTo).filter(e => selParties.length === 0 || selParties.includes(getEntryPartyName(e))).filter(e => selTypes.length === 0 || selTypes.includes(e.type)).filter(e => fMode === 'all' || e.mode === fMode).filter(e => !q || getEntryPartyName(e).toLowerCase().includes(q) || (e.title || '').toLowerCase().includes(q)).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+            let fIn = 0, fOut = 0, fSav = 0; filtered.forEach(e => { const amt = Number(e.amount) || 0; if (e.type === 'inflow') fIn += amt; else if (e.type === 'savings') fSav += amt; else fOut += amt; });
             const fNet = fIn - fOut;
-            document.getElementById('cust-hist-inflow').textContent = formatINR(fIn);
-            document.getElementById('cust-hist-outflow').textContent = formatINR(fOut);
-            document.getElementById('cust-hist-savings').textContent = formatINR(fSav);
-            const hNet = document.getElementById('cust-hist-net');
-            hNet.textContent = (fNet >= 0 ? '+' : '') + formatINR(fNet);
-            hNet.className = `text-[11px] font-extrabold ${fNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-
-            listEl.innerHTML = filtered.length === 0 ? `<p class="text-xs text-slate-400 text-center py-4">No matching entries found.</p>` : filtered.map(e => `
-                <div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-2">
-                    <div class="min-w-0 flex-1">
-                        <div class="flex flex-wrap items-center gap-1.5">
-                            <p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(getEntryPartyName(e))}</p>
-                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase ${e.type==='savings'?'bg-sky-100 text-sky-700':(e.type==='inflow'?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700')}">${getCustTypeLabel(e.type)}</span>
-                            ${e.type==='savings' ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 shrink-0">${escapeHtml(getEntrySavingsType(e))}</span>` : ''}
-                            ${e.transferGroupId ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">⇄ Linked</span>` : ''}
-                            ${e.reminderDate ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 shrink-0">🔔 Due: ${formatDateShort(e.reminderDate)} (${formatDueDaysText(daysUntil(e.reminderDate))})</span>` : ''}
-                        </div>
-                        <p class="text-[11px] text-slate-500 truncate">${e.mode} • ${formatDateShort(e.date)}${e.title && e.title !== getEntryPartyName(e) ? ' • ' + escapeHtml(e.title) : ''}</p>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="text-sm font-extrabold ${getCustAmountClass(e.type, e.amount)}">${getCustAmountPrefix(e.type, e.amount)}${formatINR(e.amount)}</span>
-                        <button type="button" onclick="window.startEditCustomEntry('${e.id}')" class="text-slate-400 hover:text-teal-600 p-1 text-sm">✎</button>
-                        <button type="button" onclick="window.requestDeleteCustomEntry('${e.id}')" class="text-slate-300 hover:text-rose-600 p-1">✕</button>
-                    </div>
-                </div>`).join('');
+            document.getElementById('cust-hist-inflow').textContent = formatINR(fIn); document.getElementById('cust-hist-outflow').textContent = formatINR(fOut); document.getElementById('cust-hist-savings').textContent = formatINR(fSav);
+            const hNet = document.getElementById('cust-hist-net'); hNet.textContent = (fNet >= 0 ? '+' : '') + formatINR(fNet); hNet.className = `text-[11px] font-extrabold ${fNet >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+            listEl.innerHTML = filtered.length === 0 ? `<p class="text-xs text-slate-400 text-center py-4">No matching entries found.</p>` : filtered.map(e => `<div class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-1.5"><p class="text-sm font-bold text-slate-800 truncate">${escapeHtml(getEntryPartyName(e))}</p><span class="text-[9px] font-bold px-1.5 py-0.5 rounded uppercase ${e.type==='savings'?'bg-sky-100 text-sky-700':(e.type==='inflow'?'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700')}">${getCustTypeLabel(e.type)}</span>${e.type==='savings' ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 shrink-0">${escapeHtml(getEntrySavingsType(e))}</span>` : ''}${e.transferGroupId ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">⇄ Linked</span>` : ''}${e.reminderDate ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 shrink-0">🔔 Due: ${formatDateShort(e.reminderDate)} (${formatDueDaysText(daysUntil(e.reminderDate))})</span>` : ''}</div><p class="text-[11px] text-slate-500 truncate">${e.mode} • ${formatDateShort(e.date)}${e.title && e.title !== getEntryPartyName(e) ? ' • ' + escapeHtml(e.title) : ''}</p></div><div class="flex items-center gap-1.5 shrink-0"><span class="text-sm font-extrabold ${getCustAmountClass(e.type, e.amount)}">${getCustAmountPrefix(e.type, e.amount)}${formatINR(e.amount)}</span><button type="button" onclick="window.startEditCustomEntry('${e.id}')" class="text-slate-400 hover:text-teal-600 p-1 text-sm">✎</button><button type="button" onclick="window.requestDeleteCustomEntry('${e.id}')" class="text-slate-300 hover:text-rose-600 p-1">✕</button></div></div>`).join('');
         };
 
         window.saveCustomEntry = async () => {
             if (!currentUser || !isCustomModule(activeModule)) return;
-            const partyName = document.getElementById('cust-entry-party').value.trim();
-            const amount = parseFloat(document.getElementById('cust-entry-amount').value);
-            if (!partyName) { showToast('Enter Party Name', true); return; }
-            if (isNaN(amount) || amount === 0) { showToast('Enter valid amount', true); return; }
-
-            const payload = {
-                ledgerId: activeModule, type: customEntryType,
-                mode: document.getElementById('cust-entry-mode').value,
-                amount, partyName,
-                title: document.getElementById('cust-entry-title').value.trim() || partyName,
-                date: document.getElementById('cust-entry-date').value || getTodayISO(),
-                reminderDate: document.getElementById('cust-entry-reminder-date').value || '',
-                updatedAt: Date.now()
-            };
-            if (customEntryType === 'savings') {
-                payload.savingsType = document.getElementById('cust-entry-sav-type')?.value || 'Bank';
-            }
-            try {
-                if (editingCustomEntryId) { await updateDoc(userDoc('custom_entries', editingCustomEntryId), payload); showToast('Entry updated!'); }
-                else { payload.createdAt = Date.now(); await addDoc(userCol('custom_entries'), payload); showToast(payload.reminderDate ? 'Entry & Due Reminder saved!' : 'Entry saved!'); }
-                window.cancelEditCustomEntry(); window.switchCustomTab('home');
-            } catch (e) { showToast('Failed to save', true); }
+            const partyName = document.getElementById('cust-entry-party').value.trim(); const amount = parseFloat(document.getElementById('cust-entry-amount').value);
+            if (!partyName) { showToast('Enter Party Name', true); return; } if (isNaN(amount) || amount === 0) { showToast('Enter valid amount', true); return; }
+            const payload = { ledgerId: activeModule, type: customEntryType, mode: document.getElementById('cust-entry-mode').value, amount, partyName, title: document.getElementById('cust-entry-title').value.trim() || partyName, date: document.getElementById('cust-entry-date').value || getTodayISO(), reminderDate: document.getElementById('cust-entry-reminder-date').value || '', updatedAt: Date.now() };
+            if (customEntryType === 'savings') payload.savingsType = document.getElementById('cust-entry-sav-type')?.value || 'Bank';
+            try { if (editingCustomEntryId) { await updateDoc(userDoc('custom_entries', editingCustomEntryId), payload); showToast('Entry updated!'); } else { payload.createdAt = Date.now(); await addDoc(userCol('custom_entries'), payload); showToast('Entry saved!'); } window.cancelEditCustomEntry(); window.switchCustomTab('home'); } catch (e) { showToast('Failed to save', true); }
         };
-
         window.startEditCustomEntry = (id) => {
-            const e = customEntries.find(x => x.id === id);
-            if (!e) return;
-            editingCustomEntryId = id;
-            window.setCustomEntryType(e.type || 'outflow');
-            document.getElementById('cust-entry-party').value = getEntryPartyName(e);
-            document.getElementById('cust-entry-amount').value = e.amount || '';
-            document.getElementById('cust-entry-mode').value = e.mode || 'Bank';
-            if (e.type === 'savings') {
-                const stSel = document.getElementById('cust-entry-sav-type');
-                if (stSel) stSel.value = getEntrySavingsType(e);
-            }
-            document.getElementById('cust-entry-date').value = e.date || getTodayISO();
-            document.getElementById('cust-entry-title').value = (e.title && e.title !== getEntryPartyName(e)) ? e.title : '';
-            document.getElementById('cust-entry-reminder-date').value = e.reminderDate || '';
-            document.getElementById('cust-btn-save').textContent = 'Update Entry';
-            document.getElementById('cust-btn-cancel-edit').classList.remove('hidden');
-            window.switchCustomTab('add');
+            const e = customEntries.find(x => x.id === id); if (!e) return;
+            editingCustomEntryId = id; window.setCustomEntryType(e.type || 'outflow');
+            document.getElementById('cust-entry-party').value = getEntryPartyName(e); document.getElementById('cust-entry-amount').value = e.amount || ''; document.getElementById('cust-entry-mode').value = e.mode || 'Bank';
+            if (e.type === 'savings') { const stSel = document.getElementById('cust-entry-sav-type'); if (stSel) stSel.value = getEntrySavingsType(e); }
+            document.getElementById('cust-entry-date').value = e.date || getTodayISO(); document.getElementById('cust-entry-title').value = (e.title && e.title !== getEntryPartyName(e)) ? e.title : '';
+            document.getElementById('cust-entry-reminder-date').value = e.reminderDate || ''; document.getElementById('cust-btn-save').textContent = 'Update Entry'; document.getElementById('cust-btn-cancel-edit').classList.remove('hidden'); window.switchCustomTab('add');
         };
-        window.cancelEditCustomEntry = () => {
-            editingCustomEntryId = null;
-            document.getElementById('cust-entry-party').value = '';
-            document.getElementById('cust-entry-amount').value = '';
-            document.getElementById('cust-entry-title').value = '';
-            document.getElementById('cust-entry-reminder-date').value = '';
-            document.getElementById('cust-entry-date').value = getTodayISO();
-            document.getElementById('cust-btn-save').textContent = 'Save Entry';
-            document.getElementById('cust-btn-cancel-edit').classList.add('hidden');
-        };
-        window.requestDeleteCustomEntry = (id) => {
-            const e = customEntries.find(x => x.id === id);
-            const isLinked = e && e.transferGroupId;
-            openConfirm(isLinked ? 'Delete Linked Transfer?' : 'Delete Entry?', isLinked ? 'This will delete BOTH linked entries across Ghar Kharch and Investment ledger.' : 'Remove this entry from ledger?', async () => {
-                if (isLinked) { await deleteLinkedTransferPair(e.transferGroupId); showToast('Transfer deleted from both ledgers'); }
-                else { await deleteDoc(userDoc('custom_entries', id)); showToast('Entry deleted'); }
-            });
-        };
+        window.cancelEditCustomEntry = () => { editingCustomEntryId = null; document.getElementById('cust-entry-party').value = ''; document.getElementById('cust-entry-amount').value = ''; document.getElementById('cust-entry-title').value = ''; document.getElementById('cust-entry-reminder-date').value = ''; document.getElementById('cust-entry-date').value = getTodayISO(); document.getElementById('cust-btn-save').textContent = 'Save Entry'; document.getElementById('cust-btn-cancel-edit').classList.add('hidden'); };
+        window.requestDeleteCustomEntry = (id) => { const e = customEntries.find(x => x.id === id); const isLinked = e && e.transferGroupId; openConfirm(isLinked ? 'Delete Linked Transfer?' : 'Delete Entry?', isLinked ? 'This will delete BOTH linked entries.' : 'Remove this entry?', async () => { if (isLinked) await deleteLinkedTransferPair(e.transferGroupId); else await deleteDoc(userDoc('custom_entries', id)); showToast('Entry deleted'); }); };
 
-        window.openAddLedgerModal = () => {
-            if (!canUseInvestment()) return;
-            document.getElementById('module-dropdown-menu').classList.add('hidden');
-            document.getElementById('new-ledger-name').value = '';
-            document.getElementById('add-ledger-modal').classList.remove('hidden');
-            document.getElementById('add-ledger-modal').classList.add('flex');
-        };
+        window.openAddLedgerModal = () => { if (!canUseInvestment()) return; document.getElementById('module-dropdown-menu').classList.add('hidden'); document.getElementById('new-ledger-name').value = ''; document.getElementById('add-ledger-modal').classList.remove('hidden'); document.getElementById('add-ledger-modal').classList.add('flex'); };
         window.closeAddLedgerModal = () => { document.getElementById('add-ledger-modal').classList.add('hidden'); document.getElementById('add-ledger-modal').classList.remove('flex'); };
-        window.saveNewLedger = async () => {
-            const name = document.getElementById('new-ledger-name').value.trim();
-            if (!name) { showToast('Enter ledger name', true); return; }
-            try {
-                const ref = await addDoc(userCol('custom_ledgers'), { name, type: 'simple', createdAt: Date.now() });
-                window.closeAddLedgerModal(); showToast(`${name} created!`); window.switchModule(ref.id);
-            } catch (e) { showToast('Failed', true); }
-        };
-        window.exportCustomLedgerCSV = () => {
-            const l = customLedgers.find(x => x.id === activeModule);
-            const list = customEntries.filter(e => e.ledgerId === activeModule);
-            if (!l || !list.length) { showToast('No data', true); return; }
-            const rows = list.map(e => [e.date, getCustTypeLabel(e.type), e.mode, `"${getEntryPartyName(e)}"`, `"${(e.title||'').replace(/"/g,'""')}"`, e.reminderDate||'', e.amount].join(','));
-            downloadCSV(`${l.name.replace(/\s+/g,'_')}.csv`, 'Date,Type,Mode,Party,Note,DueDate,Amount\n' + rows.join('\n'));
-        };
+        window.saveNewLedger = async () => { const name = document.getElementById('new-ledger-name').value.trim(); if (!name) { showToast('Enter ledger name', true); return; } try { const ref = await addDoc(userCol('custom_ledgers'), { name, type: 'simple', createdAt: Date.now() }); window.closeAddLedgerModal(); showToast(`${name} created!`); window.switchModule(ref.id); } catch (e) { showToast('Failed', true); } };
+        window.exportCustomLedgerCSV = () => { const l = customLedgers.find(x => x.id === activeModule); const list = customEntries.filter(e => e.ledgerId === activeModule); if (!l || !list.length) { showToast('No data', true); return; } downloadCSV(`${l.name.replace(/\s+/g,'_')}.csv`, 'Date,Type,Mode,Party,Note,DueDate,Amount\n' + list.map(e => [e.date, getCustTypeLabel(e.type), e.mode, `"${getEntryPartyName(e)}"`, `"${(e.title||'').replace(/"/g,'""')}"`, e.reminderDate||'', e.amount].join(',')).join('\n')); };
 
-        // ================= RENT & GLOBAL ALERTS =================
         function getDueRentAlerts() { return rentAgreements.filter(r => r.alertStatus === 'active' && daysUntil(r.dueDate) <= 30).sort((a,b) => daysUntil(a.dueDate) - daysUntil(b.dueDate)); }
         function getTxReminders() { return transactions.filter(t => t.reminderDate).sort((a,b) => (a.reminderDate||'').localeCompare(b.reminderDate||'')); }
         function getCustomReminders() { return !canUseInvestment() ? [] : customEntries.filter(e => e.reminderDate).sort((a,b) => (a.reminderDate||'').localeCompare(b.reminderDate||'')); }
         function getUnseenAnitaEntries() { return isOwner() ? transactions.filter(t => (t.addedBy||'').toLowerCase()==='bodkeanita501@gmail.com' && t.seenByOwner===false) : []; }
-
         window.markAnitaEntrySeen = async (id) => { try { await updateDoc(userDoc('transactions', id), { seenByOwner: true }); window.openAlertsModal(); } catch(e){} };
         window.markAllAnitaEntriesSeen = async () => { for (const t of getUnseenAnitaEntries()) await updateDoc(userDoc('transactions', t.id), { seenByOwner: true }); window.openAlertsModal(); };
 
         function updateGlobalRentAlerts() {
-            const alerts = getDueRentAlerts();
-            const dueTx = getTxReminders().filter(t => daysUntil(t.reminderDate) <= 7);
-            const dueCust = getCustomReminders().filter(e => daysUntil(e.reminderDate) <= 7);
-            const anitaUnseen = getUnseenAnitaEntries();
+            const alerts = getDueRentAlerts(); const dueTx = getTxReminders().filter(t => daysUntil(t.reminderDate) <= 7); const dueCust = getCustomReminders().filter(e => daysUntil(e.reminderDate) <= 7); const anitaUnseen = getUnseenAnitaEntries();
             const totalBadge = alerts.length + dueTx.length + dueCust.length + anitaUnseen.length;
-            const badge = document.getElementById('bell-badge');
-            const banner = document.getElementById('global-rent-alert-banner');
+            const badge = document.getElementById('bell-badge'); const banner = document.getElementById('global-rent-alert-banner');
             if (totalBadge === 0) badge.classList.add('hidden'); else { badge.textContent = totalBadge; badge.classList.remove('hidden'); }
-            if (anitaUnseen.length > 0) {
-                const f = anitaUnseen[0];
-                document.getElementById('banner-alert-title').textContent = `${anitaUnseen.length} New Entry by Anita`;
-                document.getElementById('banner-alert-subtitle').textContent = `${formatINR(f.amount)} (${f.category} - ${f.mode}) on ${formatDateShort(f.date)}`;
-                banner.classList.remove('hidden'); return;
-            }
+            if (anitaUnseen.length > 0) { const f = anitaUnseen[0]; document.getElementById('banner-alert-title').textContent = `${anitaUnseen.length} New Entry by Anita`; document.getElementById('banner-alert-subtitle').textContent = `${formatINR(f.amount)} (${f.category} - ${f.mode}) on ${formatDateShort(f.date)}`; banner.classList.remove('hidden'); return; }
             if (alerts.length === 0) { banner.classList.add('hidden'); return; }
-            const f = alerts[0], d = daysUntil(f.dueDate);
-            document.getElementById('banner-alert-title').textContent = `${alerts.length} Rent Alert(s) Active`;
-            document.getElementById('banner-alert-subtitle').textContent = `${f.flatName} — ${formatDueDaysText(d)} (${formatDateShort(f.dueDate)})`;
-            banner.classList.remove('hidden');
+            const f = alerts[0], d = daysUntil(f.dueDate); document.getElementById('banner-alert-title').textContent = `${alerts.length} Rent Alert(s) Active`; document.getElementById('banner-alert-subtitle').textContent = `${f.flatName} — ${formatDueDaysText(d)} (${formatDateShort(f.dueDate)})`; banner.classList.remove('hidden');
         }
 
         window.openAlertsModal = () => {
             const alerts = getDueRentAlerts(), txRem = getTxReminders(), custRem = getCustomReminders(), anita = getUnseenAnitaEntries();
             const list = document.getElementById('alerts-modal-list');
-            if (!alerts.length && !txRem.length && !custRem.length && !anita.length) {
-                list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No active alerts or due reminders!</p>`;
-            } else {
-                const custHtml = custRem.map(e => {
-                    const d = daysUntil(e.reminderDate);
-                    const l = customLedgers.find(x => x.id === e.ledgerId);
-                    return `<div class="bg-teal-50 border border-teal-200 rounded-xl p-3 space-y-2">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <p class="text-sm font-extrabold text-slate-900">🔔 ${escapeHtml(getEntryPartyName(e))} — ${formatINR(e.amount)}</p>
-                                <p class="text-xs text-slate-600">${escapeHtml(l ? l.name : 'Investment')} • ${getCustTypeLabel(e.type)}</p>
-                            </div>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${d<=0?'bg-rose-600 text-white':'bg-teal-600 text-white'}">${formatDueDaysText(d)}</span>
-                        </div>
-                        <p class="text-[11px] font-semibold text-teal-900">Due Date: ${formatDateShort(e.reminderDate)}</p>
-                        <button type="button" onclick="window.clearCustomReminder('${e.id}')" class="w-full py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Dismiss Reminder</button>
-                    </div>`;
-                }).join('');
+            if (!alerts.length && !txRem.length && !custRem.length && !anita.length) list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No active alerts or due reminders!</p>`;
+            else {
+                const custHtml = custRem.map(e => { const d = daysUntil(e.reminderDate); const l = customLedgers.find(x => x.id === e.ledgerId); return `<div class="bg-teal-50 border border-teal-200 rounded-xl p-3 space-y-2"><div class="flex items-start justify-between gap-2"><div><p class="text-sm font-extrabold text-slate-900">🔔 ${escapeHtml(getEntryPartyName(e))} — ${formatINR(e.amount)}</p><p class="text-xs text-slate-600">${escapeHtml(l ? l.name : 'Investment')} • ${getCustTypeLabel(e.type)}</p></div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${d<=0?'bg-rose-600 text-white':'bg-teal-600 text-white'}">${formatDueDaysText(d)}</span></div><p class="text-[11px] font-semibold text-teal-900">Due Date: ${formatDateShort(e.reminderDate)}</p><button type="button" onclick="window.clearCustomReminder('${e.id}')" class="w-full py-1.5 rounded-lg bg-slate-900 text-white text-[11px] font-bold">Dismiss Reminder</button></div>`; }).join('');
                 const anitaHtml = anita.map(t => `<div class="bg-purple-50 border border-purple-300 rounded-xl p-3 space-y-2"><p class="text-sm font-bold">💜 ${escapeHtml(t.category)} — ${formatINR(t.amount)} (By Anita)</p><button type="button" onclick="window.markAnitaEntrySeen('${t.id}')" class="w-full py-1.5 rounded-lg bg-purple-600 text-white text-[11px] font-bold">Mark Seen</button></div>`).join('');
-                const rentHtml = alerts.map(r => {
-                    const d = daysUntil(r.dueDate);
-                    return `<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2">
-                        <div class="flex items-start justify-between gap-2">
-                            <div><p class="text-sm font-extrabold text-slate-900">${escapeHtml(r.flatName)}</p><p class="text-xs text-slate-600">${escapeHtml(r.tenantName || '')}</p></div>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${d<=0?'bg-rose-600 text-white':'bg-amber-500 text-white'}">${formatDueDaysText(d)}</span>
-                        </div>
-                        <p class="text-[11px] font-semibold text-amber-900">Due Date: ${formatDateShort(r.dueDate)}</p>
-                        <div class="flex gap-2">
-                            <button type="button" onclick="window.setRentAlertStatus('${r.id}','stopped')" class="flex-1 py-1.5 bg-slate-900 text-white text-[11px] font-bold rounded-lg">Stop</button>
-                            <button type="button" onclick="window.setRentAlertStatus('${r.id}','renewed')" class="flex-1 py-1.5 bg-emerald-600 text-white text-[11px] font-bold rounded-lg">Renew</button>
-                        </div>
-                    </div>`;
-                }).join('');
+                const rentHtml = alerts.map(r => { const d = daysUntil(r.dueDate); return `<div class="bg-amber-50 border border-amber-200 rounded-xl p-3 space-y-2"><div class="flex items-start justify-between gap-2"><div><p class="text-sm font-extrabold text-slate-900">${escapeHtml(r.flatName)}</p><p class="text-xs text-slate-600">${escapeHtml(r.tenantName || '')}</p></div><span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${d<=0?'bg-rose-600 text-white':'bg-amber-500 text-white'}">${formatDueDaysText(d)}</span></div><p class="text-[11px] font-semibold text-amber-900">Due Date: ${formatDateShort(r.dueDate)}</p><div class="flex gap-2"><button type="button" onclick="window.setRentAlertStatus('${r.id}','stopped')" class="flex-1 py-1.5 bg-slate-900 text-white text-[11px] font-bold rounded-lg">Stop</button><button type="button" onclick="window.setRentAlertStatus('${r.id}','renewed')" class="flex-1 py-1.5 bg-emerald-600 text-white text-[11px] font-bold rounded-lg">Renew</button></div></div>`; }).join('');
                 const txHtml = txRem.map(t => `<div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 space-y-2"><p class="text-sm font-bold">🔔 ${escapeHtml(t.category)} — ${formatINR(t.amount)} (${formatDateShort(t.reminderDate)})</p><button type="button" onclick="window.clearTxReminder('${t.id}')" class="w-full py-1.5 bg-slate-900 text-white text-[11px] font-bold rounded-lg">Dismiss</button></div>`).join('');
                 list.innerHTML = anitaHtml + custHtml + rentHtml + txHtml;
             }
-            document.getElementById('alerts-modal').classList.remove('hidden');
-            document.getElementById('alerts-modal').classList.add('flex');
+            document.getElementById('alerts-modal').classList.remove('hidden'); document.getElementById('alerts-modal').classList.add('flex');
         };
         window.closeAlertsModal = () => { document.getElementById('alerts-modal').classList.add('hidden'); document.getElementById('alerts-modal').classList.remove('flex'); };
         window.setRentAlertStatus = async (id, status) => { await updateDoc(userDoc('rent_agreements', id), { alertStatus: status, updatedAt: Date.now() }); showToast('Updated'); window.openAlertsModal(); };
@@ -2516,66 +1762,30 @@
             document.getElementById('rent-active-alerts-count').textContent = getDueRentAlerts().length;
             document.getElementById('rent-total-monthly').textContent = formatINR(rentAgreements.reduce((s,r)=>s+(Number(r.monthlyRent)||0),0));
             document.getElementById('rent-total-deposit').textContent = formatINR(rentAgreements.reduce((s,r)=>s+(Number(r.deposit)||0),0));
-            document.getElementById('rent-agreements-container').innerHTML = !rentAgreements.length
-                ? `<div class="bg-white rounded-2xl p-6 text-center border border-slate-200 text-xs text-slate-400">No Rent Agreements yet.</div>`
-                : [...rentAgreements].sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).map(r => {
-                    const d = daysUntil(r.dueDate);
-                    const badgeCls = r.alertStatus === 'renewed' ? 'bg-emerald-100 text-emerald-700' : (r.alertStatus === 'stopped' ? 'bg-slate-100 text-slate-600' : (d < 0 ? 'bg-rose-600 text-white' : (d <= 30 ? 'bg-amber-500 text-white' : 'bg-indigo-100 text-indigo-700')));
-                    const badgeText = r.alertStatus === 'renewed' ? 'Renewed' : (r.alertStatus === 'stopped' ? 'Alert Stopped' : formatDueDaysText(d));
-                    return `<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5">
-                        <div class="flex items-start justify-between gap-2">
-                            <div><h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(r.flatName)}</h3><p class="text-xs text-slate-500">${escapeHtml(r.building || '')}${r.tenantName ? ' • ' + escapeHtml(r.tenantName) : ''}</p></div>
-                            <div class="text-right shrink-0"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${badgeText}</span><p class="text-[11px] font-semibold text-indigo-700 mt-1">${formatDateShort(r.dueDate)}</p></div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2 bg-slate-50 rounded-xl p-2 text-xs text-center">
-                            <div><span class="text-[10px] text-slate-500">Rent/mo:</span> <b>${formatINR(r.monthlyRent)}</b></div>
-                            <div><span class="text-[10px] text-slate-500">Deposit:</span> <b>${formatINR(r.deposit)}</b></div>
-                        </div>
-                        <div class="flex gap-2 pt-1">
-                            <button type="button" onclick="window.setRentAlertStatus('${r.id}','${r.alertStatus==='active'?'stopped':'active'}')" class="px-2.5 py-1 bg-slate-900 text-white text-[11px] font-bold rounded-lg">${r.alertStatus==='active'?'Stop Alert':'Resume Alert'}</button>
-                            <button type="button" onclick="window.setRentAlertStatus('${r.id}','renewed')" class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold rounded-lg">Renew</button>
-                            <button type="button" onclick="window.openRentModal('${r.id}')" class="px-2.5 py-1 bg-slate-100 text-slate-700 text-[11px] font-bold rounded-lg">Edit</button>
-                            <button type="button" onclick="window.requestDeleteRent('${r.id}')" class="ml-auto px-2 py-1 bg-rose-50 text-rose-600 text-[11px] font-bold rounded-lg">✕</button>
-                        </div>
-                    </div>`;
-                }).join('');
+            document.getElementById('rent-agreements-container').innerHTML = !rentAgreements.length ? `<div class="bg-white rounded-2xl p-6 text-center border border-slate-200 text-xs text-slate-400">No Rent Agreements yet.</div>` : [...rentAgreements].sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).map(r => {
+                const d = daysUntil(r.dueDate); const badgeCls = r.alertStatus === 'renewed' ? 'bg-emerald-100 text-emerald-700' : (r.alertStatus === 'stopped' ? 'bg-slate-100 text-slate-600' : (d < 0 ? 'bg-rose-600 text-white' : (d <= 30 ? 'bg-amber-500 text-white' : 'bg-indigo-100 text-indigo-700')));
+                const badgeText = r.alertStatus === 'renewed' ? 'Renewed' : (r.alertStatus === 'stopped' ? 'Alert Stopped' : formatDueDaysText(d));
+                return `<div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-2.5"><div class="flex items-start justify-between gap-2"><div><h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(r.flatName)}</h3><p class="text-xs text-slate-500">${escapeHtml(r.building || '')}${r.tenantName ? ' • ' + escapeHtml(r.tenantName) : ''}</p></div><div class="text-right shrink-0"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${badgeCls}">${badgeText}</span><p class="text-[11px] font-semibold text-indigo-700 mt-1">${formatDateShort(r.dueDate)}</p></div></div><div class="grid grid-cols-2 gap-2 bg-slate-50 rounded-xl p-2 text-xs text-center"><div><span class="text-[10px] text-slate-500">Rent/mo:</span> <b>${formatINR(r.monthlyRent)}</b></div><div><span class="text-[10px] text-slate-500">Deposit:</span> <b>${formatINR(r.deposit)}</b></div></div><div class="flex gap-2 pt-1"><button type="button" onclick="window.setRentAlertStatus('${r.id}','${r.alertStatus==='active'?'stopped':'active'}')" class="px-2.5 py-1 bg-slate-900 text-white text-[11px] font-bold rounded-lg">${r.alertStatus==='active'?'Stop Alert':'Resume Alert'}</button><button type="button" onclick="window.setRentAlertStatus('${r.id}','renewed')" class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold rounded-lg">Renew</button><button type="button" onclick="window.openRentModal('${r.id}')" class="px-2.5 py-1 bg-slate-100 text-slate-700 text-[11px] font-bold rounded-lg">Edit</button><button type="button" onclick="window.requestDeleteRent('${r.id}')" class="ml-auto px-2 py-1 bg-rose-50 text-rose-600 text-[11px] font-bold rounded-lg">✕</button></div></div>`;
+            }).join('');
         }
         window.openRentModal = (id=null) => { editingRentId=id; const r=id?rentAgreements.find(x=>x.id===id):null; document.getElementById('rent-flat-name').value=r?r.flatName:''; document.getElementById('rent-building').value=r?(r.building||''):''; document.getElementById('rent-tenant-name').value=r?(r.tenantName||''):''; document.getElementById('rent-tenant-phone').value=r?(r.tenantPhone||''):''; document.getElementById('rent-monthly').value=r?(r.monthlyRent||''):''; document.getElementById('rent-deposit').value=r?(r.deposit||''):''; document.getElementById('rent-start-date').value=r?(r.startDate||''):getTodayISO(); document.getElementById('rent-due-date').value=r?(r.dueDate||''):''; document.getElementById('rent-alert-status').value=r?(r.alertStatus||'active'):'active'; document.getElementById('rent-modal').classList.remove('hidden'); document.getElementById('rent-modal').classList.add('flex'); };
         window.closeRentModal = () => { document.getElementById('rent-modal').classList.add('hidden'); document.getElementById('rent-modal').classList.remove('flex'); };
         window.saveRentAgreement = async () => { const flatName=document.getElementById('rent-flat-name').value.trim(), dueDate=document.getElementById('rent-due-date').value; if(!flatName||!dueDate){showToast('Enter Flat & Due Date',true);return;} const p={flatName,building:document.getElementById('rent-building').value.trim(),tenantName:document.getElementById('rent-tenant-name').value.trim(),tenantPhone:document.getElementById('rent-tenant-phone').value.trim(),monthlyRent:parseFloat(document.getElementById('rent-monthly').value)||0,deposit:parseFloat(document.getElementById('rent-deposit').value)||0,startDate:document.getElementById('rent-start-date').value,dueDate,alertStatus:document.getElementById('rent-alert-status').value,updatedAt:Date.now()}; if(editingRentId) await updateDoc(userDoc('rent_agreements',editingRentId),p); else {p.createdAt=Date.now(); await addDoc(userCol('rent_agreements'),p);} window.closeRentModal(); showToast('Saved!'); };
         window.requestDeleteRent = (id) => openConfirm('Delete Agreement?', 'Remove this flat?', async () => { await deleteDoc(userDoc('rent_agreements', id)); showToast('Deleted'); });
 
-        // ================= PDF HELPERS =================
         function openPrintablePDF(title, subtitle, summaryCards, tableHeaders, tableRows) {
-            const win = window.open('', '_blank');
-            if (!win) { showToast('Allow pop-ups for PDF', true); return; }
+            const win = window.open('', '_blank'); if (!win) { showToast('Allow pop-ups for PDF', true); return; }
             win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${escapeHtml(title)}</title><style>body{font-family:sans-serif;padding:24px;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border-bottom:1px solid #e2e8f0;padding:8px;text-align:left;font-size:12px;}th{background:#f1f5f9;}</style></head><body><h1>${escapeHtml(title)}</h1><p>${escapeHtml(subtitle)}</p><div style="display:flex;gap:10px;margin:12px 0;">${summaryCards.map(c=>`<div style="flex:1;border:1px solid #cbd5e1;padding:8px;border-radius:8px;"><b>${escapeHtml(c.label)}</b><div style="font-size:16px;color:${c.color||'#000'};">${escapeHtml(c.value)}</div></div>`).join('')}</div><table><thead><tr>${tableHeaders.map(h=>`<th>${escapeHtml(h.label)}</th>`).join('')}</tr></thead><tbody>${tableRows.map(r=>`<tr>${r.map(cell=>`<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table><script>window.onload=()=>setTimeout(()=>window.print(),250);<\/script></body></html>`);
             win.document.close();
         }
-        window.exportGharPDF = () => {
-            const list = filterByMonthRange(transactions, document.getElementById('report-month-filter').value, document.getElementById('report-from-month')?.value||'', document.getElementById('report-to-month')?.value||'');
-            if (!list.length) { showToast('No data', true); return; }
-            let tIn=0, tOut=0; list.forEach(t=>{if(t.type==='inflow')tIn+=Number(t.amount)||0;else tOut+=Number(t.amount)||0;});
-            openPrintablePDF(defaultLedgerNames.ghar, 'Report', [{label:'Inflow',value:formatINR(tIn),color:'#059669'},{label:'Outflow',value:formatINR(tOut),color:'#e11d48'},{label:'Net',value:formatINR(tIn-tOut)}], [{label:'Date'},{label:'Member'},{label:'Category'},{label:'Note'},{label:'Amount'}], list.map(t=>[formatDateShort(t.date),escapeHtml(getMemberName(t.memberId)),escapeHtml(t.category),escapeHtml(t.note||'-'),formatINR(t.amount)]));
-        };
-        window.exportCustomLedgerPDF = () => {
-            const l = customLedgers.find(x => x.id === activeModule);
-            const list = customEntries.filter(e => e.ledgerId === activeModule).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-            if (!l || !list.length) { showToast('No data', true); return; }
-            let tIn=0, tOut=0, tSav=0; list.forEach(e=>{const a=Number(e.amount)||0; if(e.type==='inflow')tIn+=a; else if(e.type==='savings')tSav+=a; else tOut+=a;});
-            openPrintablePDF(l.name, 'Investment / Party Ledger', [{label:'Inflow',value:formatINR(tIn),color:'#059669'},{label:'Outflow',value:formatINR(tOut),color:'#e11d48'},{label:'Savings (Separate)',value:formatINR(tSav),color:'#0284c7'},{label:'Net',value:formatINR(tIn-tOut)}], [{label:'Date'},{label:'Type'},{label:'Party'},{label:'Mode'},{label:'Due Date'},{label:'Amount'}], list.map(e=>[formatDateShort(e.date),getCustTypeLabel(e.type),escapeHtml(getEntryPartyName(e)),escapeHtml(e.mode),e.reminderDate?formatDateShort(e.reminderDate):'-',formatINR(e.amount)]));
-        };
+        window.exportGharPDF = () => { const list = filterByMonthRange(transactions, document.getElementById('report-month-filter').value, document.getElementById('report-from-month')?.value||'', document.getElementById('report-to-month')?.value||''); if (!list.length) { showToast('No data', true); return; } let tIn=0, tOut=0; list.forEach(t=>{if(t.type==='inflow')tIn+=Number(t.amount)||0;else tOut+=Number(t.amount)||0;}); openPrintablePDF(defaultLedgerNames.ghar, 'Report', [{label:'Inflow',value:formatINR(tIn),color:'#059669'},{label:'Outflow',value:formatINR(tOut),color:'#e11d48'},{label:'Net',value:formatINR(tIn-tOut)}], [{label:'Date'},{label:'Member'},{label:'Category'},{label:'Note'},{label:'Amount'}], list.map(t=>[formatDateShort(t.date),escapeHtml(getMemberName(t.memberId)),escapeHtml(t.category),escapeHtml(t.note||'-'),formatINR(t.amount)])); };
+        window.exportCustomLedgerPDF = () => { const l = customLedgers.find(x => x.id === activeModule); const list = customEntries.filter(e => e.ledgerId === activeModule).sort((a,b)=>(b.date||'').localeCompare(a.date||'')); if (!l || !list.length) { showToast('No data', true); return; } let tIn=0, tOut=0, tSav=0; list.forEach(e=>{const a=Number(e.amount)||0; if(e.type==='inflow')tIn+=a; else if(e.type==='savings')tSav+=a; else tOut+=a;}); openPrintablePDF(l.name, 'Investment / Party Ledger', [{label:'Inflow',value:formatINR(tIn),color:'#059669'},{label:'Outflow',value:formatINR(tOut),color:'#e11d48'},{label:'Savings (Separate)',value:formatINR(tSav),color:'#0284c7'},{label:'Net',value:formatINR(tIn-tOut)}], [{label:'Date'},{label:'Type'},{label:'Party'},{label:'Mode'},{label:'Due Date'},{label:'Amount'}], list.map(e=>[formatDateShort(e.date),getCustTypeLabel(e.type),escapeHtml(getEntryPartyName(e)),escapeHtml(e.mode),e.reminderDate?formatDateShort(e.reminderDate):'-',formatINR(e.amount)])); };
 
-        // ================= GHAR DASHBOARD & FORMS =================
         window.quickAdd = (type) => { window.setEntryType(type); window.switchTab('add'); setTimeout(()=>document.getElementById('entry-amount').focus(),120); };
         function renderDashboard() {
             let bankBal=0, cashBal=0, monthIn=0, monthOut=0; const cm=getCurrentMonthKey(), memberSpend={}; members.forEach(m=>memberSpend[m.id]=0);
             transactions.forEach(tx=>{const amt=Number(tx.amount)||0, s=tx.type==='inflow'?1:-1; if(tx.mode==='Bank')bankBal+=amt*s;else cashBal+=amt*s; if(tx.date&&tx.date.startsWith(cm)){if(tx.type==='inflow')monthIn+=amt;else{monthOut+=amt;if(memberSpend[tx.memberId]!==undefined)memberSpend[tx.memberId]+=amt;}}});
-            document.getElementById('dash-net-balance').textContent = formatINR(bankBal+cashBal);
-            document.getElementById('dash-bank-balance').textContent = formatINR(bankBal);
-            document.getElementById('dash-cash-balance').textContent = formatINR(cashBal);
-            document.getElementById('dash-month-inflow').textContent = formatINR(monthIn);
-            document.getElementById('dash-month-outflow').textContent = formatINR(monthOut);
+            document.getElementById('dash-net-balance').textContent = formatINR(bankBal+cashBal); document.getElementById('dash-bank-balance').textContent = formatINR(bankBal); document.getElementById('dash-cash-balance').textContent = formatINR(cashBal); document.getElementById('dash-month-inflow').textContent = formatINR(monthIn); document.getElementById('dash-month-outflow').textContent = formatINR(monthOut);
             document.getElementById('dash-member-bars').innerHTML = members.map((m,i)=>{const sp=memberSpend[m.id]||0, pct=monthOut>0?Math.round((sp/monthOut)*100):0; return `<div><div class="flex justify-between text-xs mb-1"><span class="font-semibold text-slate-700">${escapeHtml(m.name)}</span><span class="font-bold">${formatINR(sp)} (${pct}%)</span></div><div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden"><div class="${MEMBER_COLORS[i%MEMBER_COLORS.length]} h-full rounded-full" style="width:${pct}%"></div></div></div>`;}).join('');
             const sorted=[...transactions].sort((a,b)=>(b.date||'').localeCompare(a.date||'')).slice(0,3);
             document.getElementById('dash-recent-list').innerHTML = !sorted.length?`<p class="text-xs text-slate-400 py-3 text-center">No entries yet.</p>`:sorted.map(tx=>`<div class="py-2.5 flex items-center justify-between"><div class="min-w-0 pr-2"><p class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(tx.category)}</p><p class="text-[11px] text-slate-500">${escapeHtml(getMemberName(tx.memberId))} • ${tx.mode} • ${formatDateShort(tx.date)}</p></div><span class="text-sm font-bold ${tx.type==='inflow'?'text-emerald-600':'text-rose-600'}">${tx.type==='inflow'?'+':'-'}${formatINR(tx.amount)}</span></div>`).join('');
@@ -2593,7 +1803,6 @@
         window.saveCustomCategory = async () => { const cat=document.getElementById('new-cat-name').value.trim(); if(!cat)return; const payload=newCatType==='outflow'?{outflow:[...customOutflowCategories,cat],inflow:customInflowCategories}:{outflow:customOutflowCategories,inflow:[...customInflowCategories,cat]}; await setDoc(userDoc('settings','categories'),payload); entryState.category=cat; window.closeAddCatModal(); renderCategoryPills(); showToast('Category added!'); };
         window.deleteCustomCategory = (cat, type) => openConfirm(`Delete "${cat}"?`, 'Remove custom category?', async () => { const payload=type==='outflow'?{outflow:customOutflowCategories.filter(c=>c!==cat),inflow:customInflowCategories}:{outflow:customOutflowCategories,inflow:customInflowCategories.filter(c=>c!==cat)}; await setDoc(userDoc('settings','categories'),payload); showToast('Deleted'); });
 
-        // ================= JAMIN HISHOB =================
         function renderJaminList() { let td=0,tp=0,tb=0,tc=0; landDeals.forEach(d=>td+=Number(d.totalAmount)||0); landEntries.forEach(e=>{const a=Number(e.amount)||0;tp+=a;if(e.mode==='Bank')tb+=a;else tc+=a;}); document.getElementById('jamin-total-deal').textContent=formatINR(td); document.getElementById('jamin-total-paid').textContent=formatINR(tp); document.getElementById('jamin-total-pending').textContent=formatINR(Math.max(0,td-tp)); document.getElementById('jamin-total-bank').textContent=formatINR(tb); document.getElementById('jamin-total-cash').textContent=formatINR(tc); document.getElementById('jamin-deals-container').innerHTML=!landDeals.length?`<div class="bg-white rounded-2xl p-6 text-center border border-slate-200 text-xs text-slate-400">No Land Deals yet.</div>`:landDeals.map(d=>`<div onclick="window.openPlotDetail('${d.id}')" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm cursor-pointer"><div class="flex justify-between"><h3 class="text-sm font-bold">${escapeHtml(d.village)} - ${escapeHtml(d.gatNo)}</h3><span class="text-xs font-bold text-slate-400">→</span></div><p class="text-xs text-slate-500">Party: ${escapeHtml(d.partyName||'-')} • ${formatINR(d.totalAmount)}</p></div>`).join(''); }
         window.openPlotModal = (d=null) => { editingPlotId=d?d.id:null; window.setDealType(d?d.dealType:'Kharedi'); document.getElementById('plot-village').value=d?d.village:''; document.getElementById('plot-gat').value=d?d.gatNo:''; document.getElementById('plot-party').value=d?(d.partyName||''):''; document.getElementById('plot-area').value=d?(d.area||''):''; document.getElementById('plot-total').value=d?(d.totalAmount||''):''; document.getElementById('plot-notes').value=d?(d.notes||''):''; document.getElementById('plot-modal').classList.remove('hidden'); document.getElementById('plot-modal').classList.add('flex'); };
         window.closePlotModal = () => { document.getElementById('plot-modal').classList.add('hidden'); document.getElementById('plot-modal').classList.remove('flex'); };
@@ -2609,72 +1818,22 @@
         window.exportPlotCSV = () => { const d=landDeals.find(x=>x.id===activePlotId), es=landEntries.filter(e=>e.dealId===activePlotId); if(!d||!es.length)return; downloadCSV(`${d.village}.csv`,'Date,Stage,Mode,Amount\n'+es.map(e=>[e.date,e.stage,e.mode,e.amount].join(',')).join('\n')); };
         window.exportPlotPDF = () => { const d=landDeals.find(x=>x.id===activePlotId), es=landEntries.filter(e=>e.dealId===activePlotId); if(!d||!es.length)return; openPrintablePDF(d.village+' - '+d.gatNo, 'Land Ledger', [{label:'Total',value:formatINR(d.totalAmount)}], [{label:'Date'},{label:'Stage'},{label:'Mode'},{label:'Amount'}], es.map(e=>[formatDateShort(e.date),e.stage,e.mode,formatINR(e.amount)])); };
 
-        // ================= SETTINGS & DANGER ZONE (PIN PROTECTED) =================
         window.cancelLedgerRename = () => { editingLedgerId = null; renderSettingsLedgers(); };
         function renderSettingsLedgers() {
-            const sec = document.getElementById('settings-ledgers-section');
-            if (sec) sec.classList.toggle('hidden', isSharedEditor());
-            if (isSharedEditor()) return;
+            const sec = document.getElementById('settings-ledgers-section'); if (sec) sec.classList.toggle('hidden', isSharedEditor()); if (isSharedEditor()) return;
             const listEl = document.getElementById('settings-ledgers-list'), dz = document.getElementById('settings-danger-zone'), dl = document.getElementById('settings-danger-ledgers-list');
             const items = [{id:'ghar',name:defaultLedgerNames.ghar,isDefault:true},{id:'jamin',name:defaultLedgerNames.jamin,isDefault:true},{id:'rent',name:defaultLedgerNames.rent,isDefault:true},...customLedgers.map(l=>({id:l.id,name:l.name,isDefault:false}))];
             listEl.innerHTML = items.map(item => editingLedgerId===item.id ? `<div class="flex gap-2"><input id="rename-ledger-input-${item.id}" value="${escapeHtml(item.name)}" class="flex-1 px-2 py-1 border rounded-lg text-sm"><button onclick="window.saveLedgerRename('${item.id}',${item.isDefault})" class="px-3 py-1 bg-emerald-600 text-white text-xs rounded-lg">Save</button><button onclick="window.cancelLedgerRename()" class="px-2 py-1 bg-slate-200 text-xs rounded-lg">✕</button></div>` : `<div class="flex justify-between items-center bg-slate-50 px-3 py-2 rounded-xl border"><span class="text-sm font-bold">${escapeHtml(item.name)}</span><button onclick="editingLedgerId='${item.id}';window.openSettingsModal();" class="text-xs text-slate-500">✎</button></div>`).join('');
-
-            const dangerItems = [
-                { id: '__default_ghar', name: `${defaultLedgerNames.ghar} (Clear All Data)`, btn: 'Clear' },
-                { id: '__default_jamin', name: `${defaultLedgerNames.jamin} (Clear All Data)`, btn: 'Clear' },
-                { id: '__default_rent', name: `${defaultLedgerNames.rent} (Clear All Data)`, btn: 'Clear' },
-                ...customLedgers.map(c => ({ id: c.id, name: c.name, btn: 'Delete' }))
-            ];
-            dz.classList.remove('hidden');
-            dl.innerHTML = dangerItems.map(c => `<div class="flex justify-between items-center bg-rose-50 px-3 py-2 rounded-xl border border-rose-200"><span class="text-xs font-bold text-rose-800 truncate">${escapeHtml(c.name)}</span><button onclick="window.openSafeDeleteLedgerModal('${c.id}')" class="px-2.5 py-1 bg-rose-600 text-white text-[11px] font-bold rounded-lg shrink-0">${c.btn}</button></div>`).join('');
+            const dangerItems = [{ id: '__default_ghar', name: `${defaultLedgerNames.ghar} (Clear All Data)`, btn: 'Clear' }, { id: '__default_jamin', name: `${defaultLedgerNames.jamin} (Clear All Data)`, btn: 'Clear' }, { id: '__default_rent', name: `${defaultLedgerNames.rent} (Clear All Data)`, btn: 'Clear' }, ...customLedgers.map(c => ({ id: c.id, name: c.name, btn: 'Delete' }))];
+            dz.classList.remove('hidden'); dl.innerHTML = dangerItems.map(c => `<div class="flex justify-between items-center bg-rose-50 px-3 py-2 rounded-xl border border-rose-200"><span class="text-xs font-bold text-rose-800 truncate">${escapeHtml(c.name)}</span><button onclick="window.openSafeDeleteLedgerModal('${c.id}')" class="px-2.5 py-1 bg-rose-600 text-white text-[11px] font-bold rounded-lg shrink-0">${c.btn}</button></div>`).join('');
         }
         window.saveLedgerRename = async (id, isDefault) => { const n=document.getElementById(`rename-ledger-input-${id}`)?.value.trim(); if(!n)return; if(isDefault){defaultLedgerNames={...defaultLedgerNames,[id]:n}; await setDoc(userDoc('settings','ledger_names'),defaultLedgerNames);} else await updateDoc(userDoc('custom_ledgers',id),{name:n}); editingLedgerId=null; updateHeaderTitle(); renderDropdownMenu(); renderSettingsLedgers(); showToast('Renamed!'); };
-        window.openSafeDeleteLedgerModal = (id) => {
-            pendingDeleteLedgerId = id;
-            let title = 'Delete Ledger?';
-            if (id === '__default_ghar') title = `Clear all "${defaultLedgerNames.ghar}" entries?`;
-            else if (id === '__default_jamin') title = `Clear all "${defaultLedgerNames.jamin}" deals?`;
-            else if (id === '__default_rent') title = `Clear all "${defaultLedgerNames.rent}" data?`;
-            else {
-                const l = customLedgers.find(x => x.id === id);
-                if (!l) return;
-                title = `Delete "${l.name}"?`;
-            }
-            document.getElementById('safe-delete-title').textContent = title;
-            document.getElementById('safe-delete-input').value = '';
-            document.getElementById('safe-delete-confirm-btn').disabled = true;
-            document.getElementById('safe-delete-modal').classList.remove('hidden');
-            document.getElementById('safe-delete-modal').classList.add('flex');
-        };
+        window.openSafeDeleteLedgerModal = (id) => { pendingDeleteLedgerId = id; let title = 'Delete Ledger?'; if (id === '__default_ghar') title = `Clear all "${defaultLedgerNames.ghar}" entries?`; else if (id === '__default_jamin') title = `Clear all "${defaultLedgerNames.jamin}" deals?`; else if (id === '__default_rent') title = `Clear all "${defaultLedgerNames.rent}" data?`; else { const l = customLedgers.find(x => x.id === id); if (!l) return; title = `Delete "${l.name}"?`; } document.getElementById('safe-delete-title').textContent = title; document.getElementById('safe-delete-input').value = ''; document.getElementById('safe-delete-confirm-btn').disabled = true; document.getElementById('safe-delete-modal').classList.remove('hidden'); document.getElementById('safe-delete-modal').classList.add('flex'); };
         window.closeSafeDeleteModal = () => { document.getElementById('safe-delete-modal').classList.add('hidden'); document.getElementById('safe-delete-modal').classList.remove('flex'); };
-        window.validateSafeDeleteInput = () => {
-            const val = (document.getElementById('safe-delete-input').value || '').trim();
-            document.getElementById('safe-delete-confirm-btn').disabled = (val !== securitySettings.pin);
-        };
-        window.executeSafeDeleteLedger = async () => {
-            const id = pendingDeleteLedgerId;
-            if (!id) return;
-            if (id === '__default_ghar') {
-                for (const t of transactions) await deleteDoc(userDoc('transactions', t.id));
-                showToast('Ghar Kharch cleared!');
-            } else if (id === '__default_jamin') {
-                for (const e of landEntries) await deleteDoc(userDoc('land_entries', e.id));
-                for (const d of landDeals) await deleteDoc(userDoc('land_deals', d.id));
-                showToast('Jamin Hishob cleared!');
-            } else if (id === '__default_rent') {
-                for (const r of rentAgreements) await deleteDoc(userDoc('rent_agreements', r.id));
-                showToast('Rent Agreements cleared!');
-            } else {
-                for (const e of customEntries.filter(x => x.ledgerId === id)) await deleteDoc(userDoc('custom_entries', e.id));
-                await deleteDoc(userDoc('custom_ledgers', id));
-                if (activeModule === id) window.switchModule('ghar');
-                showToast('Ledger deleted!');
-            }
-            window.closeSafeDeleteModal();
-            renderSettingsLedgers();
-        };
+        window.validateSafeDeleteInput = () => { document.getElementById('safe-delete-confirm-btn').disabled = ((document.getElementById('safe-delete-input').value || '').trim() !== securitySettings.pin); };
+        window.executeSafeDeleteLedger = async () => { const id = pendingDeleteLedgerId; if (!id) return; if (id === '__default_ghar') { for (const t of transactions) await deleteDoc(userDoc('transactions', t.id)); showToast('Ghar Kharch cleared!'); } else if (id === '__default_jamin') { for (const e of landEntries) await deleteDoc(userDoc('land_entries', e.id)); for (const d of landDeals) await deleteDoc(userDoc('land_deals', d.id)); showToast('Jamin Hishob cleared!'); } else if (id === '__default_rent') { for (const r of rentAgreements) await deleteDoc(userDoc('rent_agreements', r.id)); showToast('Rent Agreements cleared!'); } else { for (const e of customEntries.filter(x => x.ledgerId === id)) await deleteDoc(userDoc('custom_entries', e.id)); await deleteDoc(userDoc('custom_ledgers', id)); if (activeModule === id) window.switchModule('ghar'); showToast('Ledger deleted!'); } window.closeSafeDeleteModal(); renderSettingsLedgers(); };
 
-        window.openSettingsModal = () => { renderSettingsLedgers(); renderAllowedFriendsList(); document.getElementById('settings-members-inputs').innerHTML=members.map((m,i)=>`<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full ${MEMBER_COLORS[i%MEMBER_COLORS.length]}"></span><input data-mid="${m.id}" value="${escapeHtml(m.name)}" class="flex-1 px-3 py-2 text-sm bg-slate-50 border rounded-xl"></div>`).join(''); document.getElementById('settings-modal').classList.remove('hidden'); document.getElementById('settings-modal').classList.add('flex'); };
+        window.openSettingsModal = () => { renderSettingsLedgers(); renderAllowedFriendsList(); renderActiveUsersList(); document.getElementById('settings-members-inputs').innerHTML=members.map((m,i)=>`<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full ${MEMBER_COLORS[i%MEMBER_COLORS.length]}"></span><input data-mid="${m.id}" value="${escapeHtml(m.name)}" class="flex-1 px-3 py-2 text-sm bg-slate-50 border rounded-xl"></div>`).join(''); document.getElementById('settings-modal').classList.remove('hidden'); document.getElementById('settings-modal').classList.add('flex'); };
         window.closeSettingsModal = () => { document.getElementById('settings-modal').classList.add('hidden'); document.getElementById('settings-modal').classList.remove('flex'); };
         window.saveMemberNames = async () => { const u=[...members]; document.querySelectorAll('#settings-members-inputs input').forEach(inp=>{const m=u.find(x=>x.id===inp.getAttribute('data-mid'));if(m&&inp.value.trim())m.name=inp.value.trim();}); await setDoc(userDoc('settings','members'),{list:u}); window.closeSettingsModal(); showToast('Saved!'); };
 
@@ -2682,13 +1841,7 @@
         window.closeConfirmModal = () => { document.getElementById('confirm-modal').classList.add('hidden'); document.getElementById('confirm-modal').classList.remove('flex'); pendingConfirmAction=null; };
         document.getElementById('confirm-yes-btn').addEventListener('click', async () => { if(typeof pendingConfirmAction==='function')await pendingConfirmAction(); window.closeConfirmModal(); });
 
-        function downloadCSV(filename, content) {
-            const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); a.href = url; a.download = filename;
-            document.body.appendChild(a); a.click(); document.body.removeChild(a);
-            URL.revokeObjectURL(url); showToast('CSV exported!');
-        }
+        function downloadCSV(filename, content) { const blob = new Blob(['\uFEFF' + content], { type: 'text/csv;charset=utf-8;' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast('CSV exported!'); }
     </script>
 </body>
 </html>
