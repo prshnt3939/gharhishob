@@ -1645,7 +1645,11 @@
             }
         };
 
-        const getEntryPartyName = (e) => (e.partyName || e.title || 'Unknown').trim();
+        const getEntryPartyName = (e) => {
+            const p = (e.partyName || e.title || 'Unknown').trim();
+            if (p.toUpperCase() === 'SELF' && members && members[0] && members[0].name) return members[0].name;
+            return p;
+        };
         const getEntrySavingsType = (e) => { if (e.savingsType && String(e.savingsType).trim()) return String(e.savingsType).trim(); const m = String(e.title || '').match(/\((Bank|Cash|Stock|SIP|Other)\)/i); return m ? m[1] : (e.mode || 'Other'); };
         const getCustTypeLabel = (t) => t === 'inflow' ? 'Inflow' : (t === 'savings' ? 'Savings' : 'Outflow');
         const getCustAmountClass = (t, amt = 1) => t === 'inflow' ? 'text-emerald-600' : (t === 'savings' ? (amt < 0 ? 'text-rose-600' : 'text-sky-600') : 'text-rose-600');
