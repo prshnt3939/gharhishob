@@ -612,6 +612,22 @@
                                 <option value="Other">Other</option>
                             </select>
                         </div>
+                        <!-- Auto Deposit Inflow to Savings -->
+                        <div id="cust-inflow-auto-sav-wrap" class="hidden bg-sky-50 border border-sky-200 rounded-xl p-2.5 space-y-2">
+                            <label class="flex items-center gap-2 text-xs font-bold text-sky-900 cursor-pointer">
+                                <input id="cust-inflow-auto-sav" type="checkbox" checked onchange="document.getElementById('cust-inflow-sav-type-row').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-sky-600 rounded">
+                                Deposit to Savings (Auto)
+                            </label>
+                            <div id="cust-inflow-sav-type-row">
+                                <select id="cust-inflow-sav-type" class="w-full px-2.5 py-2 text-xs font-bold bg-white border border-sky-300 rounded-lg text-sky-900 focus:outline-none focus:ring-2 focus:ring-sky-500">
+                                    <option value="Bank">Bank</option>
+                                    <option value="Cash">Cash</option>
+                                    <option value="Stock">Stock</option>
+                                    <option value="SIP">SIP</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
                         <div class="grid grid-cols-2 gap-2.5">
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1">Date</label>
@@ -1634,7 +1650,14 @@
         window.switchTab = (tabName) => { ['home', 'add', 'reports', 'history'].forEach(v => { document.getElementById(`view-${v}`)?.classList.toggle('hidden', v !== tabName); const nav = document.getElementById(`nav-${v}`); if (nav) { nav.classList.toggle('text-emerald-600', v === tabName); nav.classList.toggle('text-slate-400', v !== tabName); } }); if (tabName === 'add') renderAddForm(); if (tabName === 'reports') renderReports(); if (tabName === 'history') renderHistory(); };
         window.switchCustomTab = (tabName) => { ['home', 'add', 'reports', 'history'].forEach(v => { document.getElementById(`cust-view-${v}`)?.classList.toggle('hidden', v !== tabName); const nav = document.getElementById(`cust-nav-${v}`); if (nav) { nav.classList.toggle('text-teal-600', v === tabName); nav.classList.toggle('text-slate-400', v !== tabName); } }); if (tabName === 'reports') window.renderCustomReports(); if (tabName === 'history') window.renderCustomHistory(); };
         window.custQuickAdd = (type) => { window.setCustomEntryType(type); window.switchCustomTab('add'); setTimeout(() => document.getElementById('cust-entry-party').focus(), 120); };
-        window.setCustomEntryType = (t) => { customEntryType = t; document.getElementById('cust-btn-outflow').className = t === 'outflow' ? 'py-2 rounded-lg text-[11px] font-bold bg-rose-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600'; document.getElementById('cust-btn-inflow').className = t === 'inflow' ? 'py-2 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600'; document.getElementById('cust-btn-savings').className = t === 'savings' ? 'py-2 rounded-lg text-[11px] font-bold bg-sky-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600'; document.getElementById('cust-sav-type-wrap')?.classList.toggle('hidden', t !== 'savings'); };
+        window.setCustomEntryType = (t) => {
+            customEntryType = t;
+            document.getElementById('cust-btn-outflow').className = t === 'outflow' ? 'py-2 rounded-lg text-[11px] font-bold bg-rose-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600';
+            document.getElementById('cust-btn-inflow').className = t === 'inflow' ? 'py-2 rounded-lg text-[11px] font-bold bg-emerald-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600';
+            document.getElementById('cust-btn-savings').className = t === 'savings' ? 'py-2 rounded-lg text-[11px] font-bold bg-sky-600 text-white shadow-sm' : 'py-2 rounded-lg text-[11px] font-bold text-slate-600';
+            document.getElementById('cust-sav-type-wrap')?.classList.toggle('hidden', t !== 'savings');
+            document.getElementById('cust-inflow-auto-sav-wrap')?.classList.toggle('hidden', t !== 'inflow' || Boolean(editingCustomEntryId));
+        };
 
         const getEntryPartyName = (e) => (e.partyName || e.title || 'Unknown').trim();
         const getEntrySavingsType = (e) => { if (e.savingsType && String(e.savingsType).trim()) return String(e.savingsType).trim(); const m = String(e.title || '').match(/\((Bank|Cash|Stock|SIP|Other)\)/i); return m ? m[1] : (e.mode || 'Other'); };
@@ -1713,9 +1736,43 @@
             if (!currentUser || !isCustomModule(activeModule)) return;
             const partyName = document.getElementById('cust-entry-party').value.trim(); const amount = parseFloat(document.getElementById('cust-entry-amount').value);
             if (!partyName) { showToast('Enter Party Name', true); return; } if (isNaN(amount) || amount === 0) { showToast('Enter valid amount', true); return; }
-            const payload = { ledgerId: activeModule, type: customEntryType, mode: document.getElementById('cust-entry-mode').value, amount, partyName, title: document.getElementById('cust-entry-title').value.trim() || partyName, date: document.getElementById('cust-entry-date').value || getTodayISO(), reminderDate: document.getElementById('cust-entry-reminder-date').value || '', updatedAt: Date.now() };
+            const mode = document.getElementById('cust-entry-mode').value;
+            const title = document.getElementById('cust-entry-title').value.trim() || partyName;
+            const date = document.getElementById('cust-entry-date').value || getTodayISO();
+            const reminderDate = document.getElementById('cust-entry-reminder-date').value || '';
+            const payload = { ledgerId: activeModule, type: customEntryType, mode, amount, partyName, title, date, reminderDate, updatedAt: Date.now() };
             if (customEntryType === 'savings') payload.savingsType = document.getElementById('cust-entry-sav-type')?.value || 'Bank';
-            try { if (editingCustomEntryId) { await updateDoc(userDoc('custom_entries', editingCustomEntryId), payload); showToast('Entry updated!'); } else { payload.createdAt = Date.now(); await addDoc(userCol('custom_entries'), payload); showToast('Entry saved!'); } window.cancelEditCustomEntry(); window.switchCustomTab('home'); } catch (e) { showToast('Failed to save', true); }
+            try {
+                if (editingCustomEntryId) {
+                    await updateDoc(userDoc('custom_entries', editingCustomEntryId), payload);
+                    showToast('Entry updated!');
+                } else if (customEntryType === 'inflow' && document.getElementById('cust-inflow-auto-sav')?.checked) {
+                    const savType = document.getElementById('cust-inflow-sav-type')?.value || (mode === 'Cash' ? 'Cash' : 'Bank');
+                    const groupId = 'tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+                    payload.transferGroupId = groupId;
+                    payload.createdAt = Date.now();
+                    await addDoc(userCol('custom_entries'), payload);
+                    await addDoc(userCol('custom_entries'), {
+                        ledgerId: activeModule,
+                        type: 'savings',
+                        savingsType: savType,
+                        mode,
+                        amount,
+                        partyName: 'SELF',
+                        title: `From ${partyName}${title !== partyName ? ' • ' + title : ''}`,
+                        date,
+                        transferGroupId: groupId,
+                        createdAt: Date.now() + 1
+                    });
+                    showToast('Inflow & Savings saved!');
+                } else {
+                    payload.createdAt = Date.now();
+                    await addDoc(userCol('custom_entries'), payload);
+                    showToast('Entry saved!');
+                }
+                window.cancelEditCustomEntry();
+                window.switchCustomTab('home');
+            } catch (e) { showToast('Failed to save', true); }
         };
         window.startEditCustomEntry = (id) => {
             const e = customEntries.find(x => x.id === id); if (!e) return;
