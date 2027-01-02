@@ -298,11 +298,12 @@
                             <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5">
                                 <p class="text-[11px] font-bold text-rose-700 uppercase">Total Outflow</p>
                                 <p id="report-total-outflow" class="text-lg font-extrabold text-rose-800 mt-0.5">₹0</p>
+                                <p id="report-savings-transfer-sub" class="hidden text-[10px] font-bold text-sky-700 mt-0.5 truncate"></p>
                             </div>
                         </div>
                         <div id="report-net-card" class="bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center justify-between shadow-sm">
                             <div>
-                                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Net Balance (Inflow − Outflow)</p>
+                                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Net Balance (Inflow − Expense)</p>
                                 <p id="report-period-label" class="text-[11px] font-medium text-slate-400">This Month</p>
                             </div>
                             <p id="report-net-balance" class="text-lg font-extrabold text-slate-900">₹0</p>
@@ -330,155 +331,15 @@
                         <p class="text-[10px] text-slate-400 -mt-1">Based on selected period above. Tap any row to expand.</p>
                         <div id="report-expense-accordion" class="space-y-2"></div>
                     </div>
-                </section>
-
-                <section id="view-history" class="view-section hidden space-y-3">
-                    <input id="history-search" type="text" oninput="window.renderHistory()" placeholder="Search note or category..." class="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    <div class="grid grid-cols-2 gap-2">
-                        <select id="history-month-filter" onchange="window.onHistoryMonthFilterChange()" class="bg-white border border-slate-200 text-xs font-bold text-slate-700 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                            <option value="all">All Time</option>
-                            <option value="month">This Month</option>
-                            <option value="custom">Custom Range (From → To)</option>
-                        </select>
-                        <div class="relative ms-wrap">
-                            <button id="ms-ghar-members-btn" type="button" onclick="window.toggleMultiSelect('ghar-members')" class="w-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2.5 py-2 flex items-center justify-between gap-1 text-left">
-                                <span id="ms-ghar-members-label" class="truncate">All Members</span>
-                                <span class="text-[10px] text-slate-400 shrink-0">▼</span>
-                            </button>
-                            <div id="ms-ghar-members-menu" class="hidden dropdown-menu absolute right-0 top-full mt-1 w-52 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden">
-                                <div class="flex items-center justify-between px-3 py-1.5 bg-slate-50 border-b border-slate-100 text-[10px] font-bold">
-                                    <button type="button" onclick="window.msSelectAll('ghar-members')" class="text-emerald-600">Select All</button>
-                                    <button type="button" onclick="window.msClear('ghar-members')" class="text-rose-600">Clear</button>
-                                </div>
-                                <div id="ms-ghar-members-options" class="max-h-48 overflow-y-auto p-1.5 space-y-0.5"></div>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="history-custom-range" class="hidden grid grid-cols-2 gap-2 bg-white border border-slate-200 rounded-xl p-2.5">
-                        <div>
-                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">From Month</label>
-                            <input id="history-from-month" type="month" onchange="window.renderHistory()" class="w-full px-2 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg">
-                        </div>
-                        <div>
-                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">To Month</label>
-                            <input id="history-to-month" type="month" onchange="window.renderHistory()" class="w-full px-2 py-1.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-3 gap-2">
-                        <div class="relative ms-wrap">
-                            <button id="ms-ghar-cats-btn" type="button" onclick="window.toggleMultiSelect('ghar-cats')" class="w-full bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2 py-2 flex items-center justify-between gap-1 text-left">
-                                <span id="ms-ghar-cats-label" class="truncate">All Categories</span>
-                                <span class="text-[10px] text-slate-400 shrink-0">▼</span>
-                            </button>
-                            <div id="ms-ghar-cats-menu" class="hidden dropdown-menu absolute left-0 top-full mt-1 w-52 bg-white border border-slate-200 rounded-xl shadow-xl z-40 overflow-hidden">
-                                <div class="flex items-center justify-between px-3 py-1.5 bg-slate-50 border-b border-slate-100 text-[10px] font-bold">
-                                    <button type="button" onclick="window.msSelectAll('ghar-cats')" class="text-emerald-600">Select All</button>
-                                    <button type="button" onclick="window.msClear('ghar-cats')" class="text-rose-600">Clear</button>
-                                </div>
-                                <div id="ms-ghar-cats-options" class="max-h-48 overflow-y-auto p-1.5 space-y-0.5"></div>
-                            </div>
-                        </div>
-                        <select id="history-filter-mode" onchange="window.renderHistory()" class="bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2 py-2">
-                            <option value="all">All Modes</option>
-                            <option value="Bank">Bank</option>
-                            <option value="Cash">Cash</option>
-                        </select>
-                        <select id="history-filter-type" onchange="window.renderHistory()" class="bg-white border border-slate-200 text-xs font-semibold text-slate-700 rounded-xl px-2 py-2">
-                            <option value="all">All Types</option>
-                            <option value="inflow">Inflow</option>
-                            <option value="outflow">Outflow</option>
-                        </select>
-                    </div>
-                    <div id="history-filtered-total-bar" class="bg-slate-900 text-white rounded-2xl px-3.5 py-2.5 grid grid-cols-3 gap-2 text-center shadow-sm">
-                        <div><p class="text-[9px] font-bold text-emerald-300 uppercase">Inflow</p><p id="history-total-inflow" class="text-xs font-extrabold text-emerald-400">₹0</p></div>
-                        <div><p class="text-[9px] font-bold text-rose-300 uppercase">Outflow</p><p id="history-total-outflow" class="text-xs font-extrabold text-rose-400">₹0</p></div>
-                        <div><p class="text-[9px] font-bold text-slate-300 uppercase">Net</p><p id="history-total-net" class="text-xs font-extrabold text-white">₹0</p></div>
-                    </div>
-                    <div id="history-list" class="space-y-2.5"></div>
-                </section>
-            </main>
-
-            <!-- Bottom Navigation (Ghar Kharch) -->
-            <nav id="ghar-bottom-nav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t border-slate-200 z-30 px-2 py-1.5 flex items-center justify-around">
-                <button type="button" onclick="window.switchTab('home')" id="nav-home" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-emerald-600 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5.25 9.75V19.5A1.5 1.5 0 006.75 21h10.5a1.5 1.5 0 001.5-1.5V9.75"/></svg>
-                    <span class="text-[11px] font-bold">Home</span>
-                </button>
-                <button type="button" onclick="window.switchTab('add')" id="nav-add" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400 transition">
-                    <div class="w-8 h-8 -mt-3 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-md border-2 border-white">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
-                    </div>
-                    <span class="text-[11px] font-semibold">Add</span>
-                </button>
-                <button type="button" onclick="window.switchTab('reports')" id="nav-reports" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M7 16v-4m4 4V8m4 8v-6m4 6v-9"/></svg>
-                    <span class="text-[11px] font-semibold">Reports</span>
-                </button>
-                <button type="button" onclick="window.switchTab('history')" id="nav-history" class="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400 transition">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                    <span class="text-[11px] font-semibold">History</span>
-                </button>
-            </nav>
-
-            <!-- ================= MODULE 2: JAMIN HISHOB ================= -->
-            <main id="module-jamin" class="hidden flex-1 overflow-y-auto px-4 pt-4 pb-10">
-                <section id="jamin-list-view" class="view-section space-y-4">
-                    <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-5 shadow-md space-y-3">
-                        <div class="flex items-start justify-between">
+                    <div id="report-savings-transfer-card" class="hidden bg-sky-50 rounded-2xl p-4 border border-sky-200 shadow-sm space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
                             <div>
-                                <p class="text-[11px] font-semibold text-emerald-300 uppercase tracking-wider">Total Portfolio Deal Value</p>
-                                <h2 id="jamin-total-deal" class="text-2xl font-extrabold mt-0.5">₹0</h2>
+                                <h3 class="text-sm font-bold text-sky-900">Savings Transfer (Not in Expense)</h3>
+                                <p class="text-[10px] text-sky-700/80">Member-wise amount transferred to Savings</p>
                             </div>
-                            <button type="button" onclick="window.openPlotModal()" class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow transition">+ Add Plot / Deal</button>
+                            <span id="report-savings-transfer-total" class="text-sm font-extrabold text-sky-800">₹0</span>
                         </div>
-                        <div class="grid grid-cols-2 gap-3 pt-3 border-t border-white/15">
-                            <div><p class="text-[11px] text-slate-300">Paid / Received</p><p id="jamin-total-paid" class="text-base font-bold text-emerald-400">₹0</p></div>
-                            <div><p class="text-[11px] text-slate-300">Pending Balance</p><p id="jamin-total-pending" class="text-base font-bold text-amber-400">₹0</p></div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/10 text-xs">
-                            <div class="bg-white/10 rounded-lg px-3 py-1.5 flex justify-between"><span class="text-slate-300">Bank</span><span id="jamin-total-bank" class="font-bold">₹0</span></div>
-                            <div class="bg-white/10 rounded-lg px-3 py-1.5 flex justify-between"><span class="text-slate-300">Cash</span><span id="jamin-total-cash" class="font-bold">₹0</span></div>
-                        </div>
-                    </div>
-                    <div id="jamin-deals-container" class="space-y-3"></div>
-                </section>
-                <section id="jamin-detail-view" class="hidden view-section space-y-4">
-                    <div class="flex items-center justify-between">
-                        <button type="button" onclick="window.closePlotDetail()" class="flex items-center gap-1.5 text-sm font-bold text-slate-700 bg-white border border-slate-200 px-3 py-2 rounded-xl shadow-sm active:scale-95 transition">← All Plots</button>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="window.exportPlotPDF()" class="text-xs font-bold bg-slate-900 text-white px-3 py-2 rounded-xl shadow-sm">PDF</button>
-                            <button type="button" onclick="window.exportPlotCSV()" class="text-xs font-bold bg-emerald-600 text-white px-3 py-2 rounded-xl shadow-sm">CSV</button>
-                            <button type="button" onclick="window.openEditCurrentPlot()" class="text-xs font-bold bg-white border border-slate-200 text-slate-700 px-3 py-2 rounded-xl">Edit</button>
-                            <button type="button" onclick="window.requestDeleteCurrentPlot()" class="text-xs font-bold bg-rose-50 border border-rose-200 text-rose-600 px-3 py-2 rounded-xl">Delete</button>
-                        </div>
-                    </div>
-                    <div id="plot-detail-summary" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3"></div>
-                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
-                        <h3 class="text-sm font-bold text-slate-800">+ Add Payment / Expense Entry</h3>
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Stage / Category</label>
-                                <select id="land-entry-stage" class="w-full px-2.5 py-2.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl">
-                                    <option>Token</option><option>Visar Pavati</option><option>Kharedi Khat</option><option>Stamp Duty &amp; Reg</option><option>Mojani</option><option>Brokerage</option><option>Legal / Advocate</option><option>Development</option><option>Other</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Mode</label>
-                                <select id="land-entry-mode" class="w-full px-2.5 py-2.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl">
-                                    <option value="Bank">Bank Account</option><option value="Cash">Cash</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2.5">
-                            <div><label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Amount (₹)</label><input id="land-entry-amount" type="number" inputmode="decimal" placeholder="0" class="w-full px-3 py-2.5 text-sm font-bold bg-slate-50 border border-slate-200 rounded-xl"></div>
-                            <div><label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Date</label><input id="land-entry-date" type="date" class="w-full px-3 py-2.5 text-xs font-semibold bg-slate-50 border border-slate-200 rounded-xl"></div>
-                        </div>
-                        <input id="land-entry-note" type="text" placeholder="Receipt / Cheque No. / Note (optional)" class="w-full px-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl">
-                        <button type="button" onclick="window.saveLandEntry()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow transition">Save Payment Entry</button>
-                    </div>
-                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                        <h3 class="text-sm font-bold text-slate-800 mb-3">Ledger Entries</h3>
-                        <div id="plot-entries-list" class="space-y-2.5"></div>
+                        <div id="report-savings-transfer-list" class="space-y-1.5"></div>
                     </div>
                 </section>
             </main>
@@ -1546,28 +1407,55 @@
             const filter = document.getElementById('report-month-filter')?.value || 'month';
             const fromM = document.getElementById('report-from-month')?.value || ''; const toM = document.getElementById('report-to-month')?.value || '';
             const list = filterByMonthRange(transactions, filter, fromM, toM);
-            let totalIn = 0, totalOut = 0; const memberSpend = {}, memberCatSpend = {}, catSpend = {}, catMemberSpend = {};
-            members.forEach(m => { memberSpend[m.id] = 0; memberCatSpend[m.id] = {}; });
+            let totalIn = 0, totalOut = 0, totalSavTr = 0;
+            const memberSpend = {}, memberCatSpend = {}, catSpend = {}, catMemberSpend = {}, memberSavTr = {};
+            members.forEach(m => { memberSpend[m.id] = 0; memberCatSpend[m.id] = {}; memberSavTr[m.id] = 0; });
             list.forEach(t => {
                 const amt = Number(t.amount) || 0;
-                if (t.type === 'inflow') totalIn += amt;
-                else { totalOut += amt; if (memberSpend[t.memberId] !== undefined) { memberSpend[t.memberId] += amt; memberCatSpend[t.memberId][t.category] = (memberCatSpend[t.memberId][t.category] || 0) + amt; } catSpend[t.category] = (catSpend[t.category] || 0) + amt; if (!catMemberSpend[t.category]) catMemberSpend[t.category] = {}; catMemberSpend[t.category][t.memberId] = (catMemberSpend[t.category][t.memberId] || 0) + amt; }
+                if (t.type === 'inflow') {
+                    totalIn += amt;
+                } else {
+                    const isTransfer = (t.category === 'Savings Transfer' || t.category === 'Transfer');
+                    if (isTransfer) {
+                        if (t.category === 'Savings Transfer') {
+                            totalSavTr += amt;
+                            if (memberSavTr[t.memberId] !== undefined) memberSavTr[t.memberId] += amt;
+                        }
+                    } else {
+                        totalOut += amt;
+                        if (memberSpend[t.memberId] !== undefined) {
+                            memberSpend[t.memberId] += amt;
+                            memberCatSpend[t.memberId][t.category] = (memberCatSpend[t.memberId][t.category] || 0) + amt;
+                        }
+                        catSpend[t.category] = (catSpend[t.category] || 0) + amt;
+                        if (!catMemberSpend[t.category]) catMemberSpend[t.category] = {};
+                        catMemberSpend[t.category][t.memberId] = (catMemberSpend[t.category][t.memberId] || 0) + amt;
+                    }
+                }
             });
             const net = totalIn - totalOut;
             document.getElementById('report-total-inflow').textContent = formatINR(totalIn);
             document.getElementById('report-total-outflow').textContent = formatINR(totalOut);
+            const savTrSub = document.getElementById('report-savings-transfer-sub');
+            if (savTrSub) {
+                if (totalSavTr > 0) {
+                    savTrSub.textContent = `+ Savings Tr: ${formatINR(totalSavTr)}`;
+                    savTrSub.classList.remove('hidden');
+                } else {
+                    savTrSub.classList.add('hidden');
+                }
+            }
             document.getElementById('report-period-label').textContent = getPeriodLabel(filter, fromM, toM);
             const netEl = document.getElementById('report-net-balance'); netEl.textContent = (net >= 0 ? '+' : '') + formatINR(net); netEl.className = `text-lg font-extrabold ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
 
-            const memberCash = {}, memberBank = {}; members.forEach(m => { memberCash[m.id] = 0; memberBank[m.id] = 0; });
-            let totalCashAll = 0, totalBankAll = 0;
-            transactions.forEach(t => { const amt = Number(t.amount) || 0; const signed = t.type === 'inflow' ? amt : -amt; if (t.mode === 'Cash') { totalCashAll += signed; if (memberCash[t.memberId] !== undefined) memberCash[t.memberId] += signed; } else if (t.mode === 'Bank') { totalBankAll += signed; if (memberBank[t.memberId] !== undefined) memberBank[t.memberId] += signed; } });
-
-            const balAcc = document.getElementById('report-balance-accordion');
-            if (balAcc) {
-                balAcc.innerHTML = reportBalanceToggle === 'mode'
-                    ? [{ label: 'Cash in Hand', total: totalCashAll, map: memberCash, bg: 'bg-amber-50/60 border-amber-200' }, { label: 'Bank Account', total: totalBankAll, map: memberBank, bg: 'bg-emerald-50/60 border-emerald-200' }].map(r => `<details class="group ${r.bg} border rounded-xl overflow-hidden"><summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer list-none"><span class="text-xs font-extrabold text-slate-800">${r.label}</span><span class="text-xs font-extrabold ${r.total >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatINR(r.total)} ▼</span></summary><div class="px-3 pb-2.5 pt-1 space-y-1 border-t border-white/60">${members.map(m => `<div class="flex justify-between text-xs py-0.5"><span>${escapeHtml(m.name)}</span><span class="font-bold">${formatINR(r.map[m.id] || 0)}</span></div>`).join('')}</div></details>`).join('')
-                    : members.map(m => { const c = memberCash[m.id] || 0, b = memberBank[m.id] || 0; return `<details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden"><summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer list-none"><span class="text-xs font-extrabold text-slate-800">${escapeHtml(m.name)}</span><span class="text-xs font-extrabold">${formatINR(c + b)} ▼</span></summary><div class="px-3 pb-2 pt-1 space-y-1 border-t bg-white text-xs"><div class="flex justify-between"><span>Cash</span><span class="font-bold">${formatINR(c)}</span></div><div class="flex justify-between"><span>Bank</span><span class="font-bold">${formatINR(b)}</span></div></div></details>`; }).join('');
+            const savTrCard = document.getElementById('report-savings-transfer-card');
+            const savTrTotalEl = document.getElementById('report-savings-transfer-total');
+            const savTrListEl = document.getElementById('report-savings-transfer-list');
+            if (savTrCard && savTrTotalEl && savTrListEl) {
+                savTrCard.classList.toggle('hidden', totalSavTr <= 0);
+                savTrTotalEl.textContent = formatINR(totalSavTr);
+                const trRows = members.filter(m => (memberSavTr[m.id] || 0) > 0).sort((a, b) => (memberSavTr[b.id] || 0) - (memberSavTr[a.id] || 0));
+                savTrListEl.innerHTML = trRows.map(m => `<div class="flex items-center justify-between bg-white border border-sky-200 rounded-xl px-3 py-2 text-xs"><span class="font-bold text-slate-800">${escapeHtml(m.name)}</span><span class="font-extrabold text-sky-700">${formatINR(memberSavTr[m.id])}</span></div>`).join('');
             }
             const expAcc = document.getElementById('report-expense-accordion');
             if (expAcc) {
