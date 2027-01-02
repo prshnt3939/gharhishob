@@ -298,12 +298,11 @@
                             <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5">
                                 <p class="text-[11px] font-bold text-rose-700 uppercase">Total Outflow</p>
                                 <p id="report-total-outflow" class="text-lg font-extrabold text-rose-800 mt-0.5">₹0</p>
-                                <p id="report-savings-transfer-sub" class="hidden text-[10px] font-bold text-sky-700 mt-0.5 truncate"></p>
                             </div>
                         </div>
                         <div id="report-net-card" class="bg-white border border-slate-200 rounded-2xl px-4 py-3 flex items-center justify-between shadow-sm">
                             <div>
-                                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Net Balance (Inflow − Expense)</p>
+                                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Net Balance (Inflow − Outflow)</p>
                                 <p id="report-period-label" class="text-[11px] font-medium text-slate-400">This Month</p>
                             </div>
                             <p id="report-net-balance" class="text-lg font-extrabold text-slate-900">₹0</p>
@@ -330,16 +329,6 @@
                         </div>
                         <p class="text-[10px] text-slate-400 -mt-1">Based on selected period above. Tap any row to expand.</p>
                         <div id="report-expense-accordion" class="space-y-2"></div>
-                    </div>
-                    <div id="report-savings-transfer-card" class="hidden bg-sky-50 rounded-2xl p-4 border border-sky-200 shadow-sm space-y-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <div>
-                                <h3 class="text-sm font-bold text-sky-900">Savings Transfer (Not in Expense)</h3>
-                                <p class="text-[10px] text-sky-700/80">Member-wise amount transferred to Savings</p>
-                            </div>
-                            <span id="report-savings-transfer-total" class="text-sm font-extrabold text-sky-800">₹0</span>
-                        </div>
-                        <div id="report-savings-transfer-list" class="space-y-1.5"></div>
                     </div>
                 </section>
 
@@ -1557,55 +1546,28 @@
             const filter = document.getElementById('report-month-filter')?.value || 'month';
             const fromM = document.getElementById('report-from-month')?.value || ''; const toM = document.getElementById('report-to-month')?.value || '';
             const list = filterByMonthRange(transactions, filter, fromM, toM);
-            let totalIn = 0, totalOut = 0, totalSavTr = 0;
-            const memberSpend = {}, memberCatSpend = {}, catSpend = {}, catMemberSpend = {}, memberSavTr = {};
-            members.forEach(m => { memberSpend[m.id] = 0; memberCatSpend[m.id] = {}; memberSavTr[m.id] = 0; });
+            let totalIn = 0, totalOut = 0; const memberSpend = {}, memberCatSpend = {}, catSpend = {}, catMemberSpend = {};
+            members.forEach(m => { memberSpend[m.id] = 0; memberCatSpend[m.id] = {}; });
             list.forEach(t => {
                 const amt = Number(t.amount) || 0;
-                if (t.type === 'inflow') {
-                    totalIn += amt;
-                } else {
-                    const isTransfer = (t.category === 'Savings Transfer' || t.category === 'Transfer');
-                    if (isTransfer) {
-                        if (t.category === 'Savings Transfer') {
-                            totalSavTr += amt;
-                            if (memberSavTr[t.memberId] !== undefined) memberSavTr[t.memberId] += amt;
-                        }
-                    } else {
-                        totalOut += amt;
-                        if (memberSpend[t.memberId] !== undefined) {
-                            memberSpend[t.memberId] += amt;
-                            memberCatSpend[t.memberId][t.category] = (memberCatSpend[t.memberId][t.category] || 0) + amt;
-                        }
-                        catSpend[t.category] = (catSpend[t.category] || 0) + amt;
-                        if (!catMemberSpend[t.category]) catMemberSpend[t.category] = {};
-                        catMemberSpend[t.category][t.memberId] = (catMemberSpend[t.category][t.memberId] || 0) + amt;
-                    }
-                }
+                if (t.type === 'inflow') totalIn += amt;
+                else { totalOut += amt; if (memberSpend[t.memberId] !== undefined) { memberSpend[t.memberId] += amt; memberCatSpend[t.memberId][t.category] = (memberCatSpend[t.memberId][t.category] || 0) + amt; } catSpend[t.category] = (catSpend[t.category] || 0) + amt; if (!catMemberSpend[t.category]) catMemberSpend[t.category] = {}; catMemberSpend[t.category][t.memberId] = (catMemberSpend[t.category][t.memberId] || 0) + amt; }
             });
             const net = totalIn - totalOut;
             document.getElementById('report-total-inflow').textContent = formatINR(totalIn);
             document.getElementById('report-total-outflow').textContent = formatINR(totalOut);
-            const savTrSub = document.getElementById('report-savings-transfer-sub');
-            if (savTrSub) {
-                if (totalSavTr > 0) {
-                    savTrSub.textContent = `+ Savings Tr: ${formatINR(totalSavTr)}`;
-                    savTrSub.classList.remove('hidden');
-                } else {
-                    savTrSub.classList.add('hidden');
-                }
-            }
             document.getElementById('report-period-label').textContent = getPeriodLabel(filter, fromM, toM);
             const netEl = document.getElementById('report-net-balance'); netEl.textContent = (net >= 0 ? '+' : '') + formatINR(net); netEl.className = `text-lg font-extrabold ${net >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
 
-            const savTrCard = document.getElementById('report-savings-transfer-card');
-            const savTrTotalEl = document.getElementById('report-savings-transfer-total');
-            const savTrListEl = document.getElementById('report-savings-transfer-list');
-            if (savTrCard && savTrTotalEl && savTrListEl) {
-                savTrCard.classList.toggle('hidden', totalSavTr <= 0);
-                savTrTotalEl.textContent = formatINR(totalSavTr);
-                const trRows = members.filter(m => (memberSavTr[m.id] || 0) > 0).sort((a, b) => (memberSavTr[b.id] || 0) - (memberSavTr[a.id] || 0));
-                savTrListEl.innerHTML = trRows.map(m => `<div class="flex items-center justify-between bg-white border border-sky-200 rounded-xl px-3 py-2 text-xs"><span class="font-bold text-slate-800">${escapeHtml(m.name)}</span><span class="font-extrabold text-sky-700">${formatINR(memberSavTr[m.id])}</span></div>`).join('');
+            const memberCash = {}, memberBank = {}; members.forEach(m => { memberCash[m.id] = 0; memberBank[m.id] = 0; });
+            let totalCashAll = 0, totalBankAll = 0;
+            transactions.forEach(t => { const amt = Number(t.amount) || 0; const signed = t.type === 'inflow' ? amt : -amt; if (t.mode === 'Cash') { totalCashAll += signed; if (memberCash[t.memberId] !== undefined) memberCash[t.memberId] += signed; } else if (t.mode === 'Bank') { totalBankAll += signed; if (memberBank[t.memberId] !== undefined) memberBank[t.memberId] += signed; } });
+
+            const balAcc = document.getElementById('report-balance-accordion');
+            if (balAcc) {
+                balAcc.innerHTML = reportBalanceToggle === 'mode'
+                    ? [{ label: 'Cash in Hand', total: totalCashAll, map: memberCash, bg: 'bg-amber-50/60 border-amber-200' }, { label: 'Bank Account', total: totalBankAll, map: memberBank, bg: 'bg-emerald-50/60 border-emerald-200' }].map(r => `<details class="group ${r.bg} border rounded-xl overflow-hidden"><summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer list-none"><span class="text-xs font-extrabold text-slate-800">${r.label}</span><span class="text-xs font-extrabold ${r.total >= 0 ? 'text-emerald-700' : 'text-rose-600'}">${formatINR(r.total)} ▼</span></summary><div class="px-3 pb-2.5 pt-1 space-y-1 border-t border-white/60">${members.map(m => `<div class="flex justify-between text-xs py-0.5"><span>${escapeHtml(m.name)}</span><span class="font-bold">${formatINR(r.map[m.id] || 0)}</span></div>`).join('')}</div></details>`).join('')
+                    : members.map(m => { const c = memberCash[m.id] || 0, b = memberBank[m.id] || 0; return `<details class="group bg-slate-50 border border-slate-200 rounded-xl overflow-hidden"><summary class="flex items-center justify-between px-3 py-2.5 cursor-pointer list-none"><span class="text-xs font-extrabold text-slate-800">${escapeHtml(m.name)}</span><span class="text-xs font-extrabold">${formatINR(c + b)} ▼</span></summary><div class="px-3 pb-2 pt-1 space-y-1 border-t bg-white text-xs"><div class="flex justify-between"><span>Cash</span><span class="font-bold">${formatINR(c)}</span></div><div class="flex justify-between"><span>Bank</span><span class="font-bold">${formatINR(b)}</span></div></div></details>`; }).join('');
             }
             const expAcc = document.getElementById('report-expense-accordion');
             if (expAcc) {
